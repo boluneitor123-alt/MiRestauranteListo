@@ -892,3 +892,8 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .v3-cartel[data-estado='cerrado'] .v3-cartel-tabla b { color: #4d4c47; }
 .v3-cartel[data-estado='hecho'] .v3-cartel-tabla { background: #e9f7df; border-color: #2f8a3a; box-shadow: 0 5px 0 #2f8a3a; }
 .v3-cartel[data-estado='hecho'] .v3-cartel-tabla em { background: #2f8a3a; color: #fff; }
+
+/* El dibujo de cada lección en la lista, antes de abrirla. */
+.v3-fila-dibujo { flex: none; width: 56px; height: 56px; padding: 0; border: none; background: transparent; cursor: pointer; }
+.v3-fila-dibujo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.v3-fila[data-hecha='si'] .v3-fila-dibujo img { opacity: .55; filter: saturate(.6); }

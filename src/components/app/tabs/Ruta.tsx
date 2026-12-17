@@ -1,5 +1,6 @@
 'use client';
 
+import { IMAGENES_LECCIONES } from '@/content/imagenesLecciones';
 import { useEffect, useRef, useState } from 'react';
 import { desbloquearAudio, sonar } from '@/lib/sonidos';
 import { ArrowLeft, Bike, Check, ChevronDown, ChevronRight, ClipboardList, Lock, Megaphone, Star } from 'lucide-react';
@@ -662,7 +663,15 @@ function TaskCard({
         {task.fueraDeFormato ? <span className="v3-fila-na">No aplica a tu formato · no cuenta para tu avance</span> : null}
       </button>
 
-      <ChevronDown size={20} strokeWidth={2.6} className="v3-fila-flecha" aria-hidden />
+      {!task.customId && IMAGENES_LECCIONES.has(task.key) ? (
+        /* El dibujo de la lección: se ve antes de abrirla y dice de qué trata. */
+        <button type="button" className="v3-fila-dibujo" onClick={onOpen} tabIndex={-1} aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/lecciones/${task.key}.webp`} alt="" width={56} height={56} loading="lazy" />
+        </button>
+      ) : (
+        <ChevronDown size={20} strokeWidth={2.6} className="v3-fila-flecha" aria-hidden />
+      )}
     </div>
   );
 }
