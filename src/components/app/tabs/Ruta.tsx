@@ -129,6 +129,11 @@ export function Ruta({
     document.addEventListener('pointerdown', alTocar);
     return () => document.removeEventListener('pointerdown', alTocar);
   }, []);
+  /** Marcar una lección: si pasa de pendiente a hecha, suena el festejo. */
+  const marcar = (key: string) => {
+    if (!state.done[key]) sonar.logro();
+    onToggleTask(key);
+  };
   const leccionAntes = useRef<string | null>(openTaskKey);
   useEffect(() => {
     if (openTaskKey && openTaskKey !== leccionAntes.current && !openTaskKey.startsWith('cert:')) sonar.hoja();
@@ -247,7 +252,7 @@ export function Ruta({
           formato={state.settings.formato}
           onFormato={onFormato}
           onOpenNumeros={onOpenNumeros}
-          onToggle={() => onToggleTask(leccion.key)}
+          onToggle={() => marcar(leccion.key)}
           onOpenPaywall={onOpenPaywall}
           onDelete={leccion.customId ? () => { onDeleteTask(leccion.customId as string); onOpenTask(null); } : undefined}
         />
@@ -305,7 +310,7 @@ export function Ruta({
               onRespuesta={(texto) => onAnswer(task.key, texto)}
               actual={task.key === siguienteAqui}
               onOpen={() => onOpenTask(task.key)}
-              onToggle={() => onToggleTask(task.key)}
+              onToggle={() => marcar(task.key)}
               onOpenPaywall={onOpenPaywall}
               onDelete={task.customId ? () => onDeleteTask(task.customId as string) : undefined}
             />

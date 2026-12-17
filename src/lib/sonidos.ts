@@ -7,6 +7,7 @@
  * - `toque`: el clic de cualquier botón de la ruta.
  * - `burbuja`: el botón flotante «Continuar ruta» al subir.
  * - `hoja`: abrir una lección, como una hoja que se voltea.
+ * - `logro`: terminar una lección, una campanita que sube y brilla.
  * - `corriente`: el murmullo suave de las flechas que fluyen por el camino,
  *   mientras el mapa está en pantalla.
  *
@@ -80,6 +81,30 @@ function tono(f0: number, f1: number, dur: number, vol: number, tipo: Oscillator
   o.stop(t + dur + 0.02);
 }
 
+/** Una nota de campana: fundamental limpia con un armónico que brilla y se apaga antes. */
+function campana(f: number, dur: number, vol: number, retraso = 0) {
+  const a = audio();
+  if (!a || !maestro) return;
+  const t = a.currentTime + retraso;
+  const voces: [number, OscillatorType, number, number][] = [
+    [f, 'triangle', vol, dur],
+    [f * 2, 'sine', vol * 0.35, dur * 0.6],
+    [f * 3.01, 'sine', vol * 0.12, dur * 0.35],
+  ];
+  for (const [fr, tipo, v, d] of voces) {
+    const o = a.createOscillator();
+    const g = a.createGain();
+    o.type = tipo;
+    o.frequency.setValueAtTime(fr, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(maestro);
+    o.start(t);
+    o.stop(t + d + 0.02);
+  }
+}
+
 /** Un soplo de ruido filtrado (papel, aire). */
 function soplo(desde: number, hasta: number, dur: number, vol: number, retraso = 0, q = 1.2) {
   const a = audio();
@@ -117,6 +142,19 @@ export const sonar = {
     soplo(900, 3800, 0.22, 0.22, 0, 0.9);
     soplo(3200, 1400, 0.3, 0.16, 0.16, 0.8);
     tono(140, 90, 0.12, 0.08, 'sine', 0.38);
+  },
+  /**
+   * Terminar una lección: al estilo de Duolingo, notas rápidas que suben
+   * (do–mi–sol) y rematan en un do agudo que se queda sonando, con un
+   * destello encima. Corto (menos de un segundo) para no cansar.
+   */
+  logro() {
+    campana(1047, 0.22, 0.13, 0);
+    campana(1319, 0.22, 0.13, 0.085);
+    campana(1568, 0.26, 0.14, 0.17);
+    campana(2093, 0.75, 0.17, 0.255);
+    campana(1568, 0.6, 0.05, 0.255);
+    soplo(6000, 9000, 0.45, 0.045, 0.27, 2.5);
   },
 };
 
