@@ -1252,6 +1252,8 @@ export interface RouteStage {
   desc: string;
   /** Ids de los módulos que caen en esta etapa, en orden. */
   mods: string[];
+  /** Título del cartel del mundo en Mi ruta: «Define tu idea». */
+  titulo: string;
   /** Los dos trazos del icono de la etapa. */
   d1: string;
   d2: string;
@@ -1269,6 +1271,7 @@ export const ETAPAS: RouteStage[] = [
     "id": "define",
     "n": "1",
     "name": "DEFINE",
+    "titulo": "Define tu idea",
     "desc": "Define tu concepto, tus números y dónde vas a abrir.",
     "mods": [
       "concepto",
@@ -1284,6 +1287,7 @@ export const ETAPAS: RouteStage[] = [
     "id": "construye",
     "n": "2",
     "name": "CONSTRUYE",
+    "titulo": "Construye tu negocio",
     "desc": "Permisos, menú, costos, equipo, proveedores y cocina segura.",
     "mods": [
       "permisos",
@@ -1302,6 +1306,7 @@ export const ETAPAS: RouteStage[] = [
     "id": "abre",
     "n": "3",
     "name": "ABRE",
+    "titulo": "Abre tu restaurante",
     "desc": "Equipo, operación diaria, apertura y tus primeros 30 días.",
     "mods": [
       "personal",

@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Lock, Volume2, VolumeX } from 'lucide-react';
 import { alCambiarSonido, audioListo, empezarCorriente, pararCorriente, ponerSonido, sonar, sonidoActivo } from '@/lib/sonidos';
 import { ETAPAS } from '@/content/route';
@@ -94,7 +94,7 @@ export function MapaDeRuta({
   }, []);
 
   const tramos: Array<{ etapa: string; src: string; top: number; left: number; w: number; alto: number; espejo: boolean }> = [];
-  const paradas: Array<{ tipo: 'inicio' | 'mundo' | 'modulo' | 'meta'; id: string; etapa: string; x: number; y: number }> = [];
+  const paradas: Array<{ tipo: 'inicio' | 'modulo' | 'meta'; id: string; etapa: string; x: number; y: number }> = [];
   const recorridoPts: Punto[] = [];
   const todoElCamino: Punto[] = [];
   /*
@@ -113,8 +113,9 @@ export function MapaDeRuta({
     const mapa = MAPAS_RUTA[etapa.id as keyof typeof MAPAS_RUTA] ?? MAPAS_RUTA.define;
     const mods = etapa.mods.filter((id) => porId.has(id));
     const esUltima = ei === ETAPAS.length - 1;
-    // Lo que ocupa cada parada a lo alto: el mundo y la tienda piden más que un módulo.
-    const n = (ei === 0 ? 2 : 0) + 1.8 + mods.length + (esUltima ? 2.6 : 0) + 0.4;
+    // Lo que ocupa cada parada a lo alto: la tienda pide más que un módulo. El
+    // mundo ya no es parada: su cartel va fuera del camino.
+    const n = (ei === 0 ? 2 : 0) + mods.length + (esUltima ? 2.6 : 0) + 0.4;
     // Una sola pintura por mundo: si en el celular no caben sus paradas, se estira un poco a lo alto.
     const altoImg = Math.max(anchoImg * mapa.proporcion, n * POR_PARADA);
     const copias = 1;
@@ -142,9 +143,8 @@ export function MapaDeRuta({
       cae donde el camino se pega a la orilla, se corre un poco sobre el mismo
       camino hasta un punto donde el botón y su letrero caben completos.
     */
-    const orden: Array<{ tipo: 'inicio' | 'mundo' | 'modulo' | 'meta'; id: string }> = [
+    const orden: Array<{ tipo: 'inicio' | 'modulo' | 'meta'; id: string }> = [
       ...(ei === 0 ? [{ tipo: 'inicio' as const, id: 'inicio' }] : []),
-      { tipo: 'mundo', id: etapa.id },
       ...mods.map((id) => ({ tipo: 'modulo' as const, id })),
       ...(esUltima ? [{ tipo: 'meta' as const, id: 'meta' }] : []),
     ];
@@ -154,7 +154,7 @@ export function MapaDeRuta({
       return x >= orilla && x <= ancho - orilla;
     };
     // Las paradas se reparten a lo alto según lo que ocupa cada una, siguiendo el orden del camino.
-    const peso = (t: string) => (t === 'mundo' ? 1.8 : t === 'meta' ? 2.6 : t === 'inicio' ? 2 : 1);
+    const peso = (t: string) => (t === 'meta' ? 2.6 : t === 'inicio' ? 2 : 1);
     const pesos = orden.map((o) => peso(o.tipo));
     const total = pesos.reduce((a, b) => a + b, 0);
     let k0 = 0;
@@ -189,7 +189,8 @@ export function MapaDeRuta({
     El cartel de cada mundo («Define 1/13») va fuera del camino, como título
     clavado en el pasto. Se prueba a los lados del número y en diagonal, y se
     queda en el primer lugar donde no pisa el camino, ni otra parada, ni se
-    sale de la pantalla.
+    sale de la pantalla. El mundo ya no es una parada del camino: así el
+    recorrido de «Tu idea» al primer módulo es más corto.
   */
   const carteles = new Map<string, { x: number; y: number }>();
   {
@@ -203,43 +204,45 @@ export function MapaDeRuta({
     }
     // Lo que ya ocupa espacio: cada parada como una caja (centro y medio ancho/alto).
     const ocupado = paradas.map((p) =>
-      p.tipo === 'mundo'
-        ? { x: p.x, y: p.y - 4, a: 54, b: 54 }
-        : p.tipo === 'modulo'
-          ? { x: p.x, y: p.y + 12, a: 56, b: 54 }
-          : { x: p.x, y: p.y - 20, a: 80, b: 76 },
+      p.tipo === 'modulo'
+        ? { x: p.x, y: p.y + 12, a: Math.max(36, Math.min(56, (porId.get(p.id)?.name.length ?? 12) * 3.4 + 12)), b: 54 }
+        : { x: p.x, y: p.y - 20, a: 80, b: 76 },
     );
     const libres: Array<{ x: number; y: number; a: number; b: number }> = [];
-    const choca = (c: { x: number; y: number; a: number; b: number }) =>
-      c.x - c.a < 6 ||
-      c.x + c.a > ancho - 6 ||
-      muestras.some(([x, y]) => Math.abs(x - c.x) < c.a + 9 && Math.abs(y - c.y) < c.b + 9) ||
+    // El camino pintado mide unos 30 px de ancho: su orilla queda a ~15 px de la línea.
+    const pisaCamino = (c: { x: number; y: number; a: number; b: number }, holgura = 9) =>
+      muestras.some(([x, y]) => Math.abs(x - c.x) < c.a + holgura && Math.abs(y - c.y) < c.b + holgura);
+    const pisaParada = (c: { x: number; y: number; a: number; b: number }) =>
       [...ocupado, ...libres].some((o) => Math.abs(o.x - c.x) < o.a + c.a + 4 && Math.abs(o.y - c.y) < o.b + c.b + 4);
-    paradas.forEach((p) => {
-      if (p.tipo !== 'mundo') return;
-      const etapa = ETAPAS.find((e) => e.id === p.etapa)!;
-      const a = Math.max(54, etapa.name.length * 6.6 + 20); // medio ancho del cartel
-      const b = 46; // medio alto, con las patas
-      const cy = p.y - 4;
-      /*
-        Lugares a probar, del más cercano al número al más lejano (lo vertical
-        pesa un poco más, para que el cartel quede a la altura de su mundo).
-      */
+    ETAPAS.forEach((etapa) => {
+      // El cartel se ancla justo antes del primer módulo de su mundo.
+      const primero = paradas.find((p) => p.tipo === 'modulo' && p.etapa === etapa.id);
+      if (!primero) return;
+      // Medio ancho del cartel: el título va en dos renglones y en el celular angosto es más chico (CSS).
+      const a = ancho < 400 ? 68 : 78;
+      const b = 58; // medio alto, con las patas
+      const cx = primero.x;
+      const cy = primero.y - 70;
+      // Mejor entre la parada anterior y el primer módulo de su mundo, para que
+      // el cartel quede justo donde el mundo empieza.
+      const iPrimero = paradas.indexOf(primero);
+      const anterior = iPrimero > 0 ? paradas[iPrimero - 1] : null;
       const lugares: Array<[number, number, number]> = [];
-      for (let y = cy - 240; y <= cy + 240; y += 10)
-        for (let x = a + 6; x <= ancho - a - 6; x += 6) lugares.push([x, y, Math.hypot(x - p.x, (y - cy) * 1.4)]);
+      for (let y = cy - 260; y <= cy + 200; y += 10)
+        for (let x = a + 6; x <= ancho - a - 6; x += 6)
+          lugares.push([x, y, Math.hypot(x - cx, (y - cy) * (y > cy ? 4 : 1.4))]);
       lugares.sort((u, v) => u[2] - v[2]);
-      let elegido: { x: number; y: number; a: number; b: number } | null = null;
-      for (const [x, y] of lugares) {
-        const c = { x, y, a, b };
-        if (!choca(c)) {
-          elegido = c;
-          break;
-        }
-      }
+      const cajas = lugares.map(([x, y]) => ({ x, y, a, b }));
+      const entre = (c: { y: number }, margen = 10) => c.y <= primero.y + margen && (!anterior || c.y >= anterior.y - margen);
+      const elegido =
+        cajas.find((c) => entre(c) && !pisaCamino(c) && !pisaParada(c)) ??
+        cajas.find((c) => entre(c) && !pisaCamino(c, 2) && !pisaParada(c)) ??
+        cajas.find((c) => entre(c, 90) && !pisaCamino(c, 2) && !pisaParada(c)) ??
+        cajas.find((c) => !pisaCamino(c) && !pisaParada(c)) ??
+        cajas.find((c) => !pisaParada(c));
       if (elegido) {
         libres.push(elegido);
-        carteles.set(p.id, { x: elegido.x, y: elegido.y });
+        carteles.set(etapa.id, { x: elegido.x, y: elegido.y });
       }
     });
   }
@@ -360,6 +363,37 @@ export function MapaDeRuta({
           </svg>
         ) : null}
 
+        {ETAPAS.map((etapa) => {
+          const cartel = carteles.get(etapa.id);
+          if (!cartel) return null;
+          const mods = etapa.mods.map((id) => porId.get(id)).filter((m): m is NonNullable<typeof m> => !!m);
+          const total = mods.reduce((a, m) => a + m.total, 0);
+          const hechas = mods.reduce((a, m) => a + m.done, 0);
+          const nombre = etapa.titulo;
+          const cerrado = mods.every((m) => alcanceDeModulo(level, m.id) === 'cerrado');
+          const completo = total > 0 && hechas >= total;
+          return (
+            <div
+              key={etapa.id}
+              className="v3-cartel"
+              data-estado={cerrado ? 'cerrado' : completo ? 'hecho' : 'abierto'}
+              style={{ left: cartel.x, top: cartel.y }}
+              role="heading"
+              aria-level={2}
+              aria-label={`Mundo ${etapa.n}: ${nombre}, ${hechas} de ${total} lecciones`}
+            >
+              <span className="v3-cartel-tabla" aria-hidden>
+                <small>Mundo {etapa.n}</small>
+                <b>{nombre}</b>
+                <em>
+                  {completo ? <Check size={14} strokeWidth={3.4} /> : null}
+                  {hechas}/{total}
+                </em>
+              </span>
+            </div>
+          );
+        })}
+
         {paradas.map((p) => {
           if (p.tipo === 'inicio') {
             return (
@@ -386,54 +420,6 @@ export function MapaDeRuta({
                 />
                 <span className="v3-mundo-nom">¡Apertura!</span>
               </div>
-            );
-          }
-          if (p.tipo === 'mundo') {
-            const etapa = ETAPAS.find((e) => e.id === p.etapa)!;
-            const mods = etapa.mods.map((id) => porId.get(id)).filter((m): m is NonNullable<typeof m> => !!m);
-            const total = mods.reduce((a, m) => a + m.total, 0);
-            const hechas = mods.reduce((a, m) => a + m.done, 0);
-            const nombre = etapa.name.charAt(0) + etapa.name.slice(1).toLowerCase();
-            const cerrado = mods.every((m) => alcanceDeModulo(level, m.id) === 'cerrado');
-            const completo = total > 0 && hechas >= total;
-            const cartel = carteles.get(p.id);
-            return (
-              <Fragment key={p.id}>
-              {cartel ? (
-                <div
-                  className="v3-cartel"
-                  data-estado={cerrado ? 'cerrado' : completo ? 'hecho' : 'abierto'}
-                  style={{ left: cartel.x, top: cartel.y }}
-                  aria-hidden
-                >
-                  <span className="v3-cartel-tabla">
-                    <small>Mundo {etapa.n}</small>
-                    <b>{nombre}</b>
-                    <em>
-                      {hechas}/{total}
-                    </em>
-                  </span>
-                </div>
-              ) : null}
-              <div
-                className="v3-parada v3-mundo-nodo"
-                data-estado={cerrado ? 'cerrado' : completo ? 'hecho' : 'abierto'}
-                style={{ left: p.x, top: p.y }}
-                role="heading"
-                aria-level={2}
-                aria-label={`Mundo ${etapa.n}: ${nombre}, ${hechas} de ${total} lecciones`}
-              >
-                <span className="v3-mundo-num">{completo ? <Check size={40} strokeWidth={3.4} /> : etapa.n}</span>
-                {cartel ? null : (
-                  <span className="v3-mundo-nom">
-                    {nombre}
-                    <small>
-                      {hechas}/{total}
-                    </small>
-                  </span>
-                )}
-              </div>
-              </Fragment>
             );
           }
           const m = porId.get(p.id)!;
