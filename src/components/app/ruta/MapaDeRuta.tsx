@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Lock } from 'lucide-react';
 import { ETAPAS } from '@/content/route';
+import { MAPAS_RUTA } from '@/content/mapaRuta';
 import type { ProjectProgress } from '@/domain/progress';
 import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
 import { Sheet } from '@/components/ui';
@@ -18,43 +19,24 @@ export const FORMATOS_V3: Array<{ id: string; label: string; ico: string }> = [
 
 type Estado = 'hecho' | 'actual' | 'cerrado' | 'pendiente';
 
-/** Cada mundo tiene su paisaje: fondo y sus 12 piezas dibujadas en ChatGPT. */
-const MUNDOS: Record<string, { fondo: [string, string]; piezas: string }> = {
-  define: { fondo: ['#d8eec2', '#c4e3a6'], piezas: 'm1' },
-  construye: { fondo: ['#f5e6c6', '#ecd5a6'], piezas: 'm2' },
-  abre: { fondo: ['#d9e8f6', '#c3d9ef'], piezas: 'm3' },
-};
+/** Alto que pide cada parada sobre el camino (nodo + su letrero). */
+const POR_PARADA = 104;
 
-/** Columnas del zigzag, en % del ancho: el camino serpentea como en Mario World. */
-const ZIGZAG = [77, 50, 23, 50];
-const Y_MUNDO = 172;
-const Y_MODULO = 150;
+type Punto = [number, number];
 
-interface Parada {
-  tipo: 'mundo' | 'modulo';
-  id: string;
-  x: number;
-  y: number;
-  etapa: string;
+/** Punto a la distancia `d` sobre la polilínea (en px), interpolado. */
+function puntoEn(pts: Punto[], acum: number[], d: number): Punto {
+  let i = acum.findIndex((a) => a >= d);
+  if (i <= 0) return pts[Math.max(0, i)];
+  const t = (d - acum[i - 1]) / Math.max(acum[i] - acum[i - 1], 0.0001);
+  return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t];
 }
 
-/** Catmull-Rom a Bézier: el camino pasa exactamente por el centro de cada parada. */
-function caminoSuave(pts: Array<[number, number]>): string {
-  if (pts.length < 2) return '';
-  let d = `M${pts[0][0]},${pts[0][1]}`;
-  for (let i = 0; i < pts.length - 1; i += 1) {
-    const p0 = pts[i - 1] ?? pts[i];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[i + 2] ?? p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0].toFixed(2)},${c1[1].toFixed(1)} ${c2[0].toFixed(2)},${c2[1].toFixed(1)} ${p2[0]},${p2[1]}`;
-  }
-  return d;
+function acumulado(pts: Punto[]): number[] {
+  const a = [0];
+  for (let i = 1; i < pts.length; i += 1) a.push(a[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return a;
 }
-
-const pieza = (set: string, n: number) => `/ruta/${set}-${String((((n % 12) + 12) % 12) + 1).padStart(2, '0')}.webp`;
 
 /**
  * Mi ruta como mapa (variante 3 · Mapa del Negocio): de "Tu idea" a la
@@ -93,68 +75,121 @@ export function MapaDeRuta({
   };
 
   /*
-    El trazo del mapa: arriba "Tu idea", luego cada mundo grande y sus módulos
-    en zigzag, y abajo la apertura. Las x van en % del ancho y las y en px, así
-    el mapa se estira a lo ancho sin mover nada del camino.
+    El mapa es la pintura de ChatGPT de cada mundo, una debajo de otra. Si un
+    mundo tiene más paradas de las que caben en su pintura, la pintura se
+    repite (en espejo, para que no se note) y el camino sigue. Las paradas se
+    reparten sobre el centro del camino, que sale de `MAPAS_RUTA`.
   */
-  const paradas: Parada[] = [];
-  let y = 64;
-  const inicio: [number, number] = [20, 34];
+  const cajaRef = useRef<HTMLDivElement | null>(null);
+  const [ancho, setAncho] = useState(360);
+  useEffect(() => {
+    const el = cajaRef.current;
+    if (!el) return;
+    const medir = () => setAncho(el.clientWidth || 360);
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const tramos: Array<{ etapa: string; src: string; top: number; left: number; w: number; alto: number; espejo: boolean }> = [];
+  const paradas: Array<{ tipo: 'inicio' | 'mundo' | 'modulo' | 'meta'; id: string; etapa: string; x: number; y: number }> = [];
+  const recorridoPts: Punto[] = [];
+  /*
+    Cada pintura se dibuja un poco más ancha que la pantalla (MARGEN por lado)
+    para poder correrla a los lados: así el camino que sale de una pintura
+    entra justo donde empieza el de la siguiente, sin escalón.
+  */
+  const MARGEN = 0.05;
+  const anchoImg = ancho * (1 + 2 * MARGEN);
+  let y0 = 0;
+  let salida: number | null = null;
+  let llegoActual = false;
   ETAPAS.forEach((etapa, ei) => {
-    y += ei ? 40 : 30;
-    paradas.push({ tipo: 'mundo', id: etapa.id, x: 50, y, etapa: etapa.id });
-    y += Y_MUNDO;
-    let i = 0;
-    etapa.mods.forEach((id) => {
-      if (!porId.has(id)) return;
-      paradas.push({ tipo: 'modulo', id, x: ZIGZAG[i % ZIGZAG.length], y, etapa: etapa.id });
-      i += 1;
-      y += Y_MODULO;
-    });
-  });
-  const yFinal = y + 40;
-  const alto = yFinal + 150;
-  const puntos: Array<[number, number]> = [inicio, ...paradas.map((p): [number, number] => [p.x, p.y]), [50, yFinal]];
-  const iActual = paradas.findIndex((p) => p.tipo === 'modulo' && p.id === actual);
-  const recorrido = iActual >= 0 ? puntos.slice(0, iActual + 2) : todoHecho ? puntos : [];
-  const trazo = caminoSuave(puntos);
-
-  // Bandas de color: cada mundo va desde un poco antes de su nodo hasta el siguiente.
-  const mundos = paradas.filter((p) => p.tipo === 'mundo');
-  const bandas = mundos.map((m, i) => ({
-    etapa: m.etapa,
-    top: i ? m.y - 96 : 0,
-    bottom: i < mundos.length - 1 ? mundos[i + 1].y - 96 : alto,
-  }));
-
-  // Adornos: del lado libre de cada parada, con las piezas de su mundo sin repetir.
-  const adornos: Array<{ src: string; left: number; top: number; w: number }> = [];
-  const usadas: Record<string, number> = {};
-  const siguiente = (etapa: string) => {
-    const set = MUNDOS[etapa]?.piezas ?? 'm1';
-    usadas[etapa] = (usadas[etapa] ?? 0) + 1;
-    return pieza(set, usadas[etapa] * 7);
-  };
-  paradas.forEach((p) => {
-    if (p.tipo === 'mundo') {
-      adornos.push({ src: siguiente(p.etapa), left: 3, top: p.y - 46, w: 70 });
-      adornos.push({ src: siguiente(p.etapa), left: 78, top: p.y - 6, w: 70 });
-    } else if (p.x > 60) adornos.push({ src: siguiente(p.etapa), left: 6, top: p.y - 34, w: 66 });
-    else if (p.x < 40) adornos.push({ src: siguiente(p.etapa), left: 76, top: p.y - 34, w: 66 });
-    else {
-      adornos.push({ src: siguiente(p.etapa), left: 2, top: p.y - 64, w: 52 });
-      adornos.push({ src: siguiente(p.etapa), left: 84, top: p.y + 14, w: 52 });
+    const mapa = MAPAS_RUTA[etapa.id as keyof typeof MAPAS_RUTA] ?? MAPAS_RUTA.define;
+    const mods = etapa.mods.filter((id) => porId.has(id));
+    const esUltima = ei === ETAPAS.length - 1;
+    // Lo que ocupa cada parada a lo alto: el mundo y la tienda piden más que un módulo.
+    const n = (ei === 0 ? 0.8 : 0) + 1.8 + mods.length + (esUltima ? 1.6 : 0) + 0.4;
+    // Una sola pintura por mundo: si en el celular no caben sus paradas, se estira un poco a lo alto.
+    const altoImg = Math.max(anchoImg * mapa.proporcion, n * POR_PARADA);
+    const copias = 1;
+    const pts: Punto[] = [];
+    for (let c = 0; c < copias; c += 1) {
+      // Espejo o no: el que deje la entrada más cerca de la salida anterior.
+      const entraNormal = mapa.entra * anchoImg;
+      const entraEspejo = (1 - mapa.entra) * anchoImg;
+      const objetivo = salida ?? ancho / 2 + MARGEN * ancho;
+      const espejo =
+        salida === null ? false : Math.abs(entraEspejo - MARGEN * ancho - salida) < Math.abs(entraNormal - MARGEN * ancho - salida);
+      const entra = espejo ? entraEspejo : entraNormal;
+      const max = MARGEN * ancho;
+      const left = salida === null ? -max : Math.max(-2 * max, Math.min(0, objetivo - entra));
+      tramos.push({ etapa: etapa.id, src: mapa.src, top: y0, left, w: anchoImg, alto: altoImg, espejo });
+      mapa.camino.forEach(([x, y]) => pts.push([left + (espejo ? 1 - x : x) * anchoImg, y0 + y * altoImg]));
+      salida = left + (espejo ? 1 - mapa.sale : mapa.sale) * anchoImg;
+      y0 += altoImg;
     }
+    const acum = acumulado(pts);
+    const L = acum[acum.length - 1];
+    /*
+      Las paradas del mundo se reparten parejo a lo largo del camino. Si una
+      cae donde el camino se pega a la orilla, se corre un poco sobre el mismo
+      camino hasta un punto donde el botón y su letrero caben completos.
+    */
+    const orden: Array<{ tipo: 'inicio' | 'mundo' | 'modulo' | 'meta'; id: string }> = [
+      ...(ei === 0 ? [{ tipo: 'inicio' as const, id: 'inicio' }] : []),
+      { tipo: 'mundo', id: etapa.id },
+      ...mods.map((id) => ({ tipo: 'modulo' as const, id })),
+      ...(esUltima ? [{ tipo: 'meta' as const, id: 'meta' }] : []),
+    ];
+    const orilla = 62;
+    const enPantalla = (d: number) => {
+      const [x] = puntoEn(pts, acum, d);
+      return x >= orilla && x <= ancho - orilla;
+    };
+    // Las paradas se reparten a lo alto según lo que ocupa cada una, siguiendo el orden del camino.
+    const peso = (t: string) => (t === 'mundo' ? 1.8 : t === 'meta' ? 1.6 : t === 'inicio' ? 0.8 : 1);
+    const pesos = orden.map((o) => peso(o.tipo));
+    const total = pesos.reduce((a, b) => a + b, 0);
+    let k0 = 0;
+    let acumPeso = 0;
+    orden.forEach((o, i) => {
+      const centroPeso = acumPeso + pesos[i] / 2;
+      acumPeso += pesos[i];
+      const meta = y0 - altoImg + altoImg * (0.02 + 0.96 * (centroPeso / total));
+      let k = k0;
+      while (k < pts.length - 1 && pts[k][1] < meta) k += 1;
+      const base = acum[k];
+      let d = base;
+      for (let j = 1; j <= 40 && !enPantalla(d); j += 1) {
+        const paso = j * 0.006 * L;
+        if (enPantalla(base + paso)) d = base + paso;
+        else if (enPantalla(base - paso) && base - paso > acum[k0]) d = base - paso;
+      }
+      k0 = Math.max(k0, acum.findIndex((a) => a >= d));
+      const [x, y] = puntoEn(pts, acum, d);
+      paradas.push({ tipo: o.tipo, id: o.id, etapa: etapa.id, x, y });
+      if (o.tipo === 'modulo' && !llegoActual && o.id === actual) {
+        recorridoPts.push(...pts.filter((_, k) => acum[k] <= d), [x, y]);
+        llegoActual = true;
+      }
+    });
+    if (!llegoActual) recorridoPts.push(...pts);
   });
+  const alto = y0;
+  const recorrido = actual || todoHecho ? recorridoPts : [];
 
   // Al abrir, el mapa baja solo hasta donde vas (como Candy Crush) si quedó fuera de la vista.
   const aquiRef = useRef<HTMLButtonElement | null>(null);
+  const bajo = useRef(false);
   useEffect(() => {
     const el = aquiRef.current;
-    if (!el) return;
+    if (!el || bajo.current || ancho === 360) return;
+    bajo.current = true;
     const r = el.getBoundingClientRect();
     if (r.bottom > window.innerHeight - 150) el.scrollIntoView({ block: 'center' });
-  }, []);
+  }, [ancho]);
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
@@ -185,40 +220,48 @@ export function MapaDeRuta({
         </span>
       </div>
 
-      <div className="v3-mundo" style={{ height: alto }}>
-        {bandas.map((b) => (
-          <div
-            key={b.etapa}
-            aria-hidden
-            className="v3-mundo-banda"
-            style={{
-              top: b.top,
-              height: b.bottom - b.top,
-              background: `linear-gradient(${MUNDOS[b.etapa]?.fondo[0]}, ${MUNDOS[b.etapa]?.fondo[1]})`,
-            }}
+      <div className="v3-mundo" ref={cajaRef} style={{ height: alto }}>
+        {tramos.map((t, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={i}
+            className="v3-mundo-pintura"
+            src={t.src}
+            alt=""
+            style={{ top: t.top, left: t.left, width: t.w, height: t.alto, transform: t.espejo ? 'scaleX(-1)' : undefined }}
           />
         ))}
-        {adornos.map((d, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={i} className="v3-deco" src={d.src} alt="" style={{ left: `${d.left}%`, top: d.top, width: d.w }} />
-        ))}
 
-        <svg className="v3-camino" viewBox={`0 0 100 ${alto}`} preserveAspectRatio="none" aria-hidden>
-          <path d={trazo} className="v3-camino-borde" vectorEffect="non-scaling-stroke" />
-          <path d={trazo} className="v3-camino-tierra" vectorEffect="non-scaling-stroke" />
-          <path d={trazo} className="v3-camino-linea" vectorEffect="non-scaling-stroke" />
-          {recorrido.length > 1 ? (
-            <path d={caminoSuave(recorrido)} className="v3-camino-hecho" vectorEffect="non-scaling-stroke" />
-          ) : null}
-        </svg>
-
-        <div className="v3-parada v3-inicio2" style={{ left: `${inicio[0]}%`, top: inicio[1] }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ruta/pin.webp" alt="" width={34} height={42} />
-          <span className="v3-parada-nom">Tu idea</span>
-        </div>
+        {recorrido.length > 1 ? (
+          <svg className="v3-camino" viewBox={`0 0 ${ancho} ${alto}`} aria-hidden>
+            <polyline points={recorrido.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} className="v3-camino-hecho" />
+          </svg>
+        ) : null}
 
         {paradas.map((p) => {
+          if (p.tipo === 'inicio') {
+            return (
+              <div key="inicio" className="v3-parada v3-inicio2" style={{ left: p.x, top: p.y }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/ruta/pin.webp" alt="" width={34} height={42} />
+                <span className="v3-parada-nom">Tu idea</span>
+              </div>
+            );
+          }
+          if (p.tipo === 'meta') {
+            return (
+              <div key="meta" className="v3-parada v3-meta" style={{ left: p.x, top: p.y }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={todoHecho ? '/ruta/tienda-abierta.webp' : '/ruta/tienda-cerrada.webp'}
+                  alt={todoHecho ? 'Tu restaurante abierto' : 'Tu restaurante, todavía cerrado'}
+                  width={140}
+                  height={112}
+                />
+                <span className="v3-mundo-nom">¡Apertura!</span>
+              </div>
+            );
+          }
           if (p.tipo === 'mundo') {
             const etapa = ETAPAS.find((e) => e.id === p.etapa)!;
             const mods = etapa.mods.map((id) => porId.get(id)).filter((m): m is NonNullable<typeof m> => !!m);
@@ -232,12 +275,12 @@ export function MapaDeRuta({
                 key={p.id}
                 className="v3-parada v3-mundo-nodo"
                 data-estado={cerrado ? 'cerrado' : completo ? 'hecho' : 'abierto'}
-                style={{ left: `${p.x}%`, top: p.y }}
+                style={{ left: p.x, top: p.y }}
                 role="heading"
                 aria-level={2}
                 aria-label={`Mundo ${etapa.n}: ${nombre}, ${hechas} de ${total} lecciones`}
               >
-                <span className="v3-mundo-num">{completo ? <Check size={44} strokeWidth={3.4} /> : etapa.n}</span>
+                <span className="v3-mundo-num">{completo ? <Check size={40} strokeWidth={3.4} /> : etapa.n}</span>
                 <span className="v3-mundo-nom">
                   {nombre}
                   <small>
@@ -256,14 +299,14 @@ export function MapaDeRuta({
               type="button"
               className="v3-parada v3-nodo"
               data-estado={e}
-              style={{ left: `${p.x}%`, top: p.y }}
+              style={{ left: p.x, top: p.y }}
               onClick={() => onSelectModule(m.id)}
               aria-label={`${m.name}: ${m.done} de ${m.total} lecciones${e === 'cerrado' ? ', se abre con el pago único' : ''}`}
             >
               <span className="v3-nodo-c">
                 {e === 'actual' ? <span className="v3-aqui">¡Aquí vas!</span> : null}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/ruta/mod-${m.id}.webp`} alt="" width={48} height={48} />
+                <img src={`/ruta/mod-${m.id}.webp`} alt="" width={46} height={46} />
                 {e === 'hecho' ? (
                   <span className="v3-mod-badge" data-tipo="hecho">
                     <Check size={14} strokeWidth={3.4} />
@@ -283,17 +326,6 @@ export function MapaDeRuta({
             </button>
           );
         })}
-
-        <div className="v3-parada v3-meta" style={{ left: '50%', top: yFinal }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={todoHecho ? '/ruta/tienda-abierta.webp' : '/ruta/tienda-cerrada.webp'}
-            alt={todoHecho ? 'Tu restaurante abierto' : 'Tu restaurante, todavía cerrado'}
-            width={150}
-            height={120}
-          />
-          <span className="v3-mundo-nom">¡Apertura!</span>
-        </div>
       </div>
 
       <button type="button" className="v3-btn v3-btn-flota" onClick={onContinuar} disabled={!progress.nextTask}>
