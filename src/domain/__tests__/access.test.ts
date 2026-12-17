@@ -36,9 +36,9 @@ describe('la etapa de cada módulo sale de ETAPAS, no de una lista aparte', () =
     expect(CURSOS).toHaveLength(4);
   });
 
-  it('la etapa 1 son las 11 tareas del contrato, contadas del código', () => {
+  it('la etapa 1 son las 17 tareas de la estructura 2, contadas del código', () => {
     const tareas = DEFINE.reduce((n, id) => n + (ROUTE_MODULES.find((m) => m.id === id)?.tasks.length ?? 0), 0);
-    expect(tareas).toBe(11);
+    expect(tareas).toBe(17);
   });
 });
 
@@ -187,7 +187,7 @@ describe('el resumen del aviso se calcula, no se teclea', () => {
   it('nombra la etapa 1 y sus tareas reales', () => {
     const texto = resumenDeAlcance('prueba');
     expect(texto).toContain(ETAPAS[0].name);
-    expect(texto).toContain('11 tareas');
+    expect(texto).toContain('17 tareas');
     expect(texto).toContain('2 platillos');
   });
 

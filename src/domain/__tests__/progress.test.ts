@@ -38,13 +38,13 @@ const modules: RouteModule[] = [
 ];
 
 describe('contenido de Mi Ruta (README § 1.6)', () => {
-  it('trae 14 módulos y 90 tareas de seed', () => {
-    expect(ROUTE_MODULES).toHaveLength(14);
-    expect(TOTAL_ROUTE_TASKS).toBe(90);
+  it('trae 18 módulos y 105 tareas (estructura 2, 17 dic 2026)', () => {
+    expect(ROUTE_MODULES).toHaveLength(18);
+    expect(TOTAL_ROUTE_TASKS).toBe(105);
   });
 
-  it('separa los 10 módulos de ruta de los 4 mini cursos', () => {
-    expect(ROUTE_MODULES.filter((m) => !m.course)).toHaveLength(10);
+  it('separa los 14 módulos de ruta de los 4 cursos extendidos', () => {
+    expect(ROUTE_MODULES.filter((m) => !m.course)).toHaveLength(14);
     expect(ROUTE_MODULES.filter((m) => m.course).map((m) => m.id)).toEqual([
       'ventas',
       'maps',
@@ -61,15 +61,19 @@ describe('contenido de Mi Ruta (README § 1.6)', () => {
     const porModulo = Object.fromEntries(ROUTE_MODULES.map((m) => [m.id, m.tasks.length]));
     expect(porModulo).toEqual({
       concepto: 6,
-      local: 5,
+      numeros: 5,
+      local: 6,
+      permisos: 4,
+      menu: 3,
+      costeo: 4,
       equipamiento: 4,
       proveedores: 4,
-      personal: 4,
-      menu: 4,
-      costeo: 4,
-      permisos: 4,
-      marketing: 4,
+      cocina: 4,
+      personal: 3,
+      operacion: 4,
+      marketing: 3,
       apertura: 4,
+      primeros30: 4,
       ventas: 9,
       maps: 12,
       delivery: 14,
@@ -181,10 +185,10 @@ describe('avance del proyecto (README § 4 · "Avance del proyecto")', () => {
       });
     }
     const p = projectProgress({ modules: ROUTE_MODULES, done });
-    expect(p.total).toBe(43);
-    expect(p.done).toBe(12);
-    expect(p.pct).toBe(28);
-    expect(p.level).toBe('En planeación');
+    expect(p.total).toBe(58);
+    expect(p.done).toBe(11);
+    expect(p.pct).toBe(19);
+    expect(p.level).toBe('Etapa de idea');
   });
 });
 
@@ -220,7 +224,7 @@ describe('los mini cursos no entran en el avance para abrir', () => {
   it('los dos conteos son disjuntos y juntos son el catálogo entero', () => {
     const p = projectProgress({ modules: ROUTE_MODULES, done: {} });
     const lecciones = ROUTE_MODULES.reduce((a, m) => a + m.tasks.length, 0);
-    expect(p.total).toBe(43);
+    expect(p.total).toBe(58);
     expect(p.cursos.total).toBe(47);
     expect(p.total + p.cursos.total).toBe(lecciones);
   });
@@ -228,7 +232,7 @@ describe('los mini cursos no entran en el avance para abrir', () => {
   it('omitir un módulo de la ruta lo saca del denominador, como siempre', () => {
     const p = projectProgress({ modules: ROUTE_MODULES, done: {}, skipped: { local: 'Ya tengo local' } });
     const local = ROUTE_MODULES.find((m) => m.id === 'local')!;
-    expect(p.total).toBe(43 - local.tasks.length);
+    expect(p.total).toBe(58 - local.tasks.length);
     expect(p.cursos.total).toBe(47);
   });
 });

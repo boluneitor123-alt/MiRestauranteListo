@@ -14,9 +14,11 @@ import { MRL_ART, lessonArt, lessonSlug } from '@/content/illustrations';
 describe('las lecciones y sus ilustraciones', () => {
   const lecciones = CATS.flatMap((c) => c.tasks.map((t) => ({ modulo: c.id, titulo: t.t })));
 
-  it('todas las lecciones de la ruta tienen ilustración', () => {
-    const sinArte = lecciones.filter((l) => lessonArt(l.titulo) === null);
-    expect(sinArte.map((l) => `${l.modulo}: ${l.titulo}`)).toEqual([]);
+  it('las lecciones sin ilustración traen su encargo de foto (img)', async () => {
+    // Desde la estructura 2 hay lecciones nuevas sin dibujo: la app pinta el encargo de foto.
+    const { LESSONS } = await import('@/content/lessons');
+    const sinNada = lecciones.filter((l) => lessonArt(l.titulo) === null && !LESSONS[l.titulo]?.img);
+    expect(sinNada.map((l) => `${l.modulo}: ${l.titulo}`)).toEqual([]);
   });
 
   it('no sobran ilustraciones que ninguna lección use', () => {

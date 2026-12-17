@@ -1,6 +1,6 @@
-// Generado por scripts/extraer-diseno.mjs desde el prototipo de diseño.
-// Los 14 módulos de Mi Ruta con sus 90 tareas (const CATS).
-// No edites a mano: vuelve a correr el script.
+// Los módulos de Mi Ruta y los cursos extendidos con sus tareas (const CATS).
+// Desde la estructura aprobada el 17 dic 2026 este archivo ya es la fuente: se edita a mano.
+// Si cambias el orden o quitas tareas, agrega la migración de llaves en MIGRACION_DE_LLAVES.
 
 export type RouteTask = {
   /** Título exacto de la tarea. Es la llave de LESSONS y de las ilustraciones. */
@@ -13,6 +13,10 @@ export type RouteTask = {
   why: string;
   /** Tu tarea de hoy. */
   n: string;
+  /** Calculadora de Números que acompaña a la lección (acceso directo). */
+  tool?: 'presupuesto' | 'fijos' | 'equilibrio';
+  /** Formatos de negocio a los que no aplica: se marca "No aplica a tu formato" y no cuenta para el avance. */
+  noAplica?: string[];
 };
 
 export type RouteModule = {
@@ -35,7 +39,7 @@ export const CATS: RouteModule[] = [
     "tasks": [
       {
         "t": "Define el tipo de negocio",
-        "h": "Casual, rápido, temático…",
+        "h": "Puesto, para llevar, mesas o a domicilio.",
         "d": 1,
         "why": "El tipo de negocio define tu inversión, tu personal y tu ticket promedio. Cambiarlo más adelante resulta costoso.",
         "n": "Escribe en una frase qué vendes, a quién y en cuánto tiempo lo entregas."
@@ -62,18 +66,58 @@ export const CATS: RouteModule[] = [
         "n": "Visita 5 negocios parecidos y anota precios, tiempos y qué te molestó."
       },
       {
-        "t": "Define tu menú inicial",
-        "h": "Platillos estrella y márgenes objetivo.",
-        "d": 0,
-        "why": "Un menú corto se cocina mejor, se compra mejor y deja más utilidad.",
-        "n": "Elige entre 8 y 12 platillos y márcalos como estrella."
-      },
-      {
         "t": "Valida tu concepto",
         "h": "Habla con al menos 10 clientes potenciales.",
         "d": 0,
         "why": "Validar antes de invertir es la forma más barata de afinar la idea.",
         "n": "Haz una degustación con 10 personas y pregunta cuánto pagarían."
+      },
+      {
+        "t": "Ponle nombre a tu negocio",
+        "h": "Fácil de decir y que no esté registrado.",
+        "why": "El nombre va en tu letrero, tu menú, tus redes y tu ficha de Google. Cambiarlo después cuesta dinero y clientes que ya te ubicaban.",
+        "n": "Escribe 3 nombres posibles y revisa que ninguno esté registrado ni en uso en tu ciudad."
+      }
+    ]
+  },
+  {
+    "id": "numeros",
+    "col": "accent-2-600",
+    "name": "Números de arranque",
+    "desc": "Cuánto necesitas, de dónde sale y cuánto tienes que vender para no perder.",
+    "tasks": [
+      {
+        "t": "Cuánto necesitas para abrir",
+        "h": "Tu presupuesto, concepto por concepto.",
+        "why": "Sin un presupuesto escrito, el dinero se acaba a medio camino y el negocio abre incompleto o no abre.",
+        "n": "Llena tu presupuesto de apertura en Números con una cotización real por concepto.",
+        "tool": "presupuesto"
+      },
+      {
+        "t": "De dónde sale el dinero",
+        "h": "Ahorro, socio, préstamo o crédito.",
+        "why": "Cada fuente de dinero trae un compromiso distinto: un socio quiere opinar y repartir ganancias, un préstamo se paga aunque no vendas.",
+        "n": "Escribe cuánto pones tú, cuánto viene de cada fuente y qué te comprometes a dar a cambio."
+      },
+      {
+        "t": "Separa tu dinero del negocio",
+        "h": "Una cuenta solo para el negocio.",
+        "why": "Si el dinero de la caja y el de tu casa se mezclan, nunca vas a saber si el negocio gana o pierde.",
+        "n": "Abre o designa una cuenta solo para el negocio y decide cuánto te vas a pagar tú."
+      },
+      {
+        "t": "Tus gastos fijos del mes",
+        "h": "Lo que pagas vendas o no.",
+        "why": "Los gastos fijos son la base de tu punto de equilibrio: si no los conoces, no sabes cuánto tienes que vender.",
+        "n": "Captura tus gastos fijos en Números con cifras reales o cotizadas.",
+        "tool": "fijos"
+      },
+      {
+        "t": "Cuánto tienes que vender al día",
+        "h": "Tu punto de equilibrio.",
+        "why": "Te dice cuántos clientes necesitas cada día para no perder dinero y para ganar lo que quieres.",
+        "n": "Revisa tu punto de equilibrio en Números y compáralo con los clientes que de verdad puedes atender.",
+        "tool": "equilibrio"
       }
     ]
   },
@@ -95,21 +139,10 @@ export const CATS: RouteModule[] = [
         "h": "Cocina, servicio y almacén.",
         "d": 1,
         "why": "Rentar de más quema tu presupuesto cada mes.",
-        "n": "Dibuja tu cocina mínima y suma el área de mesas que quieres."
-      },
-      {
-        "t": "Visita al menos 5 locales",
-        "h": "Compara renta, flujo y estado.",
-        "d": 0,
-        "why": "El primer local casi nunca es el mejor.",
-        "n": "Llena una tabla con renta, metros, flujo y qué obra necesita cada uno."
-      },
-      {
-        "t": "Negocia renta y depósito",
-        "h": "Meses de gracia y garantía.",
-        "d": 0,
-        "why": "Un mes de gracia para obra puede salvarte el arranque.",
-        "n": "Pide 1 o 2 meses de gracia para adecuaciones antes de firmar."
+        "n": "Dibuja tu cocina mínima y suma el área de mesas que quieres.",
+        "noAplica": [
+          "puesto"
+        ]
       },
       {
         "t": "Revisa uso de suelo",
@@ -117,6 +150,137 @@ export const CATS: RouteModule[] = [
         "d": 0,
         "why": "El uso de suelo compatible es la base de todos los permisos.",
         "n": "Verifica el uso de suelo del predio con tu municipio."
+      },
+      {
+        "t": "Visita al menos 5 locales",
+        "h": "Compara renta, flujo y estado.",
+        "d": 0,
+        "why": "El primer local casi nunca es el mejor.",
+        "n": "Llena una tabla con renta, metros, flujo y qué obra necesita cada uno.",
+        "noAplica": [
+          "puesto"
+        ]
+      },
+      {
+        "t": "Negocia renta y depósito",
+        "h": "Meses de gracia y garantía.",
+        "d": 0,
+        "why": "Un mes de gracia para obra puede salvarte el arranque.",
+        "n": "Pide 1 o 2 meses de gracia para adecuaciones antes de firmar.",
+        "noAplica": [
+          "puesto"
+        ]
+      },
+      {
+        "t": "Revisa el contrato antes de firmar",
+        "h": "Plazo, aumentos y depósito.",
+        "why": "Un contrato mal revisado te puede obligar a pagar renta aunque cierres, o dejarte sin las mejoras que pagaste.",
+        "n": "Lee el contrato con esta lista: plazo, aumentos, depósito, reparaciones y salida anticipada.",
+        "noAplica": [
+          "puesto"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "permisos",
+    "col": "accent-900",
+    "name": "Permisos",
+    "desc": "Abre en regla. Va primero en esta etapa porque los trámites tardan.",
+    "tasks": [
+      {
+        "t": "Aviso de funcionamiento",
+        "h": "Trámite sanitario básico.",
+        "d": 1,
+        "why": "Es el permiso base para vender alimentos.",
+        "n": "Reúne comprobante de domicilio, identificación y RFC."
+      },
+      {
+        "t": "Licencia municipal",
+        "h": "Según tu municipio.",
+        "d": 0,
+        "why": "La licencia protege la inversión que ya hiciste.",
+        "n": "Pregunta requisitos en la ventanilla de tu municipio."
+      },
+      {
+        "t": "Protección civil",
+        "h": "Extintores y salidas.",
+        "d": 0,
+        "why": "Es requisito y también protege a tu gente y a tus clientes.",
+        "n": "Cotiza extintores, señalización y capacitación básica."
+      },
+      {
+        "t": "Alta en el SAT",
+        "h": "Régimen y facturación.",
+        "d": 0,
+        "why": "Sin alta fiscal no puedes facturar ni deducir compras.",
+        "n": "Elige régimen con tu contador y da de alta actividades."
+      }
+    ]
+  },
+  {
+    "id": "menu",
+    "col": "accent-700",
+    "name": "Menú",
+    "desc": "Arma una carta corta, rentable y fácil de operar.",
+    "tasks": [
+      {
+        "t": "Elige tus 10 platillos estrella",
+        "h": "Los que te van a distinguir.",
+        "d": 1,
+        "why": "El 80% de tu venta vendrá de pocos platillos.",
+        "n": "Selecciona 10 y márcalos para costear primero."
+      },
+      {
+        "t": "Define porciones estándar",
+        "h": "Gramos y piezas exactas.",
+        "d": 1,
+        "why": "Con porción fija tu costeo se sostiene mes con mes.",
+        "n": "Pesa cada ingrediente de tus platillos estrella."
+      },
+      {
+        "t": "Diseña la carta",
+        "h": "Orden, nombres y precios.",
+        "d": 0,
+        "why": "El orden de la carta empuja los platillos que más te dejan.",
+        "n": "Coloca tus platillos de mayor margen arriba y a la derecha."
+      }
+    ]
+  },
+  {
+    "id": "costeo",
+    "col": "accent-2-700",
+    "name": "Costeo",
+    "desc": "Sabe exactamente cuánto cuesta y cuánto deja cada platillo.",
+    "tasks": [
+      {
+        "t": "Costea 10 platillos",
+        "h": "Empieza por los estrella.",
+        "d": 0,
+        "why": "Con costeo tus precios dejan de ser estimados y el margen queda a la vista.",
+        "n": "Abre el Costeador y registra tus 10 platillos estrella."
+      },
+      {
+        "t": "Define tu food cost objetivo",
+        "h": "Idealmente 28% a 32%.",
+        "d": 0,
+        "why": "El food cost objetivo es tu regla para aceptar o rechazar un precio.",
+        "n": "Fija tu meta y revisa qué platillos se salen."
+      },
+      {
+        "t": "Fija precios y tu ticket promedio",
+        "h": "Precio con base en costo y mercado.",
+        "d": 0,
+        "why": "El precio debe cubrir costo, gasto fijo y utilidad, no solo el insumo.",
+        "n": "Ajusta precios de los platillos en amarillo y rojo.",
+        "tool": "equilibrio"
+      },
+      {
+        "t": "Revisa márgenes cada mes",
+        "h": "Los insumos se mueven.",
+        "d": 0,
+        "why": "Revisar cada mes mantiene la utilidad en su lugar cuando suben los insumos.",
+        "n": "Agenda una revisión mensual de costos."
       }
     ]
   },
@@ -148,11 +312,11 @@ export const CATS: RouteModule[] = [
         "n": "Calcula litros necesarios según tus compras semanales."
       },
       {
-        "t": "Define mobiliario y barra",
-        "h": "Mesas, sillas y mostrador.",
+        "t": "Define tu espacio de servicio",
+        "h": "Mesas, mostrador o zona de entrega.",
         "d": 0,
-        "why": "El mobiliario define cuántos clientes caben, y eso es tu venta máxima.",
-        "n": "Dibuja el acomodo y cuenta lugares reales."
+        "why": "El espacio de servicio depende de tu formato: mesas y barra si el cliente se queda, mostrador si se lleva, una zona de entrega a repartidores si es dark kitchen.",
+        "n": "Dibuja tu espacio de servicio según tu formato y lista lo que necesitas comprar."
       }
     ]
   },
@@ -193,6 +357,38 @@ export const CATS: RouteModule[] = [
     ]
   },
   {
+    "id": "cocina",
+    "col": "accent-2-800",
+    "name": "Cocina segura",
+    "desc": "Lo que evita enfermar a un cliente y una clausura.",
+    "tasks": [
+      {
+        "t": "Manejo higiénico de alimentos",
+        "h": "Lo básico de la norma de higiene.",
+        "why": "Un cliente enfermo te puede costar el negocio, y la autoridad sanitaria revisa esto en sus visitas.",
+        "n": "Escribe 5 reglas de higiene para tu cocina y pégalas donde todos las vean."
+      },
+      {
+        "t": "Temperaturas que no se negocian",
+        "h": "Frío, calor y recalentado.",
+        "why": "Las bacterias crecen rápido en la comida que se queda tibia. Controlar temperaturas es la forma más barata de no enfermar a nadie.",
+        "n": "Consigue un termómetro de cocina y anota la temperatura de tu refri y tu congelador dos veces al día."
+      },
+      {
+        "t": "Limpieza diaria y control de plagas",
+        "h": "Tu rutina y cada cuándo fumigar.",
+        "why": "Una plaga a la vista de un cliente o de un inspector puede cerrarte más rápido que cualquier mala reseña.",
+        "n": "Arma tu lista de limpieza de apertura, durante el servicio y cierre."
+      },
+      {
+        "t": "Etiqueta y rota tu inventario",
+        "h": "Lo primero que entra es lo primero que sale.",
+        "why": "Rotar el inventario reduce la merma y evita servir algo que ya no está bien.",
+        "n": "Etiqueta hoy todo lo que tienes guardado con nombre y fecha."
+      }
+    ]
+  },
+  {
     "id": "personal",
     "col": "accent-2-800",
     "name": "Personal",
@@ -213,126 +409,43 @@ export const CATS: RouteModule[] = [
         "n": "Suma sueldos + IMSS + prestaciones y llévalo a Gastos fijos."
       },
       {
-        "t": "Define horarios y turnos",
+        "t": "Define turnos",
         "h": "Cubre tus horas pico.",
         "d": 0,
         "why": "Los turnos alineados a tus picos te dan manos cuando más se necesitan.",
         "n": "Grafica tu venta por hora esperada y asigna personal ahí."
-      },
-      {
-        "t": "Plan de capacitación",
-        "h": "Receta estándar y servicio.",
-        "d": 0,
-        "why": "Con estándar, cada platillo cuesta y sabe igual.",
-        "n": "Escribe la receta estándar de tus 10 platillos estrella."
       }
     ]
   },
   {
-    "id": "menu",
+    "id": "operacion",
     "col": "accent-700",
-    "name": "Menú",
-    "desc": "Arma una carta corta, rentable y fácil de operar.",
+    "name": "Operación diaria",
+    "desc": "Lo que haces todos los días para que no se fugue el dinero.",
     "tasks": [
       {
-        "t": "Elige tus 10 platillos estrella",
-        "h": "Los que te van a distinguir.",
-        "d": 1,
-        "why": "El 80% de tu venta vendrá de pocos platillos.",
-        "n": "Selecciona 10 y márcalos para costear primero."
+        "t": "Cómo vas a cobrar",
+        "h": "Efectivo, tarjeta y transferencia.",
+        "why": "Si no aceptas tarjeta o transferencia pierdes ventas; si las aceptas sin conocer las comisiones, pierdes margen.",
+        "n": "Elige cómo vas a cobrar y anota cuánto te cuesta cada forma de pago."
       },
       {
-        "t": "Define porciones estándar",
-        "h": "Gramos y piezas exactas.",
-        "d": 1,
-        "why": "Con porción fija tu costeo se sostiene mes con mes.",
-        "n": "Pesa cada ingrediente de tus platillos estrella."
+        "t": "Haz tu corte de caja",
+        "h": "Cuadra lo vendido con lo que hay.",
+        "why": "El corte diario es la forma más sencilla de saber si el dinero se está fugando.",
+        "n": "Haz tu primer corte: cuenta lo que hay en caja y compáralo con lo vendido."
       },
       {
-        "t": "Diseña la carta",
-        "h": "Orden, nombres y precios.",
-        "d": 0,
-        "why": "El orden de la carta empuja los platillos que más te dejan.",
-        "n": "Coloca tus platillos de mayor margen arriba y a la derecha."
+        "t": "Inventario semanal y merma",
+        "h": "Cuenta, anota y encuentra la fuga.",
+        "why": "La merma es dinero que se va a la basura, y casi nadie la mide.",
+        "n": "Cuenta tus 10 insumos más caros y anota lo que se tiró esta semana."
       },
       {
-        "t": "Define tu ticket promedio",
-        "h": "Cuánto gasta cada cliente.",
-        "d": 0,
-        "why": "El ticket promedio es la base del punto de equilibrio.",
-        "n": "Simula 10 tickets típicos y saca el promedio."
-      }
-    ]
-  },
-  {
-    "id": "costeo",
-    "col": "accent-2-700",
-    "name": "Costeo",
-    "desc": "Sabe exactamente cuánto cuesta y cuánto deja cada platillo.",
-    "tasks": [
-      {
-        "t": "Costea 10 platillos",
-        "h": "Empieza por los estrella.",
-        "d": 0,
-        "why": "Con costeo tus precios dejan de ser estimados y el margen queda a la vista.",
-        "n": "Abre el Costeador y registra tus 10 platillos estrella."
-      },
-      {
-        "t": "Define tu food cost objetivo",
-        "h": "Idealmente 28% a 32%.",
-        "d": 0,
-        "why": "El food cost objetivo es tu regla para aceptar o rechazar un precio.",
-        "n": "Fija tu meta y revisa qué platillos se salen."
-      },
-      {
-        "t": "Fija precios de venta",
-        "h": "Con base en costo y mercado.",
-        "d": 0,
-        "why": "El precio debe cubrir costo, gasto fijo y utilidad, no solo el insumo.",
-        "n": "Ajusta precios de los platillos en amarillo y rojo."
-      },
-      {
-        "t": "Revisa márgenes cada mes",
-        "h": "Los insumos se mueven.",
-        "d": 0,
-        "why": "Revisar cada mes mantiene la utilidad en su lugar cuando suben los insumos.",
-        "n": "Agenda una revisión mensual de costos."
-      }
-    ]
-  },
-  {
-    "id": "permisos",
-    "col": "accent-900",
-    "name": "Permisos",
-    "desc": "Abre en regla para no cerrar a los dos meses.",
-    "tasks": [
-      {
-        "t": "Aviso de funcionamiento",
-        "h": "Trámite sanitario básico.",
-        "d": 1,
-        "why": "Es el permiso base para vender alimentos.",
-        "n": "Reúne comprobante de domicilio, identificación y RFC."
-      },
-      {
-        "t": "Licencia municipal",
-        "h": "Según tu municipio.",
-        "d": 0,
-        "why": "La licencia protege la inversión que ya hiciste.",
-        "n": "Pregunta requisitos en la ventanilla de tu municipio."
-      },
-      {
-        "t": "Protección civil",
-        "h": "Extintores y salidas.",
-        "d": 0,
-        "why": "Es requisito y también protege a tu gente y a tus clientes.",
-        "n": "Cotiza extintores, señalización y capacitación básica."
-      },
-      {
-        "t": "Alta en el SAT",
-        "h": "Régimen y facturación.",
-        "d": 0,
-        "why": "Sin alta fiscal no puedes facturar ni deducir compras.",
-        "n": "Elige régimen con tu contador y da de alta actividades."
+        "t": "Atiende una queja sin perder al cliente",
+        "h": "Qué decir y qué hacer en el momento.",
+        "why": "Un cliente que se queja y sale bien atendido muchas veces regresa; uno que se va molesto se lo cuenta a otros.",
+        "n": "Escribe cómo va a responder tu equipo ante una queja y practícalo una vez."
       }
     ]
   },
@@ -342,20 +455,6 @@ export const CATS: RouteModule[] = [
     "name": "Marketing de apertura",
     "desc": "Que el día uno haya gente, no solo cortina abierta.",
     "tasks": [
-      {
-        "t": "Crea tu Google Maps",
-        "h": "Con fotos y horarios.",
-        "d": 1,
-        "why": "Es el canal gratuito que más clientes nuevos trae en comida.",
-        "n": "Publica tu ficha con 10 fotos y horarios correctos."
-      },
-      {
-        "t": "Abre tus redes sociales",
-        "h": "Nombre y foto consistentes.",
-        "d": 0,
-        "why": "La gente valida tu negocio en redes antes de visitarte.",
-        "n": "Crea perfiles y publica 6 fotos de tus platillos."
-      },
       {
         "t": "Define tu promoción de apertura",
         "h": "Rentable, no regalada.",
@@ -369,6 +468,12 @@ export const CATS: RouteModule[] = [
         "d": 0,
         "why": "Los vecinos son tus primeros clientes frecuentes.",
         "n": "Ofrece una degustación a 3 negocios de la cuadra."
+      },
+      {
+        "t": "Haz que tu cliente regrese",
+        "h": "El cliente que ya vino es el más barato.",
+        "why": "Conseguir un cliente nuevo cuesta anuncios y promociones; el que ya te conoce solo necesita un motivo para volver.",
+        "n": "Decide qué premio le das a un cliente por regresar y cómo le vas a recordar que existes."
       }
     ]
   },
@@ -405,6 +510,38 @@ export const CATS: RouteModule[] = [
         "d": 0,
         "why": "El día uno se olvidan cosas básicas, como el cambio en caja.",
         "n": "Imprime tu checklist y asígnale un responsable a cada punto."
+      }
+    ]
+  },
+  {
+    "id": "primeros30",
+    "col": "accent-600",
+    "name": "Tus primeros 30 días",
+    "desc": "Qué medir y cómo ajustar cuando ya abriste.",
+    "tasks": [
+      {
+        "t": "Anota tus ventas cada día",
+        "h": "Qué se vendió, a qué hora y cuánto.",
+        "why": "Sin el registro diario, en un mes vas a decidir por corazonada.",
+        "n": "Hoy, al cerrar, anota la venta total, cuántos tickets hubo y los 3 platillos más vendidos."
+      },
+      {
+        "t": "Revisa tu semana",
+        "h": "Qué jala y qué sobra.",
+        "why": "La revisión semanal convierte tus notas en decisiones.",
+        "n": "Revisa tus ventas de la semana y escribe una cosa que vas a cambiar."
+      },
+      {
+        "t": "Ajusta menú y horario con datos",
+        "h": "Cambia lo que dicen los números.",
+        "why": "Los primeros ajustes deciden si el negocio despega; hechos con datos, no se pierde lo que sí funciona.",
+        "n": "Elige un cambio de menú u horario, hazlo y mide una semana completa."
+      },
+      {
+        "t": "Qué hacer si no vende",
+        "h": "Las primeras palancas antes de bajar precios.",
+        "why": "Bajar precios es lo primero que se intenta y casi siempre lo que más daña. Hay que revisar en orden.",
+        "n": "Revisa en orden: que te encuentren, que te prueben y que regresen. Escribe dónde está tu falla."
       }
     ]
   },
@@ -775,9 +912,9 @@ export const CATS: RouteModule[] = [
   }
 ];
 
-/** Los 10 módulos de la ruta normal. */
+/** Los módulos de la ruta normal. */
 export const RUTA_CATS = CATS.filter((c) => !c.course);
-/** Los 4 mini cursos con estrella. */
+/** Los cursos extendidos (con estrella). */
 export const CURSO_CATS = CATS.filter((c) => c.course);
 
 export const TOTAL_TASKS = CATS.reduce((a, c) => a + c.tasks.length, 0);
@@ -820,9 +957,10 @@ export const ETAPAS: RouteStage[] = [
     "id": "define",
     "n": "1",
     "name": "DEFINE",
-    "desc": "Define tu concepto y entiende tu mercado.",
+    "desc": "Define tu concepto, tus números y dónde vas a abrir.",
     "mods": [
       "concepto",
+      "numeros",
       "local"
     ],
     "d1": "M9 18h6M10 21.5h4",
@@ -834,13 +972,14 @@ export const ETAPAS: RouteStage[] = [
     "id": "construye",
     "n": "2",
     "name": "CONSTRUYE",
-    "desc": "Prepara tu menú, números, permisos y plan.",
+    "desc": "Permisos, menú, costos, equipo, proveedores y cocina segura.",
     "mods": [
-      "equipamiento",
-      "proveedores",
+      "permisos",
       "menu",
       "costeo",
-      "permisos"
+      "equipamiento",
+      "proveedores",
+      "cocina"
     ],
     "d1": "M7 4h10v5a5 5 0 0 1-10 0Z",
     "d2": "M7 5.5H4.5v1A3.5 3.5 0 0 0 8 10M17 5.5h2.5v1A3.5 3.5 0 0 1 16 10M9.5 14h5l-.6 4h-3.8ZM8 21h8",
@@ -851,11 +990,13 @@ export const ETAPAS: RouteStage[] = [
     "id": "abre",
     "n": "3",
     "name": "ABRE",
-    "desc": "Organiza tu operación, equipo y lanza tu restaurante.",
+    "desc": "Equipo, operación diaria, apertura y tus primeros 30 días.",
     "mods": [
       "personal",
+      "operacion",
       "marketing",
-      "apertura"
+      "apertura",
+      "primeros30"
     ],
     "d1": "M4 9.5 5.5 4h13L20 9.5",
     "d2": "M4 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0M5.5 11.5V20h13v-8.5M10 20v-5h4v5",
@@ -906,3 +1047,10 @@ export const ROUTE_MODULES: readonly SeedModule[] = CATS.map((c) => ({
 
 /** Los 90 pasos de la ruta completa, cursos incluidos. */
 export const TOTAL_ROUTE_TASKS = TOTAL_TASKS;
+
+/**
+ * Estructura 2 (17 dic 2026): las llaves de tarea son módulo + posición, así que al
+ * reordenar se mueven. Llave vieja -> llave nueva; null = la lección salió de la ruta.
+ */
+export const VERSION_DE_ESTRUCTURA = 2;
+export const MIGRACION_DE_LLAVES: Record<string, string | null> = {"concepto4": "menu0", "concepto5": "concepto4", "local2": "local3", "local3": "local4", "local4": "local2", "personal3": null, "menu3": "costeo2", "marketing0": null, "marketing1": null, "marketing2": "marketing0", "marketing3": "marketing1"};

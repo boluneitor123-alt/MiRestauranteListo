@@ -7,7 +7,7 @@
  */
 
 import { ACCENTS, BUDGET_CONCEPTS, FIXED_CONCEPTS } from '@/content/catalog';
-import { ROUTE_MODULES } from '@/content/route';
+import { MIGRACION_DE_LLAVES, ROUTE_MODULES, VERSION_DE_ESTRUCTURA } from '@/content/route';
 import { taskKey, type ExtraTask } from './progress';
 import type { Concept, Subconcept } from './finance';
 import type { Dish, Ingredient, Subrecipe } from './types';
@@ -139,6 +139,8 @@ export interface ProjectState {
   answers: Record<string, string>;
   /** Tareas completadas, por clave del dominio. */
   done: Record<string, boolean>;
+  /** Versión de la estructura de Mi Ruta con la que se guardaron `done` y `respuestas`. */
+  estructura: number;
   /** Lo que la persona escribió en "Tu tarea de hoy" de cada lección, por clave de tarea. Alimenta "Resumen de mi avance". */
   respuestas: Record<string, string>;
   /** Módulos omitidos → motivo. */
@@ -276,6 +278,7 @@ export function emptyProjectState(overrides: Partial<ProjectState> = {}): Projec
     project: { name: 'Mi negocio', giro: 'Otro', budgetCap: 250000, openDate: '', people: '' },
     answers: {},
     done: {},
+    estructura: VERSION_DE_ESTRUCTURA,
     respuestas: {},
     skipped: {},
     extraTasks: [],
@@ -439,6 +442,25 @@ function importSubconcepts(raw: unknown): Record<string, Subconcept[]> {
   return out;
 }
 
+
+/**
+ * Lleva las llaves de tarea guardadas con una estructura vieja de Mi Ruta a la actual.
+ * Se aplica una sola vez: el estado normalizado ya sale con la versión vigente.
+ */
+export function migrarLlaves<T>(version: unknown, mapa: Record<string, T>): Record<string, T> {
+  if (typeof version === 'number' && version >= VERSION_DE_ESTRUCTURA) return mapa;
+  const salida: Record<string, T> = {};
+  for (const [k, v] of Object.entries(mapa)) {
+    if (!(k in MIGRACION_DE_LLAVES)) {
+      if (!(k in salida)) salida[k] = v;
+      continue;
+    }
+    const nueva = MIGRACION_DE_LLAVES[k];
+    if (nueva) salida[nueva] = v;
+  }
+  return salida;
+}
+
 /**
  * Importa un respaldo, sea de esta app o del prototipo (`mrl.state.v2`).
  * Todo lo que falte o venga corrupto cae a su valor por defecto: un respaldo a
@@ -474,13 +496,18 @@ export function importBackup(input: unknown): ProjectState {
     answers: Object.fromEntries(
       Object.entries(asRecord(raw.answers)).filter(([, v]) => typeof v === 'string'),
     ) as Record<string, string>,
-    respuestas: Object.fromEntries(
-      Object.entries(asRecord(raw.respuestas))
-        .filter(([, v]) => typeof v === 'string' && v.trim() !== '')
-        .map(([k, v]) => [k, (v as string).slice(0, 2000)]),
-    ) as Record<string, string>,
-    done: Object.fromEntries(
-      Object.entries(asRecord(raw.done)).map(([k, v]) => [k, !!v]),
+    estructura: VERSION_DE_ESTRUCTURA,
+    respuestas: migrarLlaves(
+      raw.estructura,
+      Object.fromEntries(
+        Object.entries(asRecord(raw.respuestas))
+          .filter(([, v]) => typeof v === 'string' && v.trim() !== '')
+          .map(([k, v]) => [k, (v as string).slice(0, 2000)]),
+      ) as Record<string, string>,
+    ),
+    done: migrarLlaves(
+      raw.estructura,
+      Object.fromEntries(Object.entries(asRecord(raw.done)).map(([k, v]) => [k, !!v])),
     ),
     skipped: Object.fromEntries(
       Object.entries(asRecord(raw.skipped))

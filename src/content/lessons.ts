@@ -1,6 +1,5 @@
-// Generado por scripts/extraer-diseno.mjs desde el prototipo de diseño.
-// El contenido de las 90 lecciones (const LESSONS), indexado por título de tarea.
-// No edites a mano: vuelve a correr el script.
+// El contenido de las lecciones (const LESSONS), indexado por título de tarea.
+// Desde el 17 dic 2026 se edita a mano (ya no sale del prototipo).
 
 export type LessonExample = {
   /** Título de la tabla de ejemplo. */
@@ -81,20 +80,6 @@ export const LESSONS: Record<string, Lesson> = {
     "d": [
       "Tienes precios reales de 5 competidores, no estimados",
       "Identificaste al menos una falla que se repite en varios"
-    ]
-  },
-  "Define tu menú inicial": {
-    "m": 40,
-    "img": "Tu lista de platillos escrita, con los 3 estrella marcados",
-    "s": [
-      "Escribe todo lo que te gustaría vender, sin filtro.",
-      "Recorta a entre 8 y 12 platillos. Menos es más: se cocina mejor, se compra mejor y sobra menos.",
-      "Marca 3 como estrella: los que quieres que la gente pida y recuerde."
-    ],
-    "e": "Cartas muy largas. Obligan a comprar de todo, y lo que no rota se convierte en merma.",
-    "d": [
-      "Tu menú tiene 12 platillos o menos",
-      "Los ingredientes se repiten entre platillos"
     ]
   },
   "Valida tu concepto": {
@@ -285,20 +270,6 @@ export const LESSONS: Record<string, Lesson> = {
       "Revisaste el consumo eléctrico de cada opción"
     ]
   },
-  "Define mobiliario y barra": {
-    "m": 45,
-    "img": "Tu croquis con el acomodo de mesas y los pasillos medidos",
-    "s": [
-      "Dibuja el acomodo de mesas respetando pasillos de 90 cm.",
-      "Cuenta lugares reales. Ese número por tu rotación diaria es tu venta máxima posible.",
-      "Verifica que ese máximo alcance para cubrir tu punto de equilibrio. Si no alcanza, cambia el local o el precio."
-    ],
-    "e": "Meter mesas de más. Con pasillos holgados el servicio fluye y la gente vuelve.",
-    "d": [
-      "Tienes número de lugares reales",
-      "Ese número por tu ticket cubre tu punto de equilibrio"
-    ]
-  },
   "Lista tus insumos clave": {
     "m": 30,
     "img": "Tu lista de insumos ordenada por gasto mensual",
@@ -405,34 +376,6 @@ export const LESSONS: Record<string, Lesson> = {
       "n": "Si presupuestas $24,000 y el costo real es $31,200, tu punto de equilibrio está mal calculado todo el año."
     }
   },
-  "Define horarios y turnos": {
-    "m": 30,
-    "img": "Tu tabla de venta por hora con los turnos encima",
-    "s": [
-      "Dibuja tu venta esperada hora por hora. Casi todo negocio de comida tiene 2 picos claros.",
-      "Asigna más personal en los picos y menos en los valles.",
-      "Evita turnos partidos si puedes: cansan y provocan rotación."
-    ],
-    "e": "Plantilla igual todo el día. Ajustarla a tus picos rinde mucho más.",
-    "d": [
-      "Tienes una gráfica o tabla de venta por hora",
-      "Los turnos coinciden con los picos"
-    ]
-  },
-  "Plan de capacitación": {
-    "m": 90,
-    "img": "Foto de tus recetas estándar impresas y pegadas en la cocina",
-    "s": [
-      "Escribe la receta estándar de tus 10 platillos estrella: gramos exactos y pasos numerados.",
-      "Imprímelas y pégalas en la cocina, a la vista.",
-      "Define el guion de atención: saludo, toma de orden, entrega y despedida."
-    ],
-    "e": "Enseñar sin receta escrita. Con estándar, cada platillo cuesta y sabe igual, y tu costeo se sostiene.",
-    "d": [
-      "Tienes 10 recetas estándar por escrito",
-      "Cualquiera puede prepararlas leyendo la hoja"
-    ]
-  },
   "Elige tus 10 platillos estrella": {
     "m": 30,
     "img": "Foto de tus 10 platillos estrella juntos",
@@ -474,42 +417,6 @@ export const LESSONS: Record<string, Lesson> = {
       "Tus platillos de mayor margen están en las posiciones de arriba",
       "Los precios no forman columna"
     ]
-  },
-  "Define tu ticket promedio": {
-    "m": 30,
-    "img": "Tus 10 tickets simulados con el promedio calculado",
-    "s": [
-      "Simula 10 tickets típicos: qué pediría una persona sola, una pareja, una familia.",
-      "Suma cada ticket y divide entre 10.",
-      "Captura ese número en Números. De ahí sale tu punto de equilibrio."
-    ],
-    "e": "Usar el precio de un platillo como ticket. Casi siempre se pide bebida, así que tu ticket real es más alto.",
-    "d": [
-      "Tienes un ticket promedio calculado de 10 simulaciones",
-      "Ya está capturado en Números"
-    ],
-    "x": {
-      "t": "Cafetería",
-      "r": [
-        [
-          "4 tickets de 1 persona",
-          "$95 c/u"
-        ],
-        [
-          "4 tickets de pareja",
-          "$210 c/u"
-        ],
-        [
-          "2 tickets de familia",
-          "$390 c/u"
-        ],
-        [
-          "Ticket promedio",
-          "$200"
-        ]
-      ],
-      "n": "Con gastos fijos de $59,000 al mes y ticket de $200, necesitas 10 clientes al día para cubrir renta, no 5."
-    }
   },
   "Costea 10 platillos": {
     "m": 120,
@@ -595,46 +502,6 @@ export const LESSONS: Record<string, Lesson> = {
       "n": "Cada punto de food cost que bajas se va directo a tu bolsa."
     }
   },
-  "Fija precios de venta": {
-    "m": 60,
-    "img": "Tu lista de precios finales junto a los de la competencia",
-    "s": [
-      "Toma el precio sugerido que te da el Costeador como piso, no como precio final.",
-      "Compáralo con lo que cobran tus 5 competidores por lo mismo.",
-      "Redondea hacia arriba a cifra limpia y verifica que el food cost siga en tu rango."
-    ],
-    "e": "Poner el precio un peso abajo del vecino. Su precio te sirve de referencia, pero tu piso lo marca tu costo.",
-    "d": [
-      "Todos tus platillos están dentro de tu food cost objetivo",
-      "Ningún precio quedó abajo del piso que te dio la app"
-    ],
-    "x": {
-      "t": "Platillo con costo de $9.12",
-      "r": [
-        [
-          "Piso al 32% de food cost",
-          "$28.50"
-        ],
-        [
-          "Competencia cobra",
-          "$30 a $34"
-        ],
-        [
-          "Tu precio",
-          "$32"
-        ],
-        [
-          "Food cost resultante",
-          "28.5%"
-        ],
-        [
-          "Utilidad por pieza",
-          "$22.88"
-        ]
-      ],
-      "n": "Vender 120 piezas al día a $32 en lugar de $28 son $14,400 más al mes, con el mismo trabajo."
-    }
-  },
   "Revisa márgenes cada mes": {
     "m": 30,
     "img": "Captura de tu calendario con la cita mensual de revisión",
@@ -703,34 +570,6 @@ export const LESSONS: Record<string, Lesson> = {
     "d": [
       "Tienes régimen definido y actividad dada de alta",
       "Puedes emitir una factura de prueba"
-    ]
-  },
-  "Crea tu Google Maps": {
-    "m": 45,
-    "img": "Captura: tu ficha de Google con fotos y horarios cargados",
-    "s": [
-      "Crea tu Perfil de Empresa con nombre, dirección exacta y categoría correcta.",
-      "Sube 10 fotos: fachada, interior, y sobre todo platillos bien iluminados.",
-      "Captura horarios reales y actualízalos cuando cambien."
-    ],
-    "e": "Poner horarios que no cumples. Un cliente que llega y encuentra cerrado suele decirlo en las reseñas.",
-    "d": [
-      "Tu ficha aparece al buscar tu nombre",
-      "Tiene 10 fotos y horarios correctos"
-    ]
-  },
-  "Abre tus redes sociales": {
-    "m": 60,
-    "img": "Captura: tu perfil de Instagram con las primeras 6 publicaciones",
-    "s": [
-      "Usa el mismo nombre y la misma foto en todas. Que te encuentren sin adivinar.",
-      "Publica 6 fotos de platillos antes de abrir, no después.",
-      "Pon tu dirección y horario en la biografía, no solo en un post."
-    ],
-    "e": "Abrir la cuenta el mismo día, vacía. Con seis fotos previas la gente ya tiene qué ver.",
-    "d": [
-      "Perfiles creados con nombre consistente",
-      "Al menos 6 publicaciones antes de abrir"
     ]
   },
   "Define tu promoción de apertura": {
@@ -2589,10 +2428,360 @@ export const LESSONS: Record<string, Lesson> = {
       ],
       "n": "Nadie llega al primer lugar en una semana. Tres meses de constancia barata te ponen arriba de negocios que llevan años ahí."
     }
+  },
+  "Fija precios y tu ticket promedio": {
+    "m": 80,
+    "img": "Tu lista de precios finales junto a los de la competencia",
+    "s": [
+      "Toma el precio sugerido que te da el Costeador como piso, no como precio final.",
+      "Compáralo con lo que cobran tus 5 competidores por lo mismo.",
+      "Redondea hacia arriba a cifra limpia y verifica que el food cost siga en tu rango.",
+      "Después simula 10 tickets típicos: qué pediría una persona sola, una pareja, una familia.",
+      "Suma esos tickets, divide entre cuántos son y captura el promedio en Números: de ahí sale tu punto de equilibrio."
+    ],
+    "e": "Poner el precio un peso abajo del vecino. Su precio te sirve de referencia, pero tu piso lo marca tu costo.",
+    "d": [
+      "Todos tus platillos están dentro de tu food cost objetivo",
+      "Ningún precio quedó abajo del piso que te dio la app",
+      "Tu ticket promedio está calculado y capturado en Números"
+    ],
+    "x": {
+      "t": "Platillo con costo de $9.12",
+      "r": [
+        [
+          "Piso al 32% de food cost",
+          "$28.50"
+        ],
+        [
+          "Competencia cobra",
+          "$30 a $34"
+        ],
+        [
+          "Tu precio",
+          "$32"
+        ],
+        [
+          "Food cost resultante",
+          "28.5%"
+        ],
+        [
+          "Utilidad por pieza",
+          "$22.88"
+        ]
+      ],
+      "n": "Vender 120 piezas al día a $32 en lugar de $28 son $14,400 más al mes, con el mismo trabajo."
+    }
+  },
+  "Define tu espacio de servicio": {
+    "m": 45,
+    "img": "Tu croquis con el acomodo de mesas y los pasillos medidos",
+    "s": [
+      "Según tu formato, decide qué necesitas: mesas y barra, solo mostrador, o una zona de entrega para repartidores.",
+      "Cuenta lugares reales. Ese número por tu rotación diaria es tu venta máxima posible.",
+      "Verifica que ese máximo alcance para cubrir tu punto de equilibrio. Si no alcanza, cambia el local o el precio."
+    ],
+    "e": "Meter mesas de más. Con pasillos holgados el servicio fluye y la gente vuelve.",
+    "d": [
+      "Tienes número de lugares reales",
+      "Ese número por tu ticket cubre tu punto de equilibrio"
+    ]
+  },
+  "Define turnos": {
+    "m": 30,
+    "img": "Tu tabla de venta por hora con los turnos encima",
+    "s": [
+      "Dibuja tu venta esperada hora por hora. Casi todo negocio de comida tiene 2 picos claros.",
+      "Asigna más personal en los picos y menos en los valles.",
+      "Evita turnos partidos si puedes: cansan y provocan rotación."
+    ],
+    "e": "Plantilla igual todo el día. Ajustarla a tus picos rinde mucho más.",
+    "d": [
+      "Tienes una gráfica o tabla de venta por hora",
+      "Los turnos coinciden con los picos"
+    ]
+  },
+  "Ponle nombre a tu negocio": {
+    "m": 30,
+    "img": "Tus 3 nombres finalistas escritos en una hoja",
+    "s": [
+      "Escribe 10 nombres: cortos, fáciles de decir por teléfono y que se entiendan a la primera. Si además dicen qué vendes, mejor.",
+      "Quédate con 3 y búscalos en el buscador de marcas del IMPI, en Google Maps de tu ciudad y en Facebook e Instagram.",
+      "Elige el que esté libre y apártalo hoy mismo como página de Facebook, Instagram y WhatsApp Business."
+    ],
+    "e": "Mandar a hacer el letrero y las lonas antes de revisar que nadie más tenga ese nombre registrado.",
+    "d": [
+      "Tienes un nombre que la gente entiende a la primera",
+      "Revisaste que no esté registrado ni en uso cerca de ti"
+    ]
+  },
+  "Cuánto necesitas para abrir": {
+    "m": 45,
+    "img": "Tu presupuesto de apertura con las cotizaciones a un lado",
+    "s": [
+      "Abre Números › Presupuesto y recorre cada concepto: renta y depósito, obra, cocina, refrigeración, mobiliario, utensilios, inventario inicial, permisos, marketing, punto de venta, nómina del primer mes y fondo de emergencia.",
+      "Pon cifras de cotizaciones reales, no de memoria. Si todavía no cotizas algo, márcalo como pendiente.",
+      "Compara el total contra el dinero que tienes y anota cuánto te falta o te sobra."
+    ],
+    "e": "Olvidar la nómina del primer mes y el inventario inicial: se pagan antes de que vendas lo suficiente para cubrirlos.",
+    "d": [
+      "Cada concepto tiene una cifra que sale de una cotización",
+      "Sabes cuánto te falta o te sobra para abrir"
+    ]
+  },
+  "De dónde sale el dinero": {
+    "m": 30,
+    "img": "Una hoja con tus fuentes de dinero y el compromiso de cada una",
+    "s": [
+      "Suma lo que puedes poner tú sin tocar el dinero que necesita tu casa.",
+      "Si falta, compara: un socio pide parte de las ganancias y de las decisiones; un préstamo pide pagos fijos cada mes, vendas o no; un proveedor puede darte crédito de unos días.",
+      "Pon por escrito cualquier acuerdo con socios o familiares: cuánto pone cada quien, cómo se reparte y qué pasa si alguien se sale."
+    ],
+    "e": "Pedir prestado sin revisar si tus ventas alcanzan para pagar la mensualidad desde el primer mes.",
+    "d": [
+      "Sabes de dónde sale cada peso de tu presupuesto",
+      "Los acuerdos con socios o familiares están por escrito"
+    ]
+  },
+  "Separa tu dinero del negocio": {
+    "m": 20,
+    "img": "Dos cuentas separadas: la de tu casa y la del negocio",
+    "s": [
+      "Abre o designa una cuenta que sea solo del negocio: ahí entran las ventas y de ahí salen los pagos.",
+      "Ponte un sueldo fijo y págatelo en una fecha, en lugar de sacar de la caja cuando se necesite.",
+      "Guarda foto de cada ticket y factura de compra en una carpeta del celular."
+    ],
+    "e": "Tomar dinero de la caja para la casa \"y luego lo repongo\". Así se pierde la cuenta de si el negocio deja o no.",
+    "d": [
+      "Las ventas y los pagos del negocio pasan por una sola cuenta",
+      "Tienes definido cuánto te pagas y cuándo"
+    ]
+  },
+  "Tus gastos fijos del mes": {
+    "m": 30,
+    "img": "Tus recibos y cotizaciones de gastos del mes",
+    "s": [
+      "Abre Números › Gastos fijos y llena cada concepto: renta, nómina, luz, gas, internet, agua, software, contabilidad, marketing y otros.",
+      "Para lo que todavía no pagas, usa una cotización o el recibo de un negocio parecido al tuyo.",
+      "Revisa el total y cuánto es por cada día que abres."
+    ],
+    "e": "Dejar fuera tu propio sueldo. Si no te pagas, tu punto de equilibrio sale engañosamente bajo.",
+    "d": [
+      "Todos tus gastos fijos tienen una cifra",
+      "Incluiste tu propio sueldo"
+    ]
+  },
+  "Cuánto tienes que vender al día": {
+    "m": 25,
+    "img": "La cifra de clientes al día escrita junto a tu caja",
+    "s": [
+      "Con tus gastos fijos capturados, abre Números › Punto de equilibrio.",
+      "Pon tu ticket promedio, tus horas de operación y cuánto quieres ganar al mes.",
+      "Pregúntate si esos clientes al día caben en tu cocina, tu espacio y tu zona."
+    ],
+    "e": "Ver el número y no compararlo con la realidad de tu calle. Si necesitas más clientes de los que pasan, hay que ajustar antes de abrir.",
+    "d": [
+      "Sabes cuántos clientes al día necesitas para no perder",
+      "Comparaste ese número con lo que tu zona y tu cocina aguantan"
+    ]
+  },
+  "Revisa el contrato antes de firmar": {
+    "m": 45,
+    "img": "El contrato con tus dudas marcadas en el margen",
+    "s": [
+      "Revisa el plazo y si puedes salir antes, con qué aviso y con qué penalización.",
+      "Revisa cómo y cuándo sube la renta, cuánto es el depósito y cuándo te lo regresan.",
+      "Deja por escrito quién paga reparaciones y mejoras y qué pasa con lo que instales. Si tienes dudas, que lo lea un abogado o tu contador antes de firmar."
+    ],
+    "e": "Firmar con promesas de palabra (\"luego le arreglamos el baño\"). Lo que no está en el contrato no existe.",
+    "d": [
+      "Entiendes cada cláusula de plazo, aumento y depósito",
+      "Las promesas del dueño quedaron por escrito"
+    ]
+  },
+  "Manejo higiénico de alimentos": {
+    "m": 30,
+    "img": "Tus reglas de higiene pegadas en la pared de la cocina",
+    "s": [
+      "Conoce la norma oficial de higiene para alimentos (NOM-251-SSA1-2009): es la que revisa la autoridad sanitaria en tu negocio.",
+      "Lavado de manos al entrar, después del baño y al pasar de crudo a cocido; cabello recogido y sin joyas al cocinar.",
+      "Separa tablas, cuchillos y recipientes de crudos y de cocidos."
+    ],
+    "e": "Usar la misma tabla y el mismo cuchillo para la carne cruda y la verdura que va cruda al plato.",
+    "d": [
+      "Tus reglas de higiene están escritas y a la vista",
+      "Crudos y cocidos tienen sus propios utensilios"
+    ]
+  },
+  "Temperaturas que no se negocian": {
+    "m": 25,
+    "img": "Tu bitácora de temperaturas pegada en el refri",
+    "s": [
+      "Usa un termómetro y anota en una bitácora la temperatura de cada refri y congelador, al abrir y al cerrar.",
+      "Lo caliente se mantiene caliente y lo frío, frío. Lo que vas a guardar, enfríalo rápido y tapado.",
+      "Recalienta una sola vez y lo que sobró de recalentar, no lo regreses al refri."
+    ],
+    "e": "Dejar ollas enfriándose a temperatura ambiente toda la noche.",
+    "d": [
+      "Tienes termómetro y una bitácora diaria",
+      "Tu equipo sabe qué hacer con lo que sobra"
+    ]
+  },
+  "Limpieza diaria y control de plagas": {
+    "m": 30,
+    "img": "Tu lista de limpieza con casillas para palomear",
+    "s": [
+      "Lista qué se limpia al abrir, durante el servicio y al cerrar, y quién lo hace.",
+      "Contrata la fumigación con una empresa con permiso sanitario y guarda cada constancia.",
+      "Tapa la basura, sácala diario y sella hoyos y rendijas por donde puedan entrar plagas."
+    ],
+    "e": "Limpiar solo cuando \"se ve sucio\". La limpieza que funciona es la que se hace a la misma hora, se vea o no.",
+    "d": [
+      "Tienes una lista de limpieza con responsable",
+      "Tienes la constancia de tu última fumigación"
+    ]
+  },
+  "Etiqueta y rota tu inventario": {
+    "m": 20,
+    "img": "Recipientes etiquetados con nombre y fecha",
+    "s": [
+      "Etiqueta cada recipiente con el nombre y la fecha en que se preparó o se abrió.",
+      "Acomoda lo nuevo atrás y lo más viejo adelante, en refri y en almacén.",
+      "Al recibir mercancía, revisa caducidad y estado antes de firmar."
+    ],
+    "e": "Acomodar lo que llega adelante de lo que ya había. Lo viejo se queda atrás hasta que se echa a perder.",
+    "d": [
+      "Todo lo guardado tiene nombre y fecha",
+      "Lo más viejo siempre está adelante"
+    ]
+  },
+  "Cómo vas a cobrar": {
+    "m": 30,
+    "img": "Tu terminal y el aviso de formas de pago en el mostrador",
+    "s": [
+      "Decide qué formas de pago vas a aceptar y ponlas a la vista del cliente.",
+      "Compara terminales: comisión por venta, si cobran renta mensual y en cuántos días te depositan.",
+      "En transferencias, confirma en tu app del banco que el dinero llegó antes de entregar."
+    ],
+    "e": "Entregar el pedido con solo ver una captura de pantalla de la transferencia.",
+    "d": [
+      "Sabes cuánto te cuesta cobrar con cada forma de pago",
+      "Tu equipo sabe confirmar una transferencia"
+    ]
+  },
+  "Haz tu corte de caja": {
+    "m": 20,
+    "img": "Tu hoja de corte de caja del día",
+    "s": [
+      "Empieza cada día con el mismo fondo de caja para dar cambio.",
+      "Al cerrar, cuenta el efectivo, suma tarjeta y transferencias, y compara contra lo vendido.",
+      "Anota cualquier diferencia y quién estuvo en la caja ese turno."
+    ],
+    "e": "Hacer el corte \"cuando hay tiempo\". Una diferencia de hace una semana ya no se puede explicar.",
+    "d": [
+      "Haces el corte todos los días al cerrar",
+      "Las diferencias quedan anotadas con responsable"
+    ]
+  },
+  "Inventario semanal y merma": {
+    "m": 30,
+    "img": "Tu hoja de inventario con la columna de merma",
+    "s": [
+      "Elige un día fijo y cuenta tus insumos más caros.",
+      "Compara lo que usaste contra lo que vendiste según tus porciones estándar.",
+      "Anota lo que se tiró y por qué: se echó a perder, se quemó, se regresó."
+    ],
+    "e": "Contar todo el almacén cada semana y rendirte a la segunda. Empieza por los insumos que más pesan en tu costo.",
+    "d": [
+      "Cuentas tus insumos clave el mismo día cada semana",
+      "Sabes qué se tira y por qué"
+    ]
+  },
+  "Atiende una queja sin perder al cliente": {
+    "m": 20,
+    "img": "Tu guía corta para atender quejas",
+    "s": [
+      "Escucha completo, sin interrumpir ni justificarte.",
+      "Discúlpate y resuelve en el momento: cambiar el platillo, reponerlo o lo que tenga sentido.",
+      "Anota la queja y corrige la causa para que no se repita."
+    ],
+    "e": "Discutir con el cliente para demostrar que la cocina tenía razón.",
+    "d": [
+      "Tu equipo sabe qué decir ante una queja",
+      "Las quejas se anotan y se corrigen"
+    ]
+  },
+  "Haz que tu cliente regrese": {
+    "m": 25,
+    "img": "Tu tarjeta o QR de premios en el mostrador",
+    "s": [
+      "Pide el WhatsApp del cliente a cambio de algo que le sirva, como un premio en su siguiente visita.",
+      "Prémialo por regresar, no a todos con descuento: el premio crece con las visitas.",
+      "Recuérdale que existes cuando lleve tiempo sin venir. Lo puedes llevar en una libreta o con una herramienta como el Club de MiRestauranteListo."
+    ],
+    "e": "Hacer descuentos para todos en lugar de premiar a los que regresan.",
+    "d": [
+      "Tienes un premio por regresar",
+      "Tienes cómo recordarle al cliente que existes"
+    ]
+  },
+  "Anota tus ventas cada día": {
+    "m": 15,
+    "img": "Tu hoja de ventas del día",
+    "s": [
+      "Al cerrar, anota venta total, número de tickets y los platillos más vendidos.",
+      "Anota también lo que pudo influir: lluvia, quincena, un evento cerca.",
+      "Usa siempre la misma hoja o archivo para poder comparar."
+    ],
+    "e": "Confiar en la memoria: después de dos semanas todos los días se sienten iguales.",
+    "d": [
+      "Tienes registro de cada día desde que abriste",
+      "Puedes decir cuál es tu mejor y tu peor día"
+    ]
+  },
+  "Revisa tu semana": {
+    "m": 20,
+    "img": "Tu semana resumida en una hoja",
+    "s": [
+      "Compara día por día: cuánto vendiste y cuántos tickets.",
+      "Identifica tus platillos estrella y los que casi no se piden.",
+      "Mira tus horas muertas: ¿vale la pena tener abierto a esa hora?"
+    ],
+    "e": "Revisar solo la venta total y no qué la movió.",
+    "d": [
+      "Sabes qué platillos jalan y cuáles no",
+      "Escribiste una decisión para la siguiente semana"
+    ]
+  },
+  "Ajusta menú y horario con datos": {
+    "m": 20,
+    "img": "El cambio que hiciste y su resultado de la semana",
+    "s": [
+      "Quita o cambia lo que casi no se vende y complica tu cocina.",
+      "Mueve tu horario hacia donde sí hay venta.",
+      "Cambia una sola cosa a la vez y mide una semana antes de cambiar otra."
+    ],
+    "e": "Cambiar todo al mismo tiempo: así no sabes qué funcionó.",
+    "d": [
+      "Hiciste un cambio basado en tus números",
+      "Mediste su efecto una semana completa"
+    ]
+  },
+  "Qué hacer si no vende": {
+    "m": 30,
+    "img": "Tu diagnóstico en tres columnas: encuentran, prueban, regresan",
+    "s": [
+      "Que te encuentren: letrero visible, Google Maps completo y anuncio en tu zona.",
+      "Que te prueben: una promoción de prueba que no regale tu margen.",
+      "Que regresen: pregúntale a 10 clientes qué cambiarían y revisa sabor, porción, tiempo y precio."
+    ],
+    "e": "Bajar precios sin revisar costos: vendes más y ganas menos.",
+    "d": [
+      "Sabes en cuál de los tres pasos está tu problema",
+      "Hablaste con clientes reales antes de cambiar precios"
+    ]
   }
 };
 
-/** Lección vacía para una tarea que el usuario agregó a mano. */
 export const FALLBACK_LESSON: Lesson = {
   "m": 20,
   "s": [],

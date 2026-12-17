@@ -93,6 +93,10 @@ model Project {
   headcount   String?
   /// Respuestas del onboarding: { giro, etapa, nombre, localq, ... }.
   answers     Json    @default("{}")
+  /// Lo que escribe en "Tu tarea de hoy" de cada lección, por llave de tarea.
+  respuestas  Json    @default("{}")
+  /// Versión de la estructura de Mi Ruta de las llaves de tareas (1 = antes del 17 dic 2026).
+  estructura  Int     @default(1)
   /// Ajustes de la app: accent, dark, currency, tourDone, alertas…
   settings    Json    @default("{}")
   /// Parámetros del punto de equilibrio.

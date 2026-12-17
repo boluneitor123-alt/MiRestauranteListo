@@ -78,7 +78,13 @@ export async function PUT(request: Request) {
     dedujo de sus respuestas.
   */
   const guardado = (await repo.load(user.id)) ?? null;
-  const { state, recortado } = aplicarAlcance(level, importBackup(body.state ?? body), guardado);
+  // Una pestaña abierta desde antes de la estructura 2 manda su estado sin `estructura`, pero
+  // con las llaves que ya bajó migradas. Si lo guardado ya es estructura 2, no se vuelve a migrar.
+  const entrante = (body.state ?? body) as Record<string, unknown>;
+  if (entrante && typeof entrante === 'object' && entrante.estructura === undefined && (guardado?.estructura ?? 0) >= 2) {
+    entrante.estructura = guardado?.estructura;
+  }
+  const { state, recortado } = aplicarAlcance(level, importBackup(entrante), guardado);
   const sembrado = sembrarEstimacion(state, topesDe(level));
   const sembro = sembrado !== state;
 

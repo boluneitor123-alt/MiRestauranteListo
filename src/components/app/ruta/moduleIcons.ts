@@ -1,5 +1,6 @@
 /**
- * Los iconos de los 14 módulos: tres trazos cada uno.
+ * Los iconos de los módulos: tres trazos cada uno (los de numeros, cocina, operacion y
+ * primeros30 se agregaron el 17 dic 2026 con el mismo trazo).
  *
  * Copiados tal cual del `const ICO` de
  * `entrega-v2/app/MiRestauranteListo.dc.html`. Están fuera del bloque que lee
@@ -33,6 +34,10 @@ export const MODULE_ICONS: Record<string, [string, string, string]> = {
     'M18.5 6a9 9 0 0 1 0 12',
   ],
   apertura: ['M6 21V8l6-4 6 4v13', 'M3 21h18', 'M10 21v-5h4v5'],
+  numeros: ['M4 20V10M10 20V4M16 20v-7M22 20H2', '', ''],
+  cocina: ['M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6Z', 'M8.5 12l2.5 2.5 4.5-5', ''],
+  operacion: ['M3 7h18v12H3z', 'M3 11h18', 'M7 15h3'],
+  primeros30: ['M4 5h16v16H4z', 'M4 9h16M8 3v4M16 3v4', 'M8 13h2M12 13h2M8 17h2'],
   ventas: ['M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z', 'M15.5 8.5a5 5 0 0 1 0 7', ''],
   maps: ['M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z', 'M12 12.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2', ''],
   delivery: [

@@ -93,9 +93,9 @@ describe('importador del respaldo del prototipo (README § 13, paso 2)', () => {
   it('conserva los módulos omitidos con su motivo', () => {
     expect(state.skipped.permisos).toBe('No aplica a mi tipo de negocio');
     const p = projectProgress({ modules: ROUTE_MODULES, done: state.done, skipped: state.skipped, extraTasks: state.extraTasks });
-    // Las 43 de la ruta, sin las 4 de Permisos, más la tarea propia del
-    // usuario. Los 47 de los mini cursos van aparte y no entran aquí.
-    expect(p.total).toBe(43 - 4 + 1);
+    // Las 58 de la ruta, sin las 4 de Permisos, más la tarea propia del
+    // usuario. Las 47 de los cursos extendidos van aparte y no entran aquí.
+    expect(p.total).toBe(58 - 4 + 1);
     expect(p.cursos.total).toBe(47);
   });
 
@@ -237,5 +237,17 @@ describe('la bandera de la medición del diagnóstico', () => {
     delete viejo.state.settings.diagnosticoMedido;
 
     expect(importBackup(viejo).settings.diagnosticoMedido).toBe(false);
+  });
+});
+
+describe('estructura 2: el avance guardado sigue a su lección', () => {
+  it('mueve las llaves viejas a su lugar nuevo y descarta las que salieron', async () => {
+    const { importBackup: normalizeProjectState } = await import('../projectState');
+    const s = normalizeProjectState({ done: { concepto5: true, concepto4: true, marketing0: true, marketing2: true, local4: true }, respuestas: { concepto5: 'valid' } });
+    expect(s.done).toEqual({ concepto4: true, menu0: true, marketing0: true, local2: true });
+    expect(s.respuestas).toEqual({ concepto4: 'valid' });
+    expect(s.estructura).toBe(2);
+    // Ya migrado, no se vuelve a mover.
+    expect(normalizeProjectState(s).done).toEqual(s.done);
   });
 });
