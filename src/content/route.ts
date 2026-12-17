@@ -549,7 +549,7 @@ export const CATS: RouteModule[] = [
     "id": "ventas",
     "col": "text",
     "name": "¿Cómo lo venderás?",
-    "desc": "Tu certificación de Meta Ads, todo desde el celular. Es el módulo al que vas a volver cada semana.",
+    "desc": "Tu primer anuncio desde el celular, en minutos. Es el módulo al que vas a volver cada semana.",
     "course": true,
     "tasks": [
       {
