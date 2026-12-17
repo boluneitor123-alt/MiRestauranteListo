@@ -182,8 +182,8 @@ export const TOUR: TourStep[] = [
   },
   {
     "tab": "cursos",
-    "t": "Cursos: los temas a fondo",
-    "b": "Los cursos extendidos se meten de lleno en un tema: vender en Facebook, Google Maps, Rappi y UberEats, contratar, abrir en regla y no quedarte sin dinero.",
+    "t": "Certificaciones: los temas a fondo",
+    "b": "Las Certificaciones para Restauranteros se meten de lleno en un tema: vender en Facebook, Google Maps, Rappi y UberEats, contratar, abrir en regla y no quedarte sin dinero.",
     "tip": "Son extra: no cuentan para el avance de tu ruta."
   },
   {

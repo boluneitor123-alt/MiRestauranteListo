@@ -6,7 +6,8 @@ import { leerLeccion, NO_ENCONTRADA, type ResultadoDeLeccion } from '../leccione
 
 const DEFINE = ETAPAS[0].mods[0];
 const CONSTRUYE = ETAPAS[1].mods[0];
-const CURSO = ROUTE_MODULES.find((m) => esMiniCurso(m.id))!.id;
+// Un curso cerrado en la prueba: cualquiera menos la certificación de muestra.
+const CURSO = ROUTE_MODULES.find((m) => esMiniCurso(m.id) && m.id !== 'ventas')!.id;
 
 const primeraTareaDe = (moduleId: string): string =>
   ROUTE_MODULES.find((m) => m.id === moduleId)!.tasks[0].title;
@@ -26,8 +27,9 @@ describe('prueba: sólo salen las lecciones de la etapa 1', () => {
     }
   });
 
-  it('los mini cursos tampoco', () => {
+  it('los mini cursos tampoco, salvo la certificación de muestra', () => {
     expect(leerLeccion('prueba', CURSO, primeraTareaDe(CURSO)).ok).toBe(false);
+    expect(leerLeccion('prueba', 'ventas', primeraTareaDe('ventas')).ok).toBe(true);
   });
 
   it('no se saca una lección cerrada declarando otro módulo', () => {

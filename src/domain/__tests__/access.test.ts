@@ -70,9 +70,14 @@ describe('prueba: las etapas 2 y 3 se ven pero no se abren', () => {
   });
 });
 
-describe('prueba: los mini cursos tienen portada, no lecciones', () => {
-  it('los cuatro quedan cerrados', () => {
-    for (const id of CURSOS) {
+describe('prueba: una certificación abierta, las demás con portada', () => {
+  it('«¿Cómo lo venderás?» se abre completa en la prueba', () => {
+    expect(alcanceDeModulo('prueba', 'ventas')).toBe('abierto');
+    expect(alcanceDeModulo('bloqueado', 'ventas')).toBe('solo-lectura');
+  });
+
+  it('las demás quedan cerradas', () => {
+    for (const id of CURSOS.filter((c) => c !== 'ventas')) {
       expect(alcanceDeModulo('prueba', id)).toBe('cerrado');
       expect(seAbreLaLeccion('prueba', id)).toBe(false);
     }
@@ -148,7 +153,7 @@ describe('al vencer los 7 días nada se borra: todo pasa a sólo lectura', () =>
   });
 
   it('el resto queda como en prueba', () => {
-    for (const id of [...CONSTRUYE, ...ABRE, ...CURSOS]) {
+    for (const id of [...CONSTRUYE, ...ABRE, ...CURSOS.filter((c) => c !== 'ventas')]) {
       expect(alcanceDeModulo('bloqueado', id)).toBe('cerrado');
     }
   });

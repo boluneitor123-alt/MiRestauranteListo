@@ -134,6 +134,16 @@ export interface AppSettings {
   diagnosticoMedido: boolean;
 }
 
+/** Una Certificación para Restauranteros aprobada. */
+export interface Certificado {
+  /** Fecha ISO en que aprobó. */
+  fecha: string;
+  /** Folio que se enseña en el certificado. */
+  folio: string;
+  aciertos: number;
+  total: number;
+}
+
 export interface ProjectState {
   profile: Profile;
   project: ProjectData;
@@ -147,6 +157,8 @@ export interface ProjectState {
   respuestas: Record<string, string>;
   /** Módulos omitidos → motivo. */
   skipped: Record<string, string>;
+  /** Certificaciones aprobadas, por id de curso. */
+  certificados: Record<string, Certificado>;
   extraTasks: ExtraTask[];
   dishes: Dish[];
   subrecipes: Subrecipe[];
@@ -284,6 +296,7 @@ export function emptyProjectState(overrides: Partial<ProjectState> = {}): Projec
     estructura: VERSION_DE_ESTRUCTURA,
     respuestas: {},
     skipped: {},
+    certificados: {},
     extraTasks: [],
     dishes: [],
     subrecipes: [],
@@ -512,6 +525,20 @@ export function importBackup(input: unknown): ProjectState {
       raw.estructura,
       Object.fromEntries(Object.entries(asRecord(raw.done)).map(([k, v]) => [k, !!v])),
     ),
+    certificados: Object.fromEntries(
+      Object.entries(asRecord(raw.certificados))
+        .map(([k, v]) => [k, asRecord(v)] as const)
+        .filter(([, v]) => typeof v.folio === 'string' && typeof v.fecha === 'string')
+        .map(([k, v]) => [
+          k,
+          {
+            fecha: asString(v.fecha, ''),
+            folio: asString(v.folio, '').slice(0, 40),
+            aciertos: asNumber(v.aciertos, 0),
+            total: asNumber(v.total, 0),
+          },
+        ]),
+    ) as Record<string, Certificado>,
     skipped: Object.fromEntries(
       Object.entries(asRecord(raw.skipped))
         .filter(([, v]) => typeof v === 'string' && v.length > 0)

@@ -72,7 +72,7 @@ export function SeccionesDeMas({
         <Seccion
           titulo="Aprende"
           meta={`${lecciones} lecciones`}
-          cuerpo={`Estrategias, consejos y casos reales, en ${conteo(cursos.length, 'curso extendido', 'cursos extendidos')}.`}
+          cuerpo={`Estrategias, consejos y casos reales, en ${conteo(cursos.length, 'Certificación para Restauranteros', 'Certificaciones para Restauranteros')}.`}
           pastel="var(--cat-marketing)"
           tinta="var(--cat-marketing-ink)"
           d1="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5Z"
@@ -254,7 +254,7 @@ function FilaDeCurso({
           prueba los mini cursos están cerrados enteros, sin lección de muestra.
         */}
         <span style={{ display: 'block', fontSize: 12, color: 'var(--color-text-2)', marginTop: 2 }}>
-          {curso.total} lecciones · {courseState(level, curso.done)}
+          {curso.total} lecciones · {courseState(level, curso.done, curso.id)}
         </span>
       </span>
       <ChevronRight size={16} strokeWidth={2.7} style={{ flex: 'none', color: 'var(--color-text-2)' }} />

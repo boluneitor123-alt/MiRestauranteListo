@@ -552,3 +552,49 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 [data-theme='dark'] .v3-pantalla { background: transparent; }
 [data-theme='dark'] .v3-fila, [data-theme='dark'] .v3-modcard { background: #1f1d1a; border-color: #3a3630; }
 [data-theme='dark'] .v3-fila[data-actual='si'] { background: #3a2f12; }
+
+/* ── Certificaciones para Restauranteros ─────────────────────────────────── */
+.v3-certif { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 4px; position: relative; z-index: 1; }
+.v3-certif .v3-lec-chip { justify-self: start; }
+.v3-caso { background: #fff; border: 1.5px solid #efe6d4; border-radius: 18px; padding: 14px; box-shadow: 0 3px 0 rgba(120, 90, 30, 0.05); }
+.v3-caso-historia { margin: 8px 0 0; font-size: 15px; line-height: 1.5; }
+.v3-caso-p { margin: 4px 0 0; font-family: var(--font-heading); font-size: 20px; line-height: 1.2; font-weight: 800; }
+.v3-caso-ops { display: grid; gap: 8px; }
+.v3-caso-op {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 14px; text-align: left; width: 100%;
+  background: #fff; border: 2px solid #e7dcc6; border-radius: 14px; color: #111; font: 600 15px/1.35 var(--font-body); cursor: pointer;
+}
+.v3-caso-op:not(:disabled):active { border-color: #111; }
+.v3-caso-op:disabled { cursor: default; opacity: 1; }
+.v3-caso-op[data-estado='bien'] { background: #e9f7df; border-color: #2f8a3a; }
+.v3-caso-op[data-estado='era'] { border-color: #2f8a3a; border-style: dashed; }
+.v3-caso-op[data-estado='mal'] { background: #fde8e2; border-color: #d0664a; }
+.v3-caso-r { border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.45; background: #fff4dc; border: 1.5px solid #f3e2b6; }
+.v3-caso-r[data-bien='si'] { background: #eef9e6; border-color: #b9e2a3; }
+.v3-caso-r[data-bien='no'] { background: #fff1ec; border-color: #f2c4b5; }
+.v3-certcard { position: relative; background: #fff1c9; border: 2px solid #111; border-radius: 20px; padding: 16px; box-shadow: 0 4px 0 #111; margin-top: 4px; }
+.v3-certcard[data-estado='hecho'] { background: #e9f7df; }
+.v3-certcard h2 { margin: 8px 0 0; font-family: var(--font-heading); font-size: 21px; font-weight: 800; }
+.v3-certcard p { margin: 6px 0 12px; font-size: 14.5px; line-height: 1.45; }
+.v3-certcard .v3-certcard-dest { position: absolute; right: 14px; top: 10px; width: 40px; height: auto; }
+.v3-abierta { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: #e9f7df; color: #1f6b2a; }
+.v3-medalla { width: 30px; height: 30px; flex: none; border-radius: 50%; background: #ffc642; border: 2px solid #111; display: grid; place-items: center; }
+/* El certificado */
+.v3-cert {
+  position: relative; background: #fff; border: 3px solid #111; border-radius: 20px; padding: 22px 18px 16px; text-align: center;
+  box-shadow: 0 6px 0 #111; background-image: radial-gradient(circle at 100% 0, #fff4d6 0 90px, transparent 91px);
+}
+.v3-cert .v3-cert-logo { width: 42px; height: 42px; }
+.v3-cert-t { margin-top: 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #6d6c66; }
+.v3-cert-de { font-size: 12.5px; font-weight: 700; color: #8a6508; margin-top: 2px; }
+.v3-cert-n { margin-top: 14px; font-family: var(--font-heading); font-size: 26px; font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+.v3-cert-por { margin-top: 6px; font-size: 13px; color: #5f5f5a; }
+.v3-cert-c { margin-top: 4px; font-size: 17px; font-weight: 800; line-height: 1.25; }
+.v3-cert-sello { width: 92px; height: 92px; margin: 14px auto 0; border-radius: 50%; background: #ffc642; border: 3px solid #111; display: grid; place-content: center; justify-items: center; gap: 2px; font-size: 10.5px; font-weight: 800; line-height: 1.15; }
+.v3-cert-f { margin-top: 12px; font-size: 12px; color: #5f5f5a; }
+.v3-cert-nota { margin-top: 6px; font-size: 10.5px; color: #8b8a84; }
+@media print {
+  body * { visibility: hidden !important; }
+  #certificado, #certificado * { visibility: visible !important; }
+  #certificado { position: fixed; left: 50%; top: 40px; transform: translateX(-50%); width: 560px; box-shadow: none; }
+}

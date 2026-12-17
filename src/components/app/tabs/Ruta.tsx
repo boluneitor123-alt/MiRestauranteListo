@@ -28,6 +28,8 @@ import { ResumenDeAvance } from '../ruta/ResumenDeAvance';
 import { moduleIcon } from '../ruta/moduleIcons';
 import { Chrome } from '../inicio/Chrome';
 import { Escena, ColinasPie } from '../ruta/Escena';
+import { Certificacion } from '../ruta/Certificacion';
+import type { Certificado } from '@/domain/projectState';
 
 type SkipFlow = { moduleId: string; step: 'motivo' | 'confirmar'; reason: string } | null;
 
@@ -67,6 +69,7 @@ export function Ruta({
   onOpenTool,
   onOpenNumeros,
   onFormato,
+  onCertificar,
 }: {
   state: ProjectState;
   level: AccessLevel;
@@ -97,6 +100,8 @@ export function Ruta({
   onOpenNumeros: (view: 'presupuesto' | 'fijos' | 'equilibrio') => void;
   /** Guarda el formato elegido en la Lección 1. */
   onFormato: (formato: string) => void;
+  /** Guarda una certificación aprobada. */
+  onCertificar: (cursoId: string, cert: Certificado) => void;
 }) {
   const [skipFlow, setSkipFlow] = useState<SkipFlow>(null);
   const [showForm, setShowForm] = useState(formOpen);
@@ -174,6 +179,23 @@ export function Ruta({
   }
 
   // ── Un módulo abierto: sus lecciones ───────────────────────────────────
+  // ── El examen de la certificación: casos prácticos ─────────────────────
+  if (current.course && openTaskKey === `cert:${current.id}`) {
+    return (
+      <div className="mrl-measure v3-pantalla" style={{ padding: '0 20px 22px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
+        <Escena tipo="leccion" moduloId={current.id} atras={current.name} onAtras={() => onOpenTask(null)} />
+        <Certificacion
+          cursoId={current.id}
+          curso={current.name}
+          nombre={state.profile.name}
+          certificado={state.certificados[current.id]}
+          onCertificar={(cert) => onCertificar(current.id, cert)}
+          onSalir={() => onOpenTask(null)}
+        />
+      </div>
+    );
+  }
+
   // ── Una lección abierta: su propia pantalla, como en el rediseño ────────
   const iLeccion = current.tasks.findIndex((t) => t.key === openTaskKey);
   const leccion = iLeccion >= 0 ? current.tasks[iLeccion] : null;
@@ -268,6 +290,17 @@ export function Ruta({
         })}
       </div>
 
+      {current.course ? (
+        <TarjetaCertificacion
+          module={current}
+          abierta={alcanceDeModulo(level, current.id) !== 'cerrado'}
+          certificado={!!state.certificados[current.id]}
+          pendientes={current.tasks.filter((t) => !t.fueraDeFormato && !state.done[t.key]).length}
+          onAbrir={() => onOpenTask(`cert:${current.id}`)}
+          onOpenPaywall={onOpenPaywall}
+        />
+      ) : null}
+
       {showForm ? (
         <Card style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
           <H size={16}>Agregar tarea a {current.name}</H>
@@ -331,7 +364,7 @@ function ModuleCard({
         <Row gap={7} style={{ marginBottom: 8 }}>
           <Star size={13} fill="currentColor" strokeWidth={2.6} color="#b7860b" />
           <span style={{ fontSize: 10.5, letterSpacing: '.09em', textTransform: 'uppercase', fontWeight: 800, color: '#8a6508' }}>
-            Punto extra · Curso extendido
+            Certificación para Restauranteros
           </span>
         </Row>
       ) : null}
@@ -369,6 +402,61 @@ function ModuleCard({
           No usaré este módulo
         </button>
       )}
+    </section>
+  );
+}
+
+/**
+ * La certificación al pie de las lecciones: se presenta al terminar todas.
+ * Los números salen del avance real del módulo.
+ */
+function TarjetaCertificacion({
+  module,
+  abierta,
+  certificado,
+  pendientes,
+  onAbrir,
+  onOpenPaywall,
+}: {
+  module: ModuleProgress;
+  abierta: boolean;
+  certificado: boolean;
+  pendientes: number;
+  onAbrir: () => void;
+  onOpenPaywall: () => void;
+}) {
+  const lista = abierta && pendientes === 0;
+  return (
+    <section className="v3-certcard" data-estado={certificado ? 'hecho' : lista ? 'lista' : 'pendiente'}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/ruta/lec-destellos.webp" alt="" aria-hidden className="v3-certcard-dest" />
+      <span className="v3-lec-chip">{certificado ? 'Certificado' : 'Tu certificación'}</span>
+      <h2>{certificado ? 'Ya estás certificado' : 'Certifícate en este tema'}</h2>
+      <p>
+        {certificado
+          ? 'Puedes ver, guardar o imprimir tu certificado cuando quieras.'
+          : !abierta
+            ? 'Esta certificación se abre con el pago único.'
+            : pendientes > 0
+              ? `Termina ${pendientes === 1 ? 'la lección que te falta' : `las ${pendientes} lecciones que te faltan`} y presenta tus casos prácticos: decisiones de la vida real de un restaurante.`
+              : 'Ya terminaste las lecciones. Presenta tus casos prácticos: decisiones de la vida real de un restaurante.'}
+      </p>
+      {!abierta ? (
+        <button type="button" className="v3-btn" onClick={onOpenPaywall}>
+          Ver cómo desbloquear
+        </button>
+      ) : certificado ? (
+        <button type="button" className="v3-btn" onClick={onAbrir}>
+          Ver mi certificado
+        </button>
+      ) : (
+        <button type="button" className="v3-btn" onClick={onAbrir} disabled={!lista}>
+          Presentar certificación
+        </button>
+      )}
+      <small style={{ display: 'block', marginTop: 8, color: '#6d6c66', fontSize: 12 }}>
+        {module.total} lecciones · casos prácticos al final · constancia de MiRestauranteListo
+      </small>
     </section>
   );
 }

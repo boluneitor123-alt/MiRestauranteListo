@@ -1,6 +1,6 @@
 'use client';
 
-import { Lock } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 import { ROUTE_MODULES } from '@/content/route';
 import { projectProgress } from '@/domain/progress';
 import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
@@ -44,15 +44,16 @@ export function Cursos({
         onOpenProfile={onOpenProfile}
       />
       <div style={{ marginTop: 4 }}>
-        <h1 className="v3-h1">Cursos extendidos</h1>
+        <h1 className="v3-h1">Certificaciones para Restauranteros</h1>
         <p className="v3-bajada">
-          Cada uno se mete de lleno en un tema. Son extra: no cuentan para el avance de tu ruta.
+          Cada una se mete de lleno en un tema y termina con casos prácticos de la vida real. Apruébalos y te
+          llevas tu certificado. Son extra: no cuentan para el avance de tu ruta.
         </p>
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <span className="v3-chip">{cursos.length} cursos</span>
+        <span className="v3-chip">{cursos.length} certificaciones</span>
         <span className="v3-chip">{progress.cursos.total} lecciones</span>
-        <span className="v3-chip">{progress.cursos.done} hechas</span>
+        <span className="v3-chip">{Object.keys(state.certificados ?? {}).length} certificados</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
         {cursos.map((m) => {
@@ -65,13 +66,20 @@ export function Cursos({
                 <b>{m.name}</b>
                 <small>
                   {m.done} de {m.total} lecciones
-                  {cerrado ? ' · se abre con el pago único' : ''}
+                  {state.certificados?.[m.id] ? ' · certificado' : cerrado ? ' · se abre con el pago único' : ''}
                 </small>
+                {level === 'prueba' && !cerrado ? <span className="v3-abierta">Abierta en tu prueba</span> : null}
                 <span className="v3-barra" aria-hidden>
                   <span style={{ width: `${m.pct}%` }} />
                 </span>
               </span>
-              {cerrado ? <Lock size={18} strokeWidth={2.4} aria-label="Cerrado" /> : null}
+              {state.certificados?.[m.id] ? (
+                <span className="v3-medalla" aria-label="Certificado">
+                  <Check size={16} strokeWidth={3.2} />
+                </span>
+              ) : cerrado ? (
+                <Lock size={18} strokeWidth={2.4} aria-label="Cerrado" />
+              ) : null}
             </button>
           );
         })}

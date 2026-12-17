@@ -39,7 +39,7 @@ export type Tab = 'inicio' | 'ruta' | 'cursos' | 'costeador' | 'numeros' | 'mas'
  */
 const TABS: Array<{ id: Tab; label: string; ico: string; tambien?: Tab[] }> = [
   { id: 'ruta', label: 'Mi ruta', ico: 'ruta', tambien: ['inicio'] },
-  { id: 'cursos', label: 'Cursos', ico: 'cursos' },
+  { id: 'cursos', label: 'Certificaciones', ico: 'cursos' },
   { id: 'numeros', label: 'Herramientas', ico: 'herramientas', tambien: ['costeador'] },
   { id: 'mas', label: 'Mi cuenta', ico: 'cuenta' },
 ];
@@ -586,6 +586,7 @@ export function App() {
             }}
             onOpenNumeros={(view) => go({ tab: 'numeros', view })}
             onFormato={(formato) => update((s) => ({ ...s, settings: { ...s.settings, formato } }))}
+            onCertificar={(id, cert) => update((s) => ({ ...s, certificados: { ...s.certificados, [id]: cert } }))}
           />
         );
 

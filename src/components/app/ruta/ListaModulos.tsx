@@ -135,7 +135,7 @@ export function ListaModulos({
                 <span style={{ display: 'block', fontSize: 14, fontWeight: 800, lineHeight: 1.2 }}>{curso.name}</span>
                 <span style={{ display: 'block', marginTop: 4, fontSize: 11.5, opacity: 0.78 }}>
                   {curso.total} lecciones ·{' '}
-                  {courseState(level, curso.done)}
+                  {courseState(level, curso.done, curso.id)}
                 </span>
               </span>
               <ChevronRight size={16} strokeWidth={2.8} style={{ flex: 'none', opacity: 0.7 }} />

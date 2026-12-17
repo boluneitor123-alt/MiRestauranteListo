@@ -203,8 +203,21 @@ const recursoDeEtapa = (etapa: EtapaId): Recurso => `ruta:${etapa}` as Recurso;
  */
 export function alcanceDeModulo(level: AccessLevel, moduleId: string): Alcance {
   const etapa = etapaDeModulo(moduleId);
+  // La certificación de muestra se abre completa en la prueba (y se conserva
+  // para leer al vencer), como la etapa 1: es el gancho para el resto.
+  if (!etapa && moduleId === CERTIFICACION_DE_PRUEBA) {
+    if (level === 'prueba') return 'abierto';
+    if (level === 'bloqueado') return 'solo-lectura';
+  }
   return alcanceDe(level, etapa ? recursoDeEtapa(etapa) : 'ruta:cursos');
 }
+
+/**
+ * La certificación que se abre completa en la prueba de 7 días: "¿Cómo lo
+ * venderás?". Conseguir clientes es el miedo número uno de quien va a abrir,
+ * aplica a los cuatro formatos y sus 9 lecciones caben en la prueba.
+ */
+export const CERTIFICACION_DE_PRUEBA = 'ventas';
 
 /** Igual que `alcanceDeModulo`: la tarea hereda el alcance de su módulo. */
 export const alcanceDeTarea = (level: AccessLevel, moduleId: string): Alcance =>
@@ -353,8 +366,9 @@ export function resumenDeAlcance(level: AccessLevel): string {
 }
 
 /** Estado que muestra el menú de cursos junto a cada uno. */
-export function courseState(level: AccessLevel, done: number): string {
-  if (alcanceDe(level, 'ruta:cursos') === 'cerrado') return 'se abre con el pago único';
+export function courseState(level: AccessLevel, done: number, moduleId?: string): string {
+  const alcance = moduleId ? alcanceDeModulo(level, moduleId) : alcanceDe(level, 'ruta:cursos');
+  if (alcance === 'cerrado') return 'se abre con el pago único';
   return done ? `${done} completadas` : 'sin empezar';
 }
 
