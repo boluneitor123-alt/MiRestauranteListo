@@ -909,6 +909,147 @@ export const CATS: RouteModule[] = [
         "n": "Ten la conversación de los 30 días con cuatro puntos concretos."
       }
     ]
+  },
+  {
+    "id": "regla",
+    "col": "accent-900",
+    "name": "¿Cómo abrir en regla?",
+    "desc": "Tu curso extendido de permisos y SAT: qué trámite va primero, dónde se hace y qué te van a pedir, para abrir sin miedo a una clausura.",
+    "course": true,
+    "tasks": [
+      {
+        "t": "Qué trámites necesitas según tu formato",
+        "h": "Federales, de salud y de tu municipio.",
+        "why": "Los permisos se piden en tres ventanillas distintas y cada municipio tiene sus propias reglas. Si no los ordenas, pierdes semanas yendo y viniendo.",
+        "n": "Haz tu lista de trámites en tres columnas: SAT e IMSS, salud, y municipio."
+      },
+      {
+        "t": "Saca tu RFC con tu CURP",
+        "h": "Gratis y desde el portal del SAT.",
+        "why": "Sin RFC no puedes facturar, abrir cuenta de negocio ni sacar varios permisos. Es el primer trámite de la lista.",
+        "n": "Inscríbete al RFC en el portal del SAT con tu CURP, o haz tu preinscripción y agenda cita."
+      },
+      {
+        "t": "Tramita tu e.firma",
+        "h": "Una cita, una USB y tu identificación.",
+        "why": "La e.firma es tu firma ante el SAT y otras dependencias: la vas a necesitar para el régimen simplificado, para trámites en línea del IMSS y para varios avisos.",
+        "n": "Agenda tu cita de e.firma en citas.sat.gob.mx y prepara lo que te piden."
+      },
+      {
+        "t": "Elige tu régimen en el SAT",
+        "h": "RESICO o actividad empresarial.",
+        "why": "El régimen decide cuánto impuesto pagas y qué tienes que presentar cada mes. Elegir mal te cuesta dinero todo el año.",
+        "n": "Revisa con tu contador si te conviene el RESICO o actividad empresarial y anota por qué."
+      },
+      {
+        "t": "Activa tu buzón tributario",
+        "h": "Por ahí te avisa el SAT.",
+        "why": "El SAT te notifica por el buzón tributario. Si no lo tienes activo, te puedes enterar tarde de un requerimiento.",
+        "n": "Entra a tu buzón tributario y registra tu correo y tu celular."
+      },
+      {
+        "t": "Factura sin complicarte",
+        "h": "Lo que te pide tu cliente y la factura global.",
+        "why": "Si no puedes facturar, pierdes a los clientes que lo necesitan para su trabajo, y lo que vendes sin factura también se declara.",
+        "n": "Emite una factura de prueba desde el portal del SAT o desde tu sistema de punto de venta."
+      },
+      {
+        "t": "Tu declaración de cada mes",
+        "h": "Un día fijo, sin multas.",
+        "why": "Las declaraciones atrasadas generan recargos y multas, y te pueden sacar del régimen simplificado.",
+        "n": "Pon en tu calendario la fecha límite de tu declaración mensual y quién la va a presentar."
+      },
+      {
+        "t": "Uso de suelo, paso a paso",
+        "h": "Antes de firmar el local.",
+        "why": "Si el uso de suelo no permite vender alimentos en ese domicilio, no te van a dar la licencia, aunque ya hayas pagado renta y obra.",
+        "n": "Pide en tu municipio el dictamen o constancia de uso de suelo del domicilio que te interesa."
+      },
+      {
+        "t": "Licencia de funcionamiento municipal",
+        "h": "Y si tu municipio tiene SARE.",
+        "why": "Es el permiso para abrir las puertas. Sin ella, te pueden clausurar.",
+        "n": "Revisa los requisitos de licencia en tu municipio y si tu giro entra en el catálogo SARE."
+      },
+      {
+        "t": "Aviso de funcionamiento sanitario",
+        "h": "Gratis y sin vencimiento.",
+        "why": "Le avisa a la autoridad sanitaria que existes. Es requisito para restaurantes, fondas, taquerías y cafeterías.",
+        "n": "Presenta tu aviso de funcionamiento ante COFEPRIS o la autoridad sanitaria de tu estado."
+      },
+      {
+        "t": "Protección civil: qué revisan",
+        "h": "Extintores, salidas, gas y señalización.",
+        "why": "Una cocina tiene fuego y gas: protección civil revisa que no pongas en riesgo a nadie, y su visto bueno suele pedirse para la licencia.",
+        "n": "Recorre tu local con la lista de protección civil de tu municipio y corrige lo que falte."
+      },
+      {
+        "t": "Registro patronal en el IMSS",
+        "h": "Cuando contrates a tu primera persona.",
+        "why": "Si alguien trabaja para ti, tienes que darlo de alta en el IMSS. Si se accidenta sin seguro, el costo es tuyo.",
+        "n": "Antes de que empiece tu primer trabajador, saca tu registro patronal."
+      },
+      {
+        "t": "Letrero, alcohol y tu carpeta",
+        "h": "Los permisos aparte y cómo no perder ninguno.",
+        "why": "El letrero y la venta de alcohol llevan permisos aparte, y un permiso vencido o perdido te puede costar una clausura.",
+        "n": "Arma tu carpeta de permisos y anota la fecha en que vence cada uno."
+      }
+    ]
+  },
+  {
+    "id": "finanzas",
+    "col": "accent-2-700",
+    "name": "¿Cómo no quedarte sin dinero?",
+    "desc": "Tu curso extendido de números: flujo de los primeros meses, tu colchón, préstamos y la revisión mensual que evita sustos.",
+    "course": true,
+    "tasks": [
+      {
+        "t": "Tu flujo de los primeros 3 meses",
+        "h": "Lo que entra y lo que sale, semana a semana.",
+        "why": "Se puede vender bien y aun así quedarse sin efectivo: las cuentas llegan antes que las ventas.",
+        "n": "Haz una hoja con 12 semanas: lo que esperas que entre y lo que tienes que pagar cada semana."
+      },
+      {
+        "t": "Tu colchón: cuántos meses aguantas",
+        "h": "Gastos fijos por meses de reserva.",
+        "why": "Los primeros meses casi nunca se vende lo que se espera. El colchón decide si aguantas o cierras.",
+        "n": "Calcula cuántos meses de gastos fijos tienes guardados.",
+        "tool": "fijos"
+      },
+      {
+        "t": "Lee tu punto de equilibrio como dueño",
+        "h": "De pesos a clientes por hora.",
+        "why": "El punto de equilibrio sirve cuando lo conviertes en algo que puedes ver: clientes por día y por hora.",
+        "n": "Convierte tu punto de equilibrio en clientes por hora de tu turno.",
+        "tool": "equilibrio"
+      },
+      {
+        "t": "Cuándo sí y cuándo no pedir prestado",
+        "h": "Con tus ventas, no con tus ganas.",
+        "why": "Un préstamo se paga vendas o no. Bien usado acelera; mal usado cierra el negocio.",
+        "n": "Antes de pedir, calcula si la mensualidad cabe en lo que te sobra al mes."
+      },
+      {
+        "t": "Compara créditos sin perderte",
+        "h": "Mira el CAT, no solo la tasa.",
+        "why": "Dos créditos con la misma tasa pueden costar muy distinto por comisiones y seguros.",
+        "n": "Pide al menos dos opciones de crédito y compáralas por su CAT y su pago total."
+      },
+      {
+        "t": "Págate a ti sin quebrar el negocio",
+        "h": "Un sueldo fijo que el negocio aguante.",
+        "why": "Si no te pagas, el negocio parece ganar más de lo que gana; si te pagas de más, lo descapitalizas.",
+        "n": "Define tu sueldo mensual y captúralo en tus gastos fijos.",
+        "tool": "fijos"
+      },
+      {
+        "t": "Revisa tus números cada mes",
+        "h": "Una hora al mes, siempre el mismo día.",
+        "why": "Los problemas de dinero avisan con tiempo; solo hay que mirar los números a tiempo.",
+        "n": "Elige un día al mes y revisa ventas, food cost, gastos fijos y caja."
+      }
+    ]
   }
 ];
 

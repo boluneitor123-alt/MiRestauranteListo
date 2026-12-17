@@ -28,7 +28,7 @@ export type Lesson = {
 export const LESSONS: Record<string, Lesson> = {
   "Define el tipo de negocio": {
     "m": 15,
-    "img": "Foto de un negocio del formato que quieres: puesto, local para llevar o local con mesas",
+    "img": "Foto de un negocio del formato que quieres: puesto, local para llevar, local con mesas o cocina a domicilio",
     "s": [
       "Elige el formato: puesto o food truck, local para llevar, local con mesas o dark kitchen (cocina solo a domicilio, por apps o WhatsApp). Entre uno y otro, tu inversión puede cambiar de 3 a 10 veces.",
       "Escribe tu frase de negocio: qué vendes, a quién y en cuánto tiempo lo entregas. Si no cabe en una línea, todavía no está claro.",
@@ -2616,7 +2616,7 @@ export const LESSONS: Record<string, Lesson> = {
     "m": 25,
     "img": "Tu bitácora de temperaturas pegada en el refri",
     "s": [
-      "Usa un termómetro y anota en una bitácora la temperatura de cada refri y congelador, al abrir y al cerrar.",
+      "Usa un termómetro y anota en una bitácora la temperatura de cada refri y congelador, al abrir y al cerrar. La norma de higiene pide refrigeración a 7 °C o menos.",
       "Lo caliente se mantiene caliente y lo frío, frío. Lo que vas a guardar, enfríalo rápido y tapado.",
       "Recalienta una sola vez y lo que sobró de recalentar, no lo regreses al refri."
     ],
@@ -2778,6 +2778,286 @@ export const LESSONS: Record<string, Lesson> = {
     "d": [
       "Sabes en cuál de los tres pasos está tu problema",
       "Hablaste con clientes reales antes de cambiar precios"
+    ]
+  },
+  "Qué trámites necesitas según tu formato": {
+    "m": 25,
+    "img": "Tu lista de trámites en tres columnas",
+    "s": [
+      "Federales: tu RFC, tu e.firma y tu régimen en el SAT; el IMSS cuando contrates.",
+      "De salud: el aviso de funcionamiento, ante COFEPRIS o la secretaría de salud de tu estado.",
+      "De tu municipio: uso de suelo, licencia de funcionamiento, protección civil y, si pones letrero, el permiso de anuncio. Pregunta si tu municipio tiene ventanilla SARE para negocios de bajo riesgo."
+    ],
+    "e": "Empezar por la licencia municipal sin saber si el uso de suelo de ese local permite vender comida.",
+    "d": [
+      "Tienes la lista de trámites de tu municipio",
+      "Sabes en qué orden los vas a sacar"
+    ]
+  },
+  "Saca tu RFC con tu CURP": {
+    "m": 20,
+    "img": "Tu constancia de situación fiscal impresa",
+    "s": [
+      "Entra al portal del SAT, ve a la inscripción al RFC con CURP y llena el formulario. No te piden documentos.",
+      "Si prefieres hacerlo en oficina, haz la preinscripción en línea y agenda cita en citas.sat.gob.mx.",
+      "Al terminar, guarda tu acuse y tu constancia de situación fiscal en la carpeta de permisos del celular."
+    ],
+    "e": "Darte de alta con una actividad que no es la tuya. La actividad decide qué obligaciones te tocan.",
+    "d": [
+      "Tienes tu RFC y tu constancia guardadas",
+      "La actividad registrada es la de tu negocio"
+    ]
+  },
+  "Tramita tu e.firma": {
+    "m": 30,
+    "img": "Tu USB con los archivos de la e.firma",
+    "s": [
+      "Agenda la cita para e.firma de personas físicas en citas.sat.gob.mx.",
+      "Lleva una USB, preferentemente nueva, tu identificación oficial vigente en original y un correo al que tengas acceso.",
+      "Guarda los archivos .cer y .key y tu contraseña en dos lugares seguros. Sin ellos tienes que volver a tramitarla."
+    ],
+    "e": "Perder la USB o la contraseña y descubrirlo el día que necesitas facturar o firmar un trámite.",
+    "d": [
+      "Tienes tu e.firma vigente",
+      "Tus archivos y tu contraseña están respaldados"
+    ]
+  },
+  "Elige tu régimen en el SAT": {
+    "m": 30,
+    "img": "Las dos opciones de régimen comparadas en una hoja",
+    "s": [
+      "El RESICO es para personas físicas con ingresos menores a 3.5 millones de pesos al año. Pagas ISR con tasas de 1% a 2.5% sobre tus ingresos y presentas pagos mensuales.",
+      "Para el RESICO necesitas e.firma y buzón tributario activos y estar al corriente con tus obligaciones.",
+      "En actividad empresarial se descuentan tus gastos del negocio. Si tus gastos son muy altos frente a tus ventas, pídele a un contador que compare los dos números con tus cifras."
+    ],
+    "e": "Elegir por lo que le funcionó a un conocido. Las reglas cambian y tu caso no es el suyo: revísalo cada año.",
+    "d": [
+      "Sabes en qué régimen estás y por qué",
+      "Tu contador revisó la decisión con tus números"
+    ]
+  },
+  "Activa tu buzón tributario": {
+    "m": 15,
+    "img": "Tu buzón tributario con tus medios de contacto",
+    "s": [
+      "Entra al buzón tributario en el portal del SAT con tu RFC y contraseña o e.firma.",
+      "Registra tu correo y tu número de celular y confirma el código que te llega.",
+      "Revisa el buzón una vez al mes, aunque no esperes nada."
+    ],
+    "e": "Registrar un correo que ya no revisas.",
+    "d": [
+      "Tu buzón está activo con tu correo y celular",
+      "Tienes un día al mes para revisarlo"
+    ]
+  },
+  "Factura sin complicarte": {
+    "m": 30,
+    "img": "Tu primera factura emitida",
+    "s": [
+      "Para facturarle a un cliente pídele su RFC, nombre o razón social, régimen fiscal, código postal y el uso que le dará a la factura.",
+      "Factura desde el portal del SAT o desde tu sistema de cobro, si lo incluye.",
+      "Lo que vendes al público sin factura también se declara: pregúntale a tu contador cómo hacer tu factura global."
+    ],
+    "e": "Pedirle al cliente solo su RFC y que la factura salga mal por los demás datos.",
+    "d": [
+      "Sabes qué datos pedir para facturar",
+      "Ya emitiste tu primera factura"
+    ]
+  },
+  "Tu declaración de cada mes": {
+    "m": 20,
+    "img": "Tu calendario con la fecha de la declaración",
+    "s": [
+      "La declaración de cada mes se presenta a más tardar el día 17 del mes siguiente.",
+      "Junta antes tus facturas emitidas y recibidas y tus ventas al público.",
+      "Si tu contador la presenta, pídele cada mes el acuse y guárdalo."
+    ],
+    "e": "Dejar de presentar porque \"no vendí casi nada\". Aunque sea poco, se presenta.",
+    "d": [
+      "Tienes la fecha en tu calendario",
+      "Guardas el acuse de cada mes"
+    ]
+  },
+  "Uso de suelo, paso a paso": {
+    "m": 30,
+    "img": "La constancia de uso de suelo del local",
+    "s": [
+      "Ubica la oficina de desarrollo urbano de tu municipio o su portal de trámites.",
+      "Pide el dictamen o constancia de uso de suelo para el giro de venta de alimentos en ese domicilio.",
+      "Si el local ya tuvo un negocio de comida, pide al dueño copia de sus permisos: te da una pista, pero el trámite se hace a tu nombre."
+    ],
+    "e": "Firmar el contrato de renta antes de saber si el uso de suelo te permite abrir.",
+    "d": [
+      "Sabes que el domicilio permite vender alimentos",
+      "Tienes el documento antes de firmar"
+    ]
+  },
+  "Licencia de funcionamiento municipal": {
+    "m": 40,
+    "img": "El formato de solicitud de licencia lleno",
+    "s": [
+      "Pregunta si tu municipio tiene ventanilla SARE: en negocios de bajo riesgo, el trámite se resuelve en un máximo de 3 días hábiles.",
+      "Junta lo que te pidan: formato de solicitud, identificación, comprobante de domicilio o contrato, uso de suelo y lo de protección civil.",
+      "Pregunta el costo: lo marca la ley de ingresos de tu municipio y cambia según el giro."
+    ],
+    "e": "Pensar que un permiso de otro municipio o de otro dueño te sirve a ti.",
+    "d": [
+      "Sabes si tu giro entra en SARE",
+      "Tienes tu licencia a tu nombre y en ese domicilio"
+    ]
+  },
+  "Aviso de funcionamiento sanitario": {
+    "m": 30,
+    "img": "Tu acuse del aviso de funcionamiento",
+    "s": [
+      "El trámite es el COFEPRIS-05-018, aviso de funcionamiento del establecimiento de productos y servicios. No tiene costo.",
+      "Llena el formato con tus datos, el domicilio y el giro. En varios estados se hace en línea con tu e.firma.",
+      "Guarda el acuse en tu carpeta: te lo pueden pedir en una visita."
+    ],
+    "e": "Creer que el aviso sanitario es lo mismo que la licencia municipal. Son dos trámites distintos.",
+    "d": [
+      "Presentaste tu aviso de funcionamiento",
+      "Tienes el acuse a la mano"
+    ]
+  },
+  "Protección civil: qué revisan": {
+    "m": 40,
+    "img": "Tu local con extintor, señalización y botiquín",
+    "s": [
+      "Pide en tu municipio los requisitos de protección civil para tu giro y tamaño.",
+      "Revisa lo básico: extintores vigentes, señalización de salidas, botiquín, instalación de gas en buen estado.",
+      "Pide el dictamen o visto bueno y guárdalo junto a tu licencia."
+    ],
+    "e": "Instalar el gas sin revisar y descubrir en la visita que hay que rehacerlo.",
+    "d": [
+      "Tu local cumple la lista de protección civil",
+      "Tienes el documento de protección civil"
+    ]
+  },
+  "Registro patronal en el IMSS": {
+    "m": 30,
+    "img": "Tu número de registro patronal",
+    "s": [
+      "El alta patronal para personas físicas se puede hacer en línea: ten a la mano tu CURP, tu RFC y tu correo.",
+      "Con tu registro patronal, da de alta a cada trabajador antes de que empiece a trabajar.",
+      "Pídele a tu contador que calcule las cuotas: dependen del sueldo de cada persona."
+    ],
+    "e": "Darlo de alta \"cuando pase la prueba\". La obligación empieza el primer día que trabaja.",
+    "d": [
+      "Tienes tu registro patronal",
+      "Tu equipo está dado de alta antes de empezar"
+    ]
+  },
+  "Letrero, alcohol y tu carpeta": {
+    "m": 25,
+    "img": "Tu carpeta de permisos con fechas de vencimiento",
+    "s": [
+      "Si pones letrero o lona, pregunta en tu municipio por el permiso de anuncio.",
+      "Si vas a vender alcohol, aunque sea cerveza con alimentos, pregunta por la licencia o permiso de alcoholes: es un trámite aparte y no todos los domicilios lo permiten.",
+      "Guarda todo en una carpeta física y otra en el celular, con una lista de qué vence y cuándo."
+    ],
+    "e": "Enterarte de que un permiso venció el día que llega la visita.",
+    "d": [
+      "Sabes qué permisos especiales necesitas",
+      "Tienes tu carpeta con fechas de vencimiento"
+    ]
+  },
+  "Tu flujo de los primeros 3 meses": {
+    "m": 40,
+    "img": "Tu hoja de flujo de 12 semanas",
+    "s": [
+      "Anota por semana lo que esperas vender, siendo conservador al principio.",
+      "Anota por semana lo que pagas: renta, nómina, proveedores, servicios y pagos de créditos.",
+      "Mira la semana donde el efectivo baja más: ese es el dinero que necesitas tener guardado."
+    ],
+    "e": "Hacer la cuenta por mes y no ver que en la segunda semana no te alcanza para la nómina.",
+    "d": [
+      "Tienes tu flujo de 12 semanas",
+      "Sabes cuál es tu semana más apretada"
+    ]
+  },
+  "Tu colchón: cuántos meses aguantas": {
+    "m": 25,
+    "img": "Tu colchón en meses de gastos fijos",
+    "s": [
+      "Abre tus gastos fijos en Números y toma el total del mes.",
+      "Divide el dinero que tienes guardado entre ese total: son los meses que aguantas sin vender.",
+      "Si sale menos de lo que tardarías en llegar a tu punto de equilibrio, ajusta antes de abrir."
+    ],
+    "e": "Gastarte el colchón en equipo \"porque se va a recuperar\".",
+    "d": [
+      "Sabes cuántos meses aguantas",
+      "Tu colchón está separado y no se toca"
+    ]
+  },
+  "Lee tu punto de equilibrio como dueño": {
+    "m": 25,
+    "img": "Tu meta de clientes por hora junto a la caja",
+    "s": [
+      "Abre tu punto de equilibrio en Números.",
+      "Divide los clientes al día entre tus horas abiertas: esa es tu meta por hora.",
+      "Compárala con tu hora más fuerte y la más floja: ahí ves si el horario tiene sentido."
+    ],
+    "e": "Mirar solo la venta del mes y enterarte muy tarde de que no llegas.",
+    "d": [
+      "Sabes cuántos clientes por hora necesitas",
+      "Tu equipo conoce la meta del día"
+    ]
+  },
+  "Cuándo sí y cuándo no pedir prestado": {
+    "m": 30,
+    "img": "Tu cálculo de capacidad de pago",
+    "s": [
+      "Pide prestado para algo que genere venta o ahorro, no para cubrir pérdidas de cada mes.",
+      "Calcula lo que te sobra al mes después de gastos fijos y de pagarte: la mensualidad tiene que caber con holgura.",
+      "Si tus ventas todavía no son estables, espera o pide menos."
+    ],
+    "e": "Pedir prestado para tapar el hueco del mes. Si el negocio pierde, el préstamo solo aplaza el problema.",
+    "d": [
+      "Sabes para qué sería el préstamo",
+      "La mensualidad cabe en lo que te sobra"
+    ]
+  },
+  "Compara créditos sin perderte": {
+    "m": 30,
+    "img": "Dos ofertas de crédito lado a lado",
+    "s": [
+      "Compara el CAT (Costo Anual Total): incluye intereses, comisiones y otros cargos.",
+      "Pregunta el pago total que harás al final, no solo la mensualidad.",
+      "Lee qué pasa si te atrasas o si quieres pagar antes."
+    ],
+    "e": "Elegir por la mensualidad más baja sin ver cuánto pagas al final.",
+    "d": [
+      "Comparaste al menos dos opciones",
+      "Sabes cuánto pagarías en total"
+    ]
+  },
+  "Págate a ti sin quebrar el negocio": {
+    "m": 20,
+    "img": "Tu sueldo anotado en tus gastos fijos",
+    "s": [
+      "Empieza con un sueldo que cubra lo básico de tu casa.",
+      "Captúralo como gasto fijo para que tu punto de equilibrio sea real.",
+      "Súbelo solo cuando tres meses seguidos te sobre dinero después de todo."
+    ],
+    "e": "Sacar dinero de la caja cuando se necesita en lugar de pagarte un sueldo.",
+    "d": [
+      "Tu sueldo está definido y capturado",
+      "Sabes cuándo lo puedes subir"
+    ]
+  },
+  "Revisa tus números cada mes": {
+    "m": 30,
+    "img": "Tu hoja de revisión mensual",
+    "s": [
+      "Compara ventas del mes contra tu punto de equilibrio.",
+      "Revisa tu food cost con los precios actuales de tus insumos.",
+      "Revisa tus gastos fijos y tu colchón. Anota una decisión para el mes siguiente."
+    ],
+    "e": "Revisar solo cuando ya no alcanza.",
+    "d": [
+      "Tienes un día fijo al mes para tus números",
+      "Cada revisión termina con una decisión"
     ]
   }
 };

@@ -114,7 +114,27 @@ export const MINUTOS_DE_LECCION: Record<string, number> = {
   "Anota tus ventas cada día": 15,
   "Revisa tu semana": 20,
   "Ajusta menú y horario con datos": 20,
-  "Qué hacer si no vende": 30
+  "Qué hacer si no vende": 30,
+  "Qué trámites necesitas según tu formato": 25,
+  "Saca tu RFC con tu CURP": 20,
+  "Tramita tu e.firma": 30,
+  "Elige tu régimen en el SAT": 30,
+  "Activa tu buzón tributario": 15,
+  "Factura sin complicarte": 30,
+  "Tu declaración de cada mes": 20,
+  "Uso de suelo, paso a paso": 30,
+  "Licencia de funcionamiento municipal": 40,
+  "Aviso de funcionamiento sanitario": 30,
+  "Protección civil: qué revisan": 40,
+  "Registro patronal en el IMSS": 30,
+  "Letrero, alcohol y tu carpeta": 25,
+  "Tu flujo de los primeros 3 meses": 40,
+  "Tu colchón: cuántos meses aguantas": 25,
+  "Lee tu punto de equilibrio como dueño": 25,
+  "Cuándo sí y cuándo no pedir prestado": 30,
+  "Compara créditos sin perderte": 30,
+  "Págate a ti sin quebrar el negocio": 20,
+  "Revisa tus números cada mes": 30
 };
 
 /** Minutos de una lección. El de reserva es el mismo de `FALLBACK_LESSON`. */

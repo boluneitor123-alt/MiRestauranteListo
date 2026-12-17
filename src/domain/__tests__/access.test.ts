@@ -33,7 +33,7 @@ describe('la etapa de cada módulo sale de ETAPAS, no de una lista aparte', () =
     expect(CONSTRUYE.map(etapaDeModulo)).toEqual(CONSTRUYE.map(() => 'construye'));
     expect(ABRE.map(etapaDeModulo)).toEqual(ABRE.map(() => 'abre'));
     expect(CURSOS.every(esMiniCurso)).toBe(true);
-    expect(CURSOS).toHaveLength(4);
+    expect(CURSOS).toHaveLength(6);
   });
 
   it('la etapa 1 son las 17 tareas de la estructura 2, contadas del código', () => {
