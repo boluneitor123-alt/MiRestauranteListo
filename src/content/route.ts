@@ -412,7 +412,7 @@ export const CATS: RouteModule[] = [
     "id": "ventas",
     "col": "text",
     "name": "¿Cómo lo venderás?",
-    "desc": "Tu mini curso de Meta Ads, todo desde el celular. Es el módulo al que vas a volver cada semana.",
+    "desc": "Tu curso extendido de Meta Ads, todo desde el celular. Es el módulo al que vas a volver cada semana.",
     "course": true,
     "tasks": [
       {
@@ -484,7 +484,7 @@ export const CATS: RouteModule[] = [
     "id": "maps",
     "col": "accent-700",
     "name": "¿Cómo serás el #1 en Google Maps?",
-    "desc": "Tu mini curso para llegar a 4.8–5.0 estrellas y aparecer primero cuando alguien busque comida en tu zona.",
+    "desc": "Tu curso extendido para llegar a 4.8–5.0 estrellas y aparecer primero cuando alguien busque comida en tu zona.",
     "course": true,
     "tasks": [
       {
@@ -577,7 +577,7 @@ export const CATS: RouteModule[] = [
     "id": "delivery",
     "col": "accent-2-800",
     "name": "¿Cuánto ganas de verdad en Rappi y UberEats?",
-    "desc": "Tu mini curso extendido: te doy de alta paso a paso en cada app y te enseño a calcular lo que te queda después de la comisión. Es donde más gente pierde dinero sin darse cuenta.",
+    "desc": "Tu curso extendido: te doy de alta paso a paso en cada app y te enseño a calcular lo que te queda después de la comisión. Es donde más gente pierde dinero sin darse cuenta.",
     "course": true,
     "tasks": [
       {
@@ -684,7 +684,7 @@ export const CATS: RouteModule[] = [
     "id": "contratar",
     "col": "accent-800",
     "name": "¿Cómo contratar a mi primer trabajador?",
-    "desc": "Tu mini curso para contratar sin equivocarte: dónde publicar, qué pedir, cómo filtrar y cómo enseñarle en su primera semana. La primera contratación marca a todas las que siguen.",
+    "desc": "Tu curso extendido para contratar sin equivocarte: dónde publicar, qué pedir, cómo filtrar y cómo enseñarle en su primera semana. La primera contratación marca a todas las que siguen.",
     "course": true,
     "tasks": [
       {

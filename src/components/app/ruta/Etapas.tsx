@@ -162,7 +162,7 @@ export function Etapas({
         </span>
       </div>
       <p style={{ margin: '0 2px 12px', fontSize: 13.5, lineHeight: 1.45, color: 'var(--color-text-2)' }}>
-        Cuatro mini cursos para cuando ya vendes. Tómalos en cualquier orden — no hace falta terminarlos para abrir.
+        Cursos extendidos: cada uno se mete de lleno en un tema. Tómalos en cualquier orden; no hace falta terminarlos para abrir.
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
         {cursos.map((curso) => (

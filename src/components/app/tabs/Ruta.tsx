@@ -309,7 +309,7 @@ function ModuleCard({
               color: 'var(--color-accent-2-700)',
             }}
           >
-            Punto extra · Mini curso
+            Punto extra · Curso extendido
           </span>
         </Row>
       ) : null}

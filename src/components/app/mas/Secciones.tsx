@@ -72,7 +72,7 @@ export function SeccionesDeMas({
         <Seccion
           titulo="Aprende"
           meta={`${lecciones} lecciones`}
-          cuerpo={`Estrategias, consejos y casos reales, en ${conteo(cursos.length, 'mini curso', 'mini cursos')}.`}
+          cuerpo={`Estrategias, consejos y casos reales, en ${conteo(cursos.length, 'curso extendido', 'cursos extendidos')}.`}
           pastel="var(--cat-marketing)"
           tinta="var(--cat-marketing-ink)"
           d1="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5Z"
