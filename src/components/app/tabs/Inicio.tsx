@@ -1,359 +1,178 @@
 'use client';
 
-import { ArrowRight, ChevronRight, FileText, Sprout, TriangleAlert } from 'lucide-react';
-import type { Diagnosis, Target } from '@/domain/diagnosis';
-import { breakeven, fixedExpensesTotal, investment } from '@/domain/finance';
-import { alcanceDe, avisoDePrueba, type AccessLevel, type Capabilities } from '@/domain/access';
-import { titularDeEquilibrio } from '@/domain/titular';
-import { dishMetrics } from '@/domain/costing';
-import { menuAggregates } from '@/domain/aggregates';
-import { money, pct as pctLabel } from '@/domain/format';
-import { semaphoreLevel } from '@/domain/semaphore';
-import { paceProjection, stageLabel } from '@/domain/progress';
+import { ArrowRight, Check, ChevronRight, Lock } from 'lucide-react';
+import { ROUTE_MODULES } from '@/content/route';
 import { minutosDeLeccion } from '@/content/leccionesMeta';
-import { DEMO_DISHES } from '@/content/demo';
-import { ETAPAS } from '@/content/route';
+import { IMAGENES_LECCIONES } from '@/content/imagenesLecciones';
+import { avanceDelPlan } from '@/domain/avancePlan';
+import { breakeven, fixedExpensesTotal } from '@/domain/finance';
+import { alcanceDeModulo, avisoDePrueba, type AccessLevel } from '@/domain/access';
+import { projectProgress } from '@/domain/progress';
+import type { Target } from '@/domain/diagnosis';
 import type { ProjectState } from '@/domain/projectState';
-import { Button, Card, H, Muted, ProgressBar, RADIUS, Row, text } from '@/components/ui';
 import { Chrome } from '../inicio/Chrome';
-import { Encabezado } from '../inicio/Encabezado';
-import { SiguientePaso } from '../inicio/SiguientePaso';
-import { FranjaDelTitular } from '../inicio/FranjaDelTitular';
-import { AlertaDelMentor } from '../inicio/AlertaDelMentor';
-import { TarjetaDePrueba } from '../inicio/TarjetaDePrueba';
-
-/** Los platillos de la plantilla, para reconocer que el ejemplo sigue puesto. */
-const DEMO_DISH_IDS = new Set(DEMO_DISHES.map((d) => d.id));
-
-const FOOD_COST_COLOR = {
-  saludable: 'var(--color-accent-2-700)',
-  revisar: 'var(--color-warn-700)',
-  peligroso: 'var(--color-danger-700)',
-  'sin-precio': 'var(--color-neutral-600)',
-} as const;
-
-/** Tablero de Inicio (README § 1.5, entrega-v2 § "Inicio"). */
-export function Inicio({
-  state,
-  diagnosis,
-  licensed,
-  trial,
-  level,
-  can,
-  precio,
-  startedAt,
-  hasAlerts,
-  onGo,
-  onOpenProfile,
-  onOpenAlerts,
-  onOpenProject,
-  onOpenPaywall,
-  onOpenDoc,
-  onNewDish,
-  onKeepExample,
-  onClearExample,
-}: {
-  state: ProjectState;
-  diagnosis: Diagnosis;
-  /** Pagó. Decide el documento y el texto del botón de los cursos. */
-  licensed: boolean;
-  /** Días que le quedan de prueba. `null` con licencia: el aviso desaparece. */
-  trial: { daysLeft: number; expired: boolean } | null;
-  level: AccessLevel;
-  /** El alcance vigente: decide si la cifra de inversión se enseña. */
-  can: Capabilities;
-  /**
-   * El pago único, en pesos, o `null` mientras el entitlement no llega.
-   *
-   * Sale de los ajustes del panel —el mismo número con el que Stripe arma el
-   * cobro— y viaja por el entitlement. Nunca de una constante de pantalla.
-   */
-  precio: number | null;
-  /** Cuándo empezó a usar la app. Alimenta la proyección de fecha de apertura. */
-  startedAt: number | null;
-  /** Hay una alerta que merece el punto naranja de la campana. */
-  hasAlerts: boolean;
-  onGo: (target: Target) => void;
-  onOpenProfile: () => void;
-  onOpenAlerts: () => void;
-  /** Abre los datos del proyecto desde el rótulo del encabezado. */
-  onOpenProject: () => void;
-  onOpenPaywall: () => void;
-  /** Abre el Plan de apertura imprimible. */
-  onOpenDoc: () => void;
-  onNewDish: (id?: string) => void;
-  onKeepExample: () => void;
-  onClearExample: () => void;
-}) {
-  const name = (state.profile.name || 'Tu proyecto').split(' ')[0];
-  const fixed = fixedExpensesTotal(state.fixed);
-  const be = breakeven({
-    fixedExpenses: fixed,
-    grossMargin: state.margin,
-    ticket: state.ticket,
-    ownerGoal: state.ownerGoal,
-    hours: state.hours,
-    closedOneDay: state.closedOneDay,
-  });
-  // Costo y margen promedio de la carta: sólo cuentan los platillos con precio.
-  const conPrecio = state.dishes
-    .map((d) => dishMetrics(d, { subrecipes: state.subrecipes }))
-    .filter((m) => m.hasPrice);
-  const costoPromedio = conPrecio.length
-    ? conPrecio.reduce((a, m) => a + m.costPerPortion, 0) / conPrecio.length
-    : 0;
-  const carta = menuAggregates(state.dishes, { subrecipes: state.subrecipes });
-  const inversion = investment({
-    concepts: state.budget,
-    subconcepts: state.budgetSub,
-    budgetCap: state.project.budgetCap,
-  });
-  const titular = titularDeEquilibrio({
-    fixedExpenses: fixed,
-    grossMargin: state.margin,
-    ticket: state.ticket,
-    ownerGoal: state.ownerGoal,
-    hours: state.hours,
-    closedOneDay: state.closedOneDay,
-  }, alcanceDe(level, 'numeros:fijos') === 'abierto');
-  const recent = state.dishes.slice(-6).reverse();
-  const courses = diagnosis.progress.modules.filter((m) => m.course);
-  const minutosDelSiguiente = minutosDeLeccion(diagnosis.nextStep.title);
-  // El ejemplo de la plantilla sigue cargado y todavía no decide qué hacer con él.
-  const exampleOn = !state.settings.exampleHidden && state.dishes.some((d) => DEMO_DISH_IDS.has(d.id));
-  // La proyección la ve todo el mundo, haya pagado o no.
-  const pace = startedAt
-    ? paceProjection({
-        pending: diagnosis.progress.total - diagnosis.progress.done,
-        done: diagnosis.progress.done,
-        startedAt,
-        now: Date.now(),
-      })
-    : null;
-
-  return (
-    <div
-      className="mrl-measure"
-      style={{ padding: '18px 20px 20px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 22 }}
-    >
-      <Chrome
-        initial={name.slice(0, 1).toUpperCase()}
-        hasAlerts={hasAlerts}
-        onOpenAlerts={onOpenAlerts}
-        onOpenProfile={onOpenProfile}
-      />
-
-      <Encabezado
-        titulo={<>¡Hola, {name}! 👋</>}
-        bajada="Sigamos construyendo tu restaurante."
-        proyecto={state.project.name}
-        onOpenProject={onOpenProject}
-      />
-
-      {/*
-        El orden es el mensaje. Primero qué hacer ahora, con la ilustración y
-        el tamaño de algo que importa; pegada abajo, en el mismo bloque cálido,
-        la cifra que dice si el negocio se sostiene; después lo que va a doler
-        si se deja; y al final cuánto cuesta abrirlo todo.
-
-        Lo que salió de aquí no se borró de la app, sólo de esta pantalla:
-        Herramientas rápidas y los seis entregables viven en Más, Tareas de tu
-        ruta y Progreso por módulo en Mi Ruta, los mini cursos en Más › Aprende
-        y los platillos recientes en el Costeador. Inicio dejó de ser un índice
-        de todo para volver a ser una respuesta a «¿qué hago ahora?».
-      */}
-      <SiguientePaso
-        titulo={diagnosis.nextStep.title}
-        cuerpo={diagnosis.nextStep.body}
-        minutos={`${minutosDelSiguiente} min`}
-        etapa={stageLabel(ETAPAS, diagnosis.progress.nextTask)}
-        pct={diagnosis.progress.pct}
-        ritmo={pace}
-        pie={<FranjaDelTitular titular={titular} />}
-        onContinue={() => onGo(diagnosis.nextStep.target)}
-      />
-
-      <AlertaDelMentor recomendacion={diagnosis.recommendations[0]} onGo={onGo} />
-
-      <TarjetaDePrueba level={level} trial={trial} precio={precio} onOpenPaywall={onOpenPaywall} />
-
-      {exampleOn ? <AvisoDeEjemplo onKeep={onKeepExample} onClear={onClearExample} /> : null}
-    </div>
-  );
-}
 
 /**
- * El aviso de la prueba, que lleva al pago único.
+ * Inicio: lo primero que se ve al entrar. Cabe en una pantalla de celular sin
+ * scroll y tiene una sola idea: el Plan de apertura que se va llenando, y el
+ * siguiente paso para llenarlo.
  *
- * Decide él mismo si se pinta, con `avisoDePrueba`. El llamador tenía el `if`
- * —«pásame la prueba sólo si no tiene licencia»— y eso hacía que la promesa
- * viviera en App.tsx en vez de aquí: bastaba un llamador nuevo que se olvidara
- * para enseñarle «Tu prueba terminó» a alguien que pagó.
+ * Todos los números salen de lo capturado. Si todavía no hay dato, el cuadro
+ * invita a capturarlo en vez de enseñar un cero.
  */
-function AvisoDePrueba({
-  trial,
+export function Inicio({
+  state,
   level,
-  onOpenPaywall,
-}: {
-  trial: { daysLeft: number; expired: boolean } | null;
-  level: AccessLevel;
-  onOpenPaywall: () => void;
-}) {
-  const aviso = avisoDePrueba(level, trial);
-  if (!aviso) return null;
-
-  return (
-    <button
-      type="button"
-      onClick={onOpenPaywall}
-      style={{
-        width: '100%',
-        border: 'none',
-        textAlign: 'left',
-        background: 'var(--color-accent-100)',
-        borderRadius: RADIUS.inner,
-        padding: '14px 16px',
-        cursor: 'pointer',
-        fontFamily: 'var(--font-body)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-      }}
-    >
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, fontSize: 13.5, color: 'var(--color-accent-900)' }}>
-          {aviso.titulo}
-        </span>
-        <span
-          className="mrl-prose"
-          style={{ display: 'block', fontSize: 12, lineHeight: 1.45, color: 'var(--color-accent-800)', marginTop: 1 }}
-        >
-          {aviso.detalle}
-        </span>
-      </span>
-      <ChevronRight size={17} strokeWidth={2.75} color="var(--color-accent-800)" style={{ flex: 'none' }} />
-    </button>
-  );
-}
-
-/** "No olvides esto": las alertas del mentor, con su acción a la derecha. */
-function NoOlvides({
-  recomendaciones,
+  trial,
+  hasAlerts,
   onGo,
+  onOpenPlan,
+  onOpenPaywall,
+  onOpenAlerts,
+  onOpenProfile,
 }: {
-  recomendaciones: Diagnosis['recommendations'];
+  state: ProjectState;
+  level: AccessLevel;
+  trial: { daysLeft: number; expired: boolean } | null;
+  hasAlerts: boolean;
   onGo: (target: Target) => void;
+  onOpenPlan: () => void;
+  onOpenPaywall: () => void;
+  onOpenAlerts: () => void;
+  onOpenProfile: () => void;
 }) {
-  if (!recomendaciones.length) return null;
+  const plan = avanceDelPlan(state);
+  const hueco = plan.secciones.find((s) => s.lleno < 1);
+  const progress = projectProgress({
+    modules: ROUTE_MODULES,
+    done: state.done,
+    skipped: state.skipped,
+    formato: state.settings.formato,
+    extraTasks: state.extraTasks,
+  });
+  const siguiente = progress.nextTask;
+  const siguienteCerrada = siguiente ? alcanceDeModulo(level, siguiente.moduleId) === 'cerrado' : false;
+
+  const fijos = fixedExpensesTotal(state.fixed);
+  const be = breakeven({
+    fixedExpenses: fijos,
+    grossMargin: state.margin,
+    ticket: state.ticket,
+    ownerGoal: state.ownerGoal,
+    hours: state.hours,
+    closedOneDay: state.closedOneDay,
+  });
+
+  const aviso = avisoDePrueba(level, trial);
+  const nombre = state.profile.name.trim().split(/\s+/)[0];
 
   return (
-    <div>
-      <H size={19} style={{ margin: '0 2px 11px' }}>
-        No olvides esto
-      </H>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-        {recomendaciones.map((rec) => (
-          <div
-            key={rec.id}
-            style={{
-              padding: '14px 15px',
-              border: '1px solid var(--color-border)',
-              borderRadius: RADIUS.block,
-              background: 'var(--color-surface)',
-            }}
-          >
-            {/*
-              Se envuelve a propósito: nuestras llamadas a la acción son más
-              largas que las del prototipo ("Costear mi primer platillo" contra
-              "Ver el cálculo") y en línea le comen el ancho al título.
-            */}
-            <div style={{ display: 'flex', gap: 11, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-              <span
-                style={{
-                  display: 'grid',
-                  placeItems: 'center',
-                  width: 34,
-                  height: 34,
-                  flex: 'none',
-                  borderRadius: 11,
-                  background: rec.severity === 'alta' ? 'var(--color-accent-100)' : 'var(--color-neutral-200)',
-                  color: rec.severity === 'alta' ? 'var(--color-accent-800)' : 'var(--color-text-2)',
-                }}
-              >
-                <TriangleAlert size={17} strokeWidth={2.75} />
+    <div className="mrl-measure ini" data-sonidos>
+      <Chrome initial={(nombre || 'T').charAt(0)} hasAlerts={hasAlerts} onOpenAlerts={onOpenAlerts} onOpenProfile={onOpenProfile} />
+
+      <div className="ini-hola">
+        <div style={{ minWidth: 0 }}>
+          <div className="ini-saludo">{nombre ? `Hola, ${nombre}` : 'Hola'}</div>
+          <h1 className="ini-negocio">{state.project.name}</h1>
+        </div>
+        {aviso ? (
+          <button type="button" className="ini-prueba" data-vencida={aviso.vencida ? 'si' : undefined} onClick={onOpenPaywall}>
+            {aviso.vencida ? 'Prueba terminada' : trial ? `Prueba · ${trial.daysLeft} ${trial.daysLeft === 1 ? 'día' : 'días'}` : 'Prueba'}
+          </button>
+        ) : null}
+      </div>
+
+      <section className="ini-plan" aria-label={`Tu plan de apertura: ${plan.pct}% listo`}>
+        <div className="ini-plan-top">
+          <span>Tu plan de apertura</span>
+          <strong>{plan.pct}%</strong>
+        </div>
+        <button type="button" className="ini-hoja" onClick={onOpenPlan} aria-label="Ver mi plan de apertura">
+          {plan.secciones.map((s) => (
+            <span key={s.n} className="ini-renglon" data-lleno={s.lleno >= 1 ? 'si' : s.lleno > 0 ? 'medio' : undefined}>
+              <span className="ini-renglon-n">
+                {s.n} · {s.nombre}
               </span>
-              <div style={{ flex: 1, minWidth: 150 }}>
-                <div style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.25 }}>{rec.title}</div>
-                <div style={{ fontSize: 12.5, marginTop: 3, lineHeight: 1.4, color: 'var(--color-text-2)' }}>
-                  {rec.body}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => onGo(rec.target)}
-                className="mrl-hit"
-                style={{
-                  flex: 'none',
-                  marginLeft: 45,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 5,
-                  border: 'none',
-                  background: 'none',
-                  padding: '10px 0',
-                  cursor: 'pointer',
-                  fontFamily: 'var(--font-body)',
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  color: 'var(--color-accent-800)',
-                }}
-              >
-                {rec.cta}
-                <ArrowRight size={13} strokeWidth={3} />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+              <span className="ini-barra">
+                <span style={{ width: `${Math.round(s.lleno * 100)}%` }} />
+              </span>
+              <span className="ini-ok">{s.lleno >= 1 ? <Check size={14} strokeWidth={3} /> : null}</span>
+            </span>
+          ))}
+        </button>
+        <div className="ini-plan-pie">
+          {hueco ? (
+            <button type="button" className="ini-hueco" onClick={() => onGo(hueco.destino)}>
+              <span>
+                Te falta: <b>{hueco.falta}</b>
+              </span>
+              <ChevronRight size={16} strokeWidth={2.6} />
+            </button>
+          ) : (
+            <span className="ini-hueco-listo">Tu plan está completo.</span>
+          )}
+          <button type="button" className="ini-ver" onClick={onOpenPlan}>
+            Ver mi plan
+          </button>
+        </div>
+      </section>
 
-/** La plantilla de ejemplo sigue cargada: se edita o se limpia. */
-function AvisoDeEjemplo({ onKeep, onClear }: { onKeep: () => void; onClear: () => void }) {
-  return (
-    <div style={{ padding: '16px 18px', borderRadius: RADIUS.card, background: 'var(--color-accent-2-100)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span
-          style={{
-            padding: '3px 10px',
-            borderRadius: RADIUS.pill,
-            background: 'var(--color-accent-2-200)',
-            color: 'var(--color-accent-2-900)',
-            fontSize: 10,
-            fontWeight: 800,
-          }}
-        >
-          Ejemplo
-        </span>
-        <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--color-accent-2-900)' }}>
-          Llenamos tu proyecto con un ejemplo
-        </span>
-      </div>
-      <p
-        className="mrl-prose"
-        style={{ margin: '7px 0 12px', fontSize: 12.8, lineHeight: 1.5, color: 'var(--color-accent-2-900)' }}
-      >
-        Hay 3 platillos costeados, un presupuesto de apertura y gastos fijos de una cafetería real. Sirven para que veas
-        cómo se ve todo funcionando. Edítalos con tus datos o empieza en blanco.
-      </p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Button height={44} style={{ flex: 1, minWidth: 190, fontSize: 13.5 }} onClick={onKeep}>
-          Los edito con mis datos
-        </Button>
-        <Button variant="secondary" height={44} style={{ paddingInline: 16, fontSize: 13.5 }} onClick={onClear}>
-          Empezar en blanco
-        </Button>
+      {siguiente ? (
+        siguienteCerrada ? (
+          <button type="button" className="ini-sig" onClick={onOpenPaywall}>
+            <span className="ini-sig-dibujo ini-sig-candado">
+              <Lock size={22} strokeWidth={2.4} />
+            </span>
+            <span className="ini-sig-txt">
+              <small>Terminaste lo de tu prueba</small>
+              <b>Sigue con {ROUTE_MODULES.find((m) => m.id === siguiente.moduleId)?.name}</b>
+            </span>
+            <span className="ini-sig-btn">Desbloquear</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="ini-sig"
+            onClick={() => onGo({ tab: 'ruta', module: siguiente.moduleId, task: siguiente.key })}
+          >
+            <span className="ini-sig-dibujo">
+              {IMAGENES_LECCIONES.has(siguiente.key) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`/lecciones/${siguiente.key}.webp`} alt="" width={48} height={48} />
+              ) : (
+                <ArrowRight size={22} />
+              )}
+            </span>
+            <span className="ini-sig-txt">
+              <small>Tu siguiente lección · {minutosDeLeccion(siguiente.title)} min</small>
+              <b>{siguiente.title}</b>
+            </span>
+            <span className="ini-sig-btn">Seguir</span>
+          </button>
+        )
+      ) : null}
+
+      <div className="ini-cifras">
+        {fijos > 0 ? (
+          <button type="button" className="ini-cifra" onClick={() => onGo({ tab: 'numeros', view: 'equilibrio' })}>
+            <small>Para no perder, al día</small>
+            <b>
+              {be.ticketsPerDay} {be.ticketsPerDay === 1 ? 'cliente' : 'clientes'}
+            </b>
+          </button>
+        ) : (
+          <button type="button" className="ini-cifra ini-cifra-invita" onClick={() => onGo({ tab: 'numeros', view: 'fijos' })}>
+            <small>¿Cuántos clientes necesitas al día?</small>
+            <b>Calcúlalo</b>
+          </button>
+        )}
+        <button type="button" className="ini-cifra" onClick={() => onGo({ tab: 'ruta' })}>
+          <small>Tu avance</small>
+          <b>
+            {progress.done} / {progress.total}
+          </b>
+          <small>lecciones</small>
+        </button>
       </div>
     </div>
   );

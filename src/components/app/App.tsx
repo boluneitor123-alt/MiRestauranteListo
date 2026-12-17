@@ -20,6 +20,8 @@ import { Tour } from './screens/Tour';
 import { Celebration, type CelebrationState } from './ruta/Celebration';
 import { InstallSheet, shouldShowInstallSheet } from './screens/InstallSheet';
 import { Ruta } from './tabs/Ruta';
+import { Inicio } from './tabs/Inicio';
+import { MiPlan } from './inicio/MiPlan';
 import { Costeador, type CostView } from './tabs/Costeador';
 import { Numeros, type NumbersView } from './tabs/Numeros';
 import { Mas, type SubScreen } from './tabs/Mas';
@@ -38,7 +40,8 @@ export type Tab = 'inicio' | 'ruta' | 'cursos' | 'costeador' | 'numeros' | 'mas'
  * cursos; las calculadoras viven en Mis números (Cuentas claras y Pon precio a tus platillos).
  */
 const TABS: Array<{ id: Tab; label: string; ico: string; tambien?: Tab[] }> = [
-  { id: 'ruta', label: 'Mi ruta', ico: 'ruta', tambien: ['inicio'] },
+  { id: 'inicio', label: 'Inicio', ico: 'ruta' },
+  { id: 'ruta', label: 'Mi ruta', ico: 'mapa' },
   { id: 'cursos', label: 'Certificaciones', ico: 'cursos' },
   { id: 'numeros', label: 'Mis números', ico: 'herramientas', tambien: ['costeador'] },
   { id: 'mas', label: 'Mi cuenta', ico: 'cuenta' },
@@ -81,7 +84,9 @@ export function App() {
   // La app arranca en el tablero: si no hay sesión, el efecto de arriba se
   // lleva al usuario a /cuenta antes de que se pinte nada.
   const [screen, setScreen] = useState<Screen>('app');
-  const [tab, setTab] = useState<Tab>('ruta');
+  const [tab, setTab] = useState<Tab>('inicio');
+  /** En Inicio, el Plan de apertura abierto a pantalla completa. */
+  const [verPlan, setVerPlan] = useState(false);
   const [obStep, setObStep] = useState(0);
   // null = Mi Ruta enseña sus tres etapas; con id, el módulo abierto.
   const [moduleId, setModuleId] = useState<string | null>(null);
@@ -281,6 +286,7 @@ export function App() {
   const go = (target: Target) => {
     setScreen('app');
     setTab(target.tab);
+    setVerPlan(false);
     setFabOpen(false);
     setSubScreen(null);
     setFormOpen(false);
@@ -499,8 +505,34 @@ export function App() {
 
     if (!accessReady && tab !== 'mas') return <ValidandoAcceso />;
 
-    const vista: Tab = tab === 'inicio' ? 'ruta' : tab;
+    const vista: Tab = tab;
     switch (vista) {
+      case 'inicio':
+        if (verPlan) return <MiPlan state={state} level={level} onVolver={() => { setVerPlan(false); scrollTop(); }} />;
+        return (
+          <Inicio
+            state={state}
+            level={level}
+            trial={entitlement?.trial ?? null}
+            hasAlerts={hasAlerts}
+            onGo={go}
+            onOpenPlan={() => {
+              setVerPlan(true);
+              scrollTop();
+            }}
+            onOpenPaywall={() => setScreen('paywall')}
+            onOpenAlerts={() => {
+              setTab('mas');
+              setSubScreen('alertas');
+              scrollTop();
+            }}
+            onOpenProfile={() => {
+              setTab('mas');
+              setSubScreen('perfil');
+              scrollTop();
+            }}
+          />
+        );
       case 'ruta':
         return (
           <Ruta
@@ -741,6 +773,7 @@ export function App() {
                   aria-current={active ? 'page' : undefined}
                   onClick={() => {
                     setTab(id);
+                    setVerPlan(false);
                     setSubScreen(null);
                     setNumbersView('home');
                     setFormOpen(false);

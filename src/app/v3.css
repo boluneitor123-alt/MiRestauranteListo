@@ -897,3 +897,62 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .v3-fila-dibujo { flex: none; width: 56px; height: 56px; padding: 0; border: none; background: transparent; cursor: pointer; }
 .v3-fila-dibujo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .v3-fila[data-hecha='si'] .v3-fila-dibujo img { opacity: .55; filter: saturate(.6); }
+
+/* ── Inicio: el plan que se llena y el siguiente paso, sin scroll ─────────── */
+.ini { padding: 0 16px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ini-hola { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ini-saludo { font-size: 13.5px; color: #6d6c66; font-weight: 600; }
+.ini-negocio { margin: 0; font-family: var(--font-heading); font-size: 21px; font-weight: 800; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.ini-prueba { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #f3dc9c; background: #fff1c9; color: #7a5200; font: 800 12.5px var(--font-body); cursor: pointer; }
+.ini-prueba[data-vencida='si'] { background: #fde4df; border-color: #f2b8ab; color: #8a2a17; }
+.ini-plan { background: #fff; border: 1.5px solid #efe6d4; border-radius: 20px; padding: 12px 14px; box-shadow: 0 3px 0 rgba(120, 90, 30, 0.05); }
+.ini-plan-top { display: flex; align-items: baseline; justify-content: space-between; font-weight: 800; font-size: 15px; }
+.ini-plan-top strong { font-family: var(--font-heading); font-size: 26px; color: #c47f00; }
+.ini-hoja {
+  display: grid; gap: 5px; width: 100%; margin-top: 8px; padding: 10px 12px; text-align: left; cursor: pointer;
+  border: 1px solid #e7e1d4; border-radius: 10px; background: #fffdf8; font-family: var(--font-body); color: #1a1815;
+  box-shadow: 3px 3px 0 #f1ead9;
+}
+.ini-renglon { display: grid; grid-template-columns: 8.4em minmax(0, 1fr) 16px; white-space: nowrap; align-items: center; gap: 8px; font-size: 12.5px; color: #8b867c; }
+.ini-renglon[data-lleno] { color: #1a1815; font-weight: 600; }
+.ini-barra { height: 7px; border-radius: 9px; background: #eee6d6; overflow: hidden; }
+.ini-barra span { display: block; height: 100%; background: #F5A623; border-radius: 9px; transition: width .6s ease; }
+.ini-renglon[data-lleno='si'] .ini-barra span { background: #2f8a3a; }
+.ini-ok { color: #2f8a3a; display: grid; place-items: center; }
+.ini-plan-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.ini-hueco { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0; border: none; background: transparent; text-align: left; font: 500 13px var(--font-body); color: #6d6c66; cursor: pointer; }
+.ini-hueco b { color: #1a1815; }
+.ini-hueco-listo { flex: 1; font-size: 13px; font-weight: 700; color: #2f8a3a; }
+.ini-ver { flex: none; min-height: 44px; padding: 0 14px; border-radius: 14px; border: 1.5px solid #1a1815; background: #fff; font: 800 13.5px var(--font-body); color: #1a1815; cursor: pointer; }
+.ini-sig {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; cursor: pointer;
+  background: #fff1c9; border: 1.5px solid #f3dc9c; border-radius: 20px; font-family: var(--font-body); color: #1a1815;
+}
+.ini-sig-dibujo { flex: none; width: 52px; height: 52px; border-radius: 14px; background: #fff; display: grid; place-items: center; }
+.ini-sig-dibujo img { width: 46px; height: 46px; object-fit: contain; }
+.ini-sig-candado { color: #7a5200; }
+.ini-sig-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ini-sig-txt small { font-size: 12px; color: #7a5200; font-weight: 600; }
+.ini-sig-txt b { font-size: 15px; line-height: 1.25; }
+.ini-sig-btn { flex: none; min-height: 44px; display: grid; place-items: center; padding: 0 14px; border-radius: 14px; background: #1a1815; color: #fff; font-weight: 800; font-size: 14px; }
+.ini-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ini-cifra { display: grid; align-content: start; gap: 2px; min-height: 76px; padding: 10px 12px; text-align: left; cursor: pointer; background: #fff; border: 1.5px solid #efe6d4; border-radius: 16px; font-family: var(--font-body); color: #1a1815; }
+.ini-cifra small { font-size: 12px; color: #6d6c66; font-weight: 600; line-height: 1.25; }
+.ini-cifra b { font-family: var(--font-heading); font-size: 21px; font-weight: 800; line-height: 1.15; }
+.ini-cifra-invita b { color: #c47f00; }
+@media (max-width: 374px) { .ini-renglon { grid-template-columns: 8.2em minmax(0, 1fr) 16px; font-size: 12px; } }
+
+/* El plan dentro de la app: la misma hoja que se imprime, a tamaño de pantalla. */
+.mi-plan { padding: 0 12px 20px; }
+.mi-plan-barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 4px 8px; }
+.mi-plan-imprimir { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 14px; background: #1a1815; color: #fff; font: 800 13.5px var(--font-body); text-decoration: none; }
+.doc.doc-app { padding: 18px 14px; font-size: 14px; border-radius: 16px; border: 1.5px solid #efe6d4; max-width: none; overflow-wrap: break-word; }
+.doc.doc-app h1 { font-size: 22px; }
+.doc.doc-app h2 { font-size: 16px; margin: 22px 0 8px; padding-bottom: 6px; }
+.doc.doc-app table { font-size: 13px; table-layout: auto; }
+.doc.doc-app th, .doc.doc-app td { padding: 7px 5px; }
+.doc.doc-app th { font-size: 11px; }
+.doc.doc-app .note { font-size: 13px; padding: 10px 12px; border-radius: 10px; }
+.doc.doc-app .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.doc.doc-app header { flex-wrap: wrap; }
+.doc.doc-app header > div:last-child { text-align: left !important; }

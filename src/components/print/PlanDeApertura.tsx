@@ -15,6 +15,9 @@ import { openingCalendar } from '@/domain/openingPlan';
 import { projectProgress } from '@/domain/progress';
 import { ROUTE_MODULES } from '@/content/route';
 import type { ProjectState } from '@/domain/projectState';
+import type { Alcance } from '@/domain/access';
+import { RESPUESTAS_DEL_NEGOCIO } from '@/domain/avancePlan';
+import { taskKey } from '@/domain/progress';
 
 /** Texto que se imprime cuando el dueño todavía no capturó ese dato. */
 const PENDIENTE = {
@@ -22,7 +25,33 @@ const PENDIENTE = {
   cliente: 'Describe a una persona concreta: edad, ocupación, cuánto puede pagar y a qué hora tiene hambre.',
 };
 
-export function PlanDeApertura({ state, date, today }: { state: ProjectState; date: string; today: Date }) {
+export function PlanDeApertura({
+  state,
+  date,
+  today,
+  alcanceDe,
+}: {
+  state: ProjectState;
+  date: string;
+  today: Date;
+  /**
+   * El alcance de cada módulo para quien lo ve. En la prueba, las respuestas de
+   * los módulos cerrados no se enseñan: ni la pregunta ni la respuesta. Sin
+   * esta función (el documento para imprimir) todo se trata como abierto.
+   */
+  alcanceDe?: (moduleId: string) => Alcance;
+}) {
+  const respuesta = (i: number) => (state.respuestas[taskKey('concepto', i)] ?? '').trim();
+  const cerrado = (moduleId: string) => alcanceDe?.(moduleId) === 'cerrado';
+  const conRespuestas = ROUTE_MODULES.filter((m) => !cerrado(m.id))
+    .map((m) => ({
+      m,
+      filas: m.tasks
+        .map((t, i) => ({ titulo: t.title, texto: (state.respuestas[taskKey(m.id, i)] ?? '').trim() }))
+        .filter((f) => f.texto),
+    }))
+    .filter((g) => g.filas.length);
+  const modulosCerrados = ROUTE_MODULES.filter((m) => cerrado(m.id)).length;
   const invest = investment({
     concepts: state.budget,
     subconcepts: state.budgetSub,
@@ -52,7 +81,12 @@ export function PlanDeApertura({ state, date, today }: { state: ProjectState; da
     skipped: state.skipped, formato: state.settings.formato,
     extraTasks: state.extraTasks,
   });
-  const calendar = openingCalendar(progress, today, state.done);
+  // En la prueba el calendario sólo nombra lecciones que se pueden abrir.
+  const calendar = openingCalendar(
+    { ...progress, modules: progress.modules.filter((m) => !cerrado(m.id)) },
+    today,
+    state.done,
+  );
 
   const contacto = [state.profile.email, state.profile.phone].filter(Boolean).join(' · ');
   const apertura = state.project.openDate || 'por confirmar';
@@ -103,12 +137,16 @@ export function PlanDeApertura({ state, date, today }: { state: ProjectState; da
       <table>
         <tbody>
           <tr>
+            <td>Tipo de negocio</td>
+            <td>{respuesta(RESPUESTAS_DEL_NEGOCIO.tipo) || 'Por definir'}</td>
+          </tr>
+          <tr>
             <td>Propuesta</td>
-            <td>{PENDIENTE.propuesta}</td>
+            <td>{respuesta(RESPUESTAS_DEL_NEGOCIO.propuesta) || PENDIENTE.propuesta}</td>
           </tr>
           <tr>
             <td>Cliente ideal</td>
-            <td>{PENDIENTE.cliente}</td>
+            <td>{respuesta(RESPUESTAS_DEL_NEGOCIO.cliente) || PENDIENTE.cliente}</td>
           </tr>
           <tr>
             <td>Formato de operación</td>
@@ -313,6 +351,34 @@ export function PlanDeApertura({ state, date, today }: { state: ProjectState; da
         {state.profile.name || 'Responsable del proyecto'}: ____________________ · Nombre y firma:
         ____________________
       </div>
+
+      <h2>Anexo · Lo que decidiste en cada lección</h2>
+      {conRespuestas.length ? (
+        conRespuestas.map(({ m, filas }) => (
+          <table key={m.id} style={{ marginBottom: '4mm' }}>
+            <thead>
+              <tr>
+                <th colSpan={2}>{m.name}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filas.map((f) => (
+                <tr key={f.titulo}>
+                  <td style={{ width: '38%' }}>{f.titulo}</td>
+                  <td style={{ whiteSpace: 'pre-wrap' }}>{f.texto}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))
+      ) : (
+        <p className="note">Todavía no hay respuestas: lo que escribas al terminar cada lección aparece aquí.</p>
+      )}
+      {modulosCerrados ? (
+        <p className="note">
+          {modulosCerrados === 1 ? 'Un módulo más se abre' : `${modulosCerrados} módulos más se abren`} con el pago único.
+        </p>
+      ) : null}
 
       <p className="note" style={{ marginTop: '6mm' }}>
         Documento generado con MiRestauranteListo a partir de los datos capturados en la app. Las cifras son
