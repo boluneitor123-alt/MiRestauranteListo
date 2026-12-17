@@ -680,6 +680,7 @@ export default function AdminPage() {
               setMessage('Ajustes actualizados');
               await load();
             }}
+            onConnectStripe={async () => call('/api/admin/stripe-webhook', { method: 'POST' })}
             onWipeEvents={async () => {
               await call('/api/admin/events', { method: 'DELETE' });
               setMessage('Bitácora borrada');
@@ -871,12 +872,15 @@ function Resumen({
 function Ajustes({
   settings,
   onSave,
+  onConnectStripe,
   onWipeEvents,
 }: {
   settings: AdminSettings;
   onSave: (patch: Partial<AdminSettings>) => Promise<void>;
+  onConnectStripe: () => Promise<{ ok: boolean; url?: string; secret?: string; error?: string; borrados?: string[] }>;
   onWipeEvents: () => Promise<void>;
 }) {
+  const [hook, setHook] = useState<{ ok: boolean; url?: string; secret?: string; error?: string; borrados?: string[] } | null>(null);
   const [draft, setDraft] = useState(settings);
   useEffect(() => setDraft(settings), [settings]);
 
@@ -920,6 +924,24 @@ function Ajustes({
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
+        <div style={card}>
+          <h2 style={h2}>Conectar el webhook de Stripe</h2>
+          <p style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--color-neutral-700)' }}>
+            Crea el webhook del curso en Stripe con la dirección de este sitio. Solo reemplaza webhooks del curso; los del club no se tocan.
+          </p>
+          <button type="button" onClick={async () => setHook(await onConnectStripe().catch(() => ({ ok: false, error: 'No se pudo conectar.' })))} style={primaryButton}>
+            Crear webhook
+          </button>
+          {hook && !hook.ok ? <p style={{ fontSize: 13, color: '#d63a26', fontWeight: 700 }}>{hook.error}</p> : null}
+          {hook?.ok ? (
+            <div style={{ marginTop: 10, fontSize: 13, lineHeight: 1.55 }}>
+              <p>Listo: {hook.url}</p>
+              <p style={{ fontWeight: 700 }}>Copia este secreto y pégalo en Vercel como STRIPE_WEBHOOK_SECRET. Solo se muestra esta vez.</p>
+              <input readOnly value={hook.secret ?? ''} onFocus={(e) => e.currentTarget.select()} style={{ width: '100%', height: 44, padding: '0 12px', borderRadius: 12, border: '1.5px solid var(--color-divider)', fontFamily: 'monospace' }} />
+            </div>
+          ) : null}
+        </div>
+
         <div style={card}>
           <h2 style={h2}>Cómo conectar el cobro real</h2>
           <ol style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--color-neutral-700)', paddingLeft: 18 }}>
