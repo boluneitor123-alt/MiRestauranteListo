@@ -1,0 +1,428 @@
+/*
+ * Variante 3 · Mapa del Negocio (aprobada el 17 dic 2026).
+ * Identidad del Club: amarillo #FFC642, negro #111111, fondo #F7F7F5,
+ * tarjetas blancas con borde #E7E7E4, botones píldora, Space Grotesk + Inter.
+ * Solo aplica dentro de la app (data-identidad="mrl").
+ */
+[data-identidad='mrl'] {
+  --v3-y: #ffc642;
+  --v3-y-soft: #fff4d6;
+  --v3-y-ink: #7a5806;
+  --v3-ink: #111111;
+  --v3-mut: #5f5f5a;
+  --v3-page: #f7f7f5;
+  --v3-line: #e7e7e4;
+  --v3-green: #5f8f3a;
+  --color-accent-100: #fff6d9;
+  --color-accent-200: #ffeab0;
+  --color-accent-300: #ffdc80;
+  --color-accent-400: #ffcf5c;
+  --color-accent-500: #ffc642;
+  --color-accent-600: #e6a91f;
+  --color-accent-700: #b98510;
+  --color-accent-800: #7a5806;
+  --color-accent-900: #4d3703;
+}
+[data-identidad='mrl']:not([data-theme='dark']) {
+  --color-bg: #f7f7f5;
+}
+
+/* ── Iconos de la hoja: se pintan con máscara para tomar el color del texto ── */
+.v3-ico {
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--src) center / contain no-repeat;
+  mask: var(--src) center / contain no-repeat;
+}
+
+/* ── Encabezado ─────────────────────────────────────────────────────────── */
+.v3-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.v3-marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.v3-marca img { width: 34px; height: 34px; flex: none; }
+.v3-marca span {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.1;
+  color: var(--v3-ink);
+}
+.v3-icon-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.v3-icon-btn:active { background: rgba(0, 0, 0, 0.06); }
+.v3-dot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #e8590c;
+  border: 2px solid var(--color-bg);
+}
+
+/* ── Títulos ─────────────────────────────────────────────────────────────── */
+.v3-h1 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--color-text);
+}
+.v3-bajada { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--color-text-muted, #5f5f5a); }
+
+.v3-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--v3-line);
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.v3-chip-y {
+  background: var(--v3-y-soft);
+  border-color: transparent;
+}
+button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body); }
+
+/* ── Mapa ────────────────────────────────────────────────────────────────── */
+.v3-mapa {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #f8ecd6 url('/ruta/mapa.webp') top center / 100% auto repeat-y;
+  border: 1.5px solid #e9dcc2;
+  padding: 18px 14px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v3-deco { position: absolute; pointer-events: none; user-select: none; }
+.v3-inicio {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+.v3-inicio img { width: 34px; height: auto; }
+.v3-etiqueta {
+  display: inline-block;
+  background: var(--v3-y);
+  color: var(--v3-ink);
+  border: 2px solid var(--v3-ink);
+  border-radius: 10px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  box-shadow: 0 3px 0 var(--v3-ink);
+}
+
+.v3-etapa { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
+.v3-etapa-cab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--v3-ink);
+  box-shadow: 0 3px 0 var(--v3-ink);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--v3-ink);
+  cursor: pointer;
+}
+.v3-etapa:nth-of-type(even) .v3-etapa-cab { align-self: center; }
+.v3-etapa-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--v3-y);
+  border: 2px solid var(--v3-ink);
+  font-size: 15px;
+}
+.v3-etapa-cab small { font-family: var(--font-body); font-size: 12px; font-weight: 700; color: var(--v3-mut); }
+
+.v3-modulos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 4px;
+  padding: 2px 4px 6px;
+}
+.v3-mod {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
+  color: var(--v3-ink);
+}
+.v3-mod-ico {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid var(--v3-ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 0 var(--v3-ink);
+}
+.v3-mod-ico img { width: 52px; height: 52px; object-fit: contain; }
+.v3-mod[data-estado='actual'] .v3-mod-ico {
+  background: var(--v3-y);
+  outline: 4px solid rgba(255, 198, 66, 0.45);
+  outline-offset: 3px;
+}
+.v3-mod[data-estado='hecho'] .v3-mod-ico { background: #eaf6e4; }
+.v3-mod[data-estado='cerrado'] .v3-mod-ico img { opacity: 0.45; filter: grayscale(0.6); }
+.v3-mod-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--v3-ink);
+  background: #fff;
+}
+.v3-mod[data-estado='hecho'] .v3-mod-badge { background: #2f9e44; color: #fff; }
+.v3-mod-nom {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 6px;
+  padding: 1px 4px;
+  max-width: 100%;
+}
+.v3-mod-av { font-size: 10.5px; font-weight: 700; color: var(--v3-mut); }
+
+.v3-final {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.v3-final img { width: 160px; height: auto; }
+
+/* ── Botón negro y secundarios ───────────────────────────────────────────── */
+.v3-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  border: none;
+  background: var(--v3-ink);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 15.5px;
+  cursor: pointer;
+}
+.v3-btn-ghost { background: #fff; color: var(--v3-ink); border: 1.5px solid #d9d9d4; }
+.v3-btn-y { background: var(--v3-y); color: var(--v3-ink); }
+.v3-btn:disabled { opacity: 0.5; cursor: default; }
+[data-theme='dark'] .v3-btn { background: #fff; color: #111; }
+[data-theme='dark'] .v3-btn-ghost { background: transparent; color: #fff; border-color: #444; }
+
+.v3-link {
+  border: none;
+  background: transparent;
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ── Tarjetas de curso y herramienta ─────────────────────────────────────── */
+.v3-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 18px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--v3-line);
+  text-align: left;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.v3-card img { width: 58px; height: 58px; object-fit: contain; flex: none; }
+.v3-card b { display: block; font-size: 15px; line-height: 1.2; }
+.v3-card small { display: block; font-size: 12.5px; color: var(--color-text-muted, #5f5f5a); margin-top: 3px; line-height: 1.3; }
+.v3-barra { display: block; height: 6px; border-radius: 999px; background: #efefea; margin-top: 8px; overflow: hidden; }
+.v3-barra > span { display: block; height: 100%; background: var(--v3-ink); border-radius: 999px; }
+
+/* ── Pestañas secundarias (Herramientas) ─────────────────────────────────── */
+.v3-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #ecece7;
+}
+.v3-seg button {
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  color: #3a3a36;
+  cursor: pointer;
+}
+.v3-seg button[aria-pressed='true'] { background: #fff; color: #111; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+[data-theme='dark'] .v3-seg { background: #2a2a27; }
+[data-theme='dark'] .v3-seg button { color: #cfcfc8; }
+[data-theme='dark'] .v3-seg button[aria-pressed='true'] { background: #111; color: #fff; }
+
+/* ── Barra de abajo ──────────────────────────────────────────────────────── */
+[data-identidad='mrl'] .mrl-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 768px) {
+  [data-identidad='mrl'] .mrl-nav { grid-template-columns: repeat(4, 132px); }
+}
+.v3-tab-ico {
+  width: 50px;
+  height: 30px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+}
+.v3-tab-on .v3-tab-ico { background: var(--v3-y); color: var(--v3-ink); }
+
+/* ── Lección ─────────────────────────────────────────────────────────────── */
+.v3-lec-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.v3-progreso { height: 8px; border-radius: 999px; background: #ecece7; overflow: hidden; }
+.v3-progreso > span { display: block; height: 100%; background: var(--v3-y); border-radius: 999px; }
+.v3-acordeon {
+  border: 1.5px solid var(--v3-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.v3-acordeon > button {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.v3-acordeon > button b { display: block; font-size: 15px; }
+.v3-acordeon > button small { display: block; font-size: 12.5px; color: var(--color-text-muted, #5f5f5a); margin-top: 2px; }
+.v3-acordeon-cuerpo { padding: 0 16px 14px 52px; font-size: 14.5px; line-height: 1.5; }
+.v3-tarea {
+  border-radius: 18px;
+  background: var(--v3-y-soft);
+  border: 1.5px solid #f3dc9c;
+  padding: 14px;
+}
+[data-theme='dark'] .v3-tarea { background: #2b2410; border-color: #5c4a14; }
+
+/* ── Festejo ─────────────────────────────────────────────────────────────── */
+.v3-festejo {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: #fffdf7;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 22px calc(28px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  animation: v3Entra 0.2s ease both;
+}
+.v3-festejo-escena { width: min(330px, 100%); height: auto; margin-top: 8px; }
+.v3-festejo h1 { font-family: var(--font-heading); font-weight: 700; font-size: 32px; line-height: 1.08; margin: 10px 0 0; color: #111; }
+.v3-festejo p { margin: 8px 0 0; font-size: 15px; color: #5f5f5a; }
+.v3-festejo-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1.5px solid #e7e7e4;
+  text-align: left;
+  color: #111;
+}
+.v3-festejo-card img { width: 40px; height: 40px; object-fit: contain; }
+.v3-festejo .v3-acciones { width: 100%; max-width: 360px; display: grid; gap: 10px; margin-top: 20px; }
+.v3-festejo .v3-btn { background: #111; color: #fff; }
+.v3-festejo .v3-btn-ghost { background: #fff; color: #111; border: 1.5px solid #d9d9d4; }
+@media (prefers-reduced-motion: reduce) {
+  .v3-festejo { animation: none; }
+}
+
+@keyframes v3Entra { from { opacity: 0; } to { opacity: 1; } }

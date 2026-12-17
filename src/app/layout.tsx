@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import { PixelBase, PixelPageView } from '@/components/medicion/Pixel';
 import './globals.css';
+import './v3.css';
 
 export const metadata: Metadata = {
   title: 'MiRestauranteListo',

@@ -175,53 +175,33 @@ export type TourStep = {
 
 export const TOUR: TourStep[] = [
   {
-    "tab": "inicio",
-    "t": "Este es tu tablero",
-    "b": "Aquí ves qué tan listo está tu proyecto, tu siguiente paso concreto y si tu inversión cabe en tu presupuesto. Si solo abres una pantalla al día, que sea esta.",
-    "tip": "El anillo de avance sube cada vez que completas una tarea."
-  },
-  {
     "tab": "ruta",
-    "t": "Mi Ruta: qué te falta para abrir",
-    "b": "Catorce módulos en una sola lista, del concepto a la apertura, cada uno con su avance a la vista. Toca una tarea para ver por qué importa y qué hacer exactamente. Si un módulo no aplica todavía, puedes omitirlo y no cuenta en tu avance.",
-    "tip": "Puedes agregar tus propias tareas a cualquier módulo."
+    "t": "Mi ruta: el mapa de tu restaurante",
+    "b": "De tu idea a la apertura, en tres etapas. Toca un módulo para ver sus lecciones: cada una trae su video, los pasos y tu tarea de hoy.",
+    "tip": "Cada lección que terminas te acerca a la apertura."
   },
   {
-    "tab": "costeador",
-    "t": "Costeador: cuánto cuesta cada platillo",
-    "b": "Captura ingredientes con su precio de compra y su merma, y la app calcula el costo real por porción, tu food cost y el precio al que deberías venderlo.",
-    "tip": "Los botones (i) explican cada término sin tecnicismos."
-  },
-  {
-    "tab": "costeador",
-    "view": "menu",
-    "t": "Mi Menú: tu carta con números",
-    "b": "Tus platillos agrupados por sección, con precio, food cost y utilidad. Te dice cuáles son estrella y cuáles conviene ajustar o quitar.",
-    "tip": "Marca qué tanto se vende cada platillo para clasificarlo mejor."
+    "tab": "cursos",
+    "t": "Cursos: los temas a fondo",
+    "b": "Los cursos extendidos se meten de lleno en un tema: vender en Facebook, Google Maps, Rappi y UberEats, contratar, abrir en regla y no quedarte sin dinero.",
+    "tip": "Son extra: no cuentan para el avance de tu ruta."
   },
   {
     "tab": "numeros",
-    "t": "Números: inversión y punto de equilibrio",
-    "b": "Presupuesto de apertura con subconceptos, gastos fijos del mes y cuánto necesitas vender al día para no perder dinero.",
-    "tip": "Toca un concepto del presupuesto para desglosarlo por partes."
-  },
-  {
-    "tab": "inicio",
-    "fab": true,
-    "t": "El botón + captura rápido",
-    "b": "Desde cualquier pantalla agregas un platillo, un gasto de apertura, una tarea, un proveedor o una nota. Está a la derecha, junto a tu pulgar.",
-    "tip": "Necesita conexión para validar tu acceso; tus datos se guardan en tu teléfono."
+    "t": "Herramientas: tus calculadoras",
+    "b": "Presupuesto de apertura, gastos fijos y punto de equilibrio, y el Costeador para saber cuánto cuesta cada platillo.",
+    "tip": "Las lecciones de números traen un botón directo a su calculadora."
   },
   {
     "tab": "mas",
-    "t": "Más: tu proyecto y ayuda",
-    "b": "Tu perfil, los datos de tu negocio, notas, proveedores, 30 preguntas frecuentes, recursos descargables y los ajustes de color y modo noche.",
+    "t": "Mi cuenta: tu proyecto y ayuda",
+    "b": "Tu perfil, los datos de tu negocio, notas, proveedores, preguntas frecuentes, recursos y los ajustes de modo noche.",
     "tip": "Puedes repetir este recorrido cuando quieras desde aquí."
   },
   {
-    "tab": "inicio",
+    "tab": "ruta",
     "t": "Listo, empieza por aquí",
-    "b": "Regresamos a Inicio: es tu punto de partida cada día. Haz lo que dice \"Tu siguiente paso\" y tu avance sube solo.",
+    "b": "Toca \"Continuar ruta\" y haz tu siguiente lección. Tu avance se guarda solo.",
     "tip": "Tu prueba dura 7 días; después desbloqueas todo con un pago único."
   }
 ];

@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { useStore } from '@/state/store';
 import { GUARANTEE_SHORT, LAUNCH } from '@/content/landing';
-import { Arrow, Check, Ilustracion, Rayita, Uline } from '@/components/landing/pieces';
+import { Arrow } from '@/components/landing/pieces';
 import { EVENTOS, datosDeAtribucion, medir, vieneDeIntencion } from '@/content/medicion';
 import { Social } from './Social';
+import { Icono } from '@/components/app/Icono';
 
 /**
  * Crear cuenta · iniciar sesión · recuperar acceso (entrega-v2 § "Flujo de
@@ -51,34 +52,28 @@ const STRENGTH: Array<[string, string]> = [
   ['Excelente', 'var(--sage-d)'],
 ];
 
-/** Los tres pasos que faltan para estar dentro. El primero es esta pantalla. */
-const PASOS = ['Cuenta', 'Tu restaurante', 'Tu ruta'] as const;
+/** Los formatos que se preguntan al crear la cuenta (los mismos de la Lección 1). */
+export const FORMATOS_CUENTA: ReadonlyArray<[string, string]> = [
+  ['puesto', 'Puesto'],
+  ['llevar', 'Para llevar'],
+  ['mesas', 'Con mesas'],
+  ['domicilio', 'Cocina a domicilio'],
+];
 
-/** Lo que Arnold ya trae resuelto en su libreta, al lado del dibujo. */
-const PALOMEOS = ['Tengo la idea', 'Hacer mis números', 'Preparar mi apertura'] as const;
+/** Dónde queda el formato elegido hasta que la app lo pasa al proyecto. */
+export const FORMATO_INICIAL_KEY = 'mrl-formato-inicial';
 
-/**
- * Lo que cambia entre un estado y otro: el saludo a mano que abre la columna,
- * el titular con su palabra subrayada y la línea de apoyo. El esqueleto es el
- * mismo en los tres.
- */
-const TEXTOS: Record<CuentaVista, { saludo: readonly string[]; titulo: string; palabra: string; apoyo: string }> = {
+const TEXTOS: Record<CuentaVista, { titulo: string; apoyo: string }> = {
   signup: {
-    saludo: ['Bienvenido a tu ruta', 'para abrir tu', 'restaurante.'],
-    titulo: 'Tu restaurante empieza',
-    palabra: 'aquí.',
-    apoyo: `Crea tu cuenta y empieza tu prueba de ${LAUNCH.trialDays} días, sin tarjeta de crédito.`,
+    titulo: 'Empieza tu restaurante hoy',
+    apoyo: 'Crea tu cuenta y sigue el mapa, lección por lección, hasta la apertura.',
   },
   login: {
-    saludo: ['Qué bueno verte de nuevo.', 'Seguimos donde lo dejamos.'],
-    titulo: 'Continúa donde',
-    palabra: 'lo dejaste.',
+    titulo: 'Continúa donde lo dejaste',
     apoyo: 'Entra con tu correo y tu contraseña.',
   },
   reset: {
-    saludo: ['Recupera tu acceso.', 'Vamos paso a paso.'],
-    titulo: 'Recupera tu',
-    palabra: 'acceso.',
+    titulo: 'Recupera tu acceso',
     apoyo: 'Escríbenos con el correo de tu cuenta y te ayudamos a recuperarla a mano.',
   },
 };
@@ -93,6 +88,7 @@ export function Cuenta({ vistaInicial }: { vistaInicial: CuentaVista }) {
   const [tocado, setTocado] = useState({ nombre: false, correo: false, pass: false });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [formato, setFormato] = useState('');
 
   // El hash decide la vista, para poder enlazar directo a "iniciar sesión".
   useEffect(() => {
@@ -179,6 +175,13 @@ export function Cuenta({ vistaInicial }: { vistaInicial: CuentaVista }) {
       registros. El del servidor rescata a quien trae bloqueador, y no se
       espera su respuesta: la persona ya se ganó su pantalla.
     */
+    if (esSignup && formato) {
+      try {
+        localStorage.setItem(FORMATO_INICIAL_KEY, formato);
+      } catch {
+        /* sin almacenamiento, se elige en la Lección 1 */
+      }
+    }
     if (esSignup) {
       const eventId = crypto.randomUUID();
       const atribucion = datosDeAtribucion();
@@ -201,213 +204,179 @@ export function Cuenta({ vistaInicial }: { vistaInicial: CuentaVista }) {
   const t = TEXTOS[vista];
 
   return (
-    <div className="lp cta-page">
-      <header className="lp-head">
-        <div>
-          <a href="/" className="lp-marca">
-            <span>MRL</span>
-            <span>
-              Mi<span style={{ color: 'var(--orange-texto)' }}>Restaurante</span>Listo
-            </span>
-          </a>
-
-          {/*
-            El cambio de estado vive aquí, no en unas pestañas dentro de la
-            tarjeta: la página entera cambia, no una parte de ella.
-          */}
-          <div className="cta-cambio">
-            <span>{esSignup ? '¿Ya tienes cuenta?' : '¿Aún no tienes cuenta?'}</span>
-            {esSignup ? (
-              <button type="button" className="lp-btn" onClick={() => ir('login')}>
-                Iniciar sesión
-              </button>
-            ) : (
-              <button type="button" className="lp-btn lp-btn-amber" onClick={() => ir('signup')}>
-                Crear cuenta
-              </button>
-            )}
-          </div>
-        </div>
+    <div className="cv3">
+      <header className="cv3-top">
+        <a href="/" className="cv3-marca">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marca/logos/simbolo-principal.svg" alt="" width={34} height={34} />
+          <span>
+            Curso
+            <br />
+            MiRestauranteListo
+          </span>
+        </a>
       </header>
 
-      <section className="lp-sec cta-sec">
-        <div className="cta-split">
-          {/*
-            La columna del saludo, en el orden del prototipo: la nota a mano
-            con su rayita naranja, el titular, el párrafo, los tres palomeos y
-            Arnold al final —grande, como en la landing: la ilustración pesa
-            tanto como el texto, no es un adorno.
-          */}
-          <div className="cta-intro">
-            <p className="lp-hand cta-saludo">
-              {t.saludo.map((linea, i) => (
-                <span key={linea}>
-                  {i > 0 ? <br /> : null}
-                  {linea}
-                </span>
-              ))}
-            </p>
-            <Rayita />
+      <main className="cv3-main">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="cv3-escena" src="/ruta/tienda-abierta.webp" alt="" width={150} height={150} />
+        <h1 className="cv3-h1">{t.titulo}</h1>
+        <p className="cv3-apoyo">{t.apoyo}</p>
+        {esSignup ? (
+          <div className="cv3-chips">
+            <span>
+              <Icono n="check" size={16} /> Prueba {LAUNCH.trialDays} días sin tarjeta
+            </span>
+            <span>
+              <Icono n="candado" size={16} /> Pago único
+            </span>
+          </div>
+        ) : null}
 
-            <h1 className="cta-h1">
-              {t.titulo}{' '}
-              <span className="lp-uwrap" style={{ color: 'var(--orange-display)' }}>
-                {t.palabra}
-                <Uline color="#1C1A17" />
-              </span>
-            </h1>
-
-            <p className="cta-apoyo">{t.apoyo}</p>
-
-            <ul className="cta-palomeos">
-              {PALOMEOS.map((texto) => (
-                <li key={texto}>
-                  <Check size={19} />
-                  {texto}
-                </li>
-              ))}
-            </ul>
-
-            <div className="cta-arnold">
-              <Ilustracion
-                nombre="arnold-hero"
-                alt="Arnold con su libreta, listo para empezar su plan"
-                ancho={1000}
-                alto={833}
-                sizes="(max-width: 860px) 106vw, 620px"
+        <div className="cv3-card">
+          <h2>{esSignup ? 'Crea tu cuenta' : esLogin ? 'Entra a tu cuenta' : 'Tu correo'}</h2>
+          <form onSubmit={enviar} className="cta-form">
+            {esSignup ? (
+              <Campo
+                id="cta-nombre"
+                icono={<User size={20} />}
+                type="text"
+                autoComplete="name"
+                label="Nombre completo"
+                value={nombre}
+                error={errNombre}
+                onChange={setNombre}
+                onBlur={() => setTocado((t) => ({ ...t, nombre: true }))}
               />
-            </div>
-          </div>
+            ) : null}
 
-          <div className="cta-forma">
-            {/* El camino completo, para que se vea que esto es el primer paso de tres. */}
-            <ol className="cta-pasos" aria-label="Pasos para entrar">
-              {PASOS.map((paso, i) => (
-                <li key={paso} className={i === 0 ? 'on' : ''} aria-current={i === 0 ? 'step' : undefined}>
-                  {paso}
-                </li>
-              ))}
-            </ol>
+            <Campo
+              id="cta-correo"
+              icono={<Mail size={20} />}
+              type="email"
+              autoComplete="email"
+              label="Correo electrónico"
+              value={correo}
+              error={errCorreo}
+              onChange={setCorreo}
+              onBlur={() => setTocado((t) => ({ ...t, correo: true }))}
+            />
 
-            <div className="cta-card">
-              <form onSubmit={enviar} className="cta-form">
-                {esSignup ? (
-                  <Campo
-                    id="cta-nombre"
-                    icono={<User size={20} />}
-                    type="text"
-                    autoComplete="name"
-                    label="Nombre completo"
-                    value={nombre}
-                    error={errNombre}
-                    onChange={setNombre}
-                    onBlur={() => setTocado((t) => ({ ...t, nombre: true }))}
-                  />
-                ) : null}
-
-                <Campo
-                  id="cta-correo"
-                  icono={<Mail size={20} />}
-                  type="email"
-                  autoComplete="email"
-                  label="Correo electrónico"
-                  value={correo}
-                  error={errCorreo}
-                  onChange={setCorreo}
-                  onBlur={() => setTocado((t) => ({ ...t, correo: true }))}
-                />
-
-                {!esReset ? (
-                  <Campo
-                    id="cta-pass"
-                    icono={<Lock size={20} />}
-                    type={verPass ? 'text' : 'password'}
-                    autoComplete={esSignup ? 'new-password' : 'current-password'}
-                    label={esSignup ? 'Crea una contraseña' : 'Contraseña'}
-                    value={pass}
-                    error={errPass}
-                    onChange={setPass}
-                    onBlur={() => setTocado((t) => ({ ...t, pass: true }))}
-                    accion={
-                      <button
-                        type="button"
-                        aria-label={verPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                        className="cta-ojo"
-                        onClick={() => setVerPass((v) => !v)}
-                      >
-                        {verPass ? <EyeOff size={20} /> : <Eye size={20} />}
-                      </button>
-                    }
-                  />
-                ) : null}
-
-                {esSignup && pass ? (
-                  <div className="cta-fuerza">
-                    <span>
-                      Seguridad: <b style={{ color: STRENGTH[fuerza][1] }}>{STRENGTH[fuerza][0]}</b>
-                    </span>
-                    <span className="cta-barras">
-                      {[0, 1, 2, 3].map((i) => (
-                        <span key={i} style={{ background: i < fuerza ? STRENGTH[fuerza][1] : 'var(--cream-2)' }} />
-                      ))}
-                    </span>
-                  </div>
-                ) : null}
-
-                {esLogin ? (
-                  <button type="button" className="cta-link" onClick={() => ir('reset')}>
-                    ¿Olvidaste tu contraseña?
+            {!esReset ? (
+              <Campo
+                id="cta-pass"
+                icono={<Lock size={20} />}
+                type={verPass ? 'text' : 'password'}
+                autoComplete={esSignup ? 'new-password' : 'current-password'}
+                label={esSignup ? 'Crea una contraseña' : 'Contraseña'}
+                value={pass}
+                error={errPass}
+                onChange={setPass}
+                onBlur={() => setTocado((t) => ({ ...t, pass: true }))}
+                accion={
+                  <button
+                    type="button"
+                    aria-label={verPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    className="cta-ojo"
+                    onClick={() => setVerPass((v) => !v)}
+                  >
+                    {verPass ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
-                ) : null}
+                }
+              />
+            ) : null}
 
-                {error ? (
-                  <div role="alert" className="cta-error">
-                    {error}
-                  </div>
-                ) : null}
+            {esSignup && pass ? (
+              <div className="cta-fuerza">
+                <span>
+                  Seguridad: <b style={{ color: STRENGTH[fuerza][1] }}>{STRENGTH[fuerza][0]}</b>
+                </span>
+                <span className="cta-barras">
+                  {[0, 1, 2, 3].map((i) => (
+                    <span key={i} style={{ background: i < fuerza ? STRENGTH[fuerza][1] : 'var(--cream-2)' }} />
+                  ))}
+                </span>
+              </div>
+            ) : null}
 
-                <button type="submit" className="lp-cta" disabled={busy}>
-                  {busy
-                    ? esSignup
-                      ? 'Creando tu cuenta…'
-                      : 'Entrando…'
-                    : esSignup
-                      ? 'Crear mi cuenta'
-                      : esLogin
-                        ? 'Iniciar sesión'
-                        : 'Escribir a soporte'}
-                  {busy ? null : <Arrow size={19} />}
-                </button>
+            {esSignup ? (
+              <fieldset className="cv3-formatos">
+                <legend>¿Qué formato de restaurante quieres preparar?</legend>
+                <div>
+                  {FORMATOS_CUENTA.map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={formato === id}
+                      onClick={() => setFormato((f) => (f === id ? '' : id))}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/ruta/ui-${id}.webp`} alt="" width={44} height={44} />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
 
-                {esReset ? (
-                  <button type="button" className="cta-link" onClick={() => ir('login')}>
-                    Volver a iniciar sesión
-                  </button>
-                ) : null}
-              </form>
+            {esLogin ? (
+              <button type="button" className="cta-link" onClick={() => ir('reset')}>
+                ¿Olvidaste tu contraseña?
+              </button>
+            ) : null}
 
-              {!esReset ? <Social verbo={esSignup ? 'Continuar' : 'Entrar'} /> : null}
+            {error ? (
+              <div role="alert" className="cta-error">
+                {error}
+              </div>
+            ) : null}
 
-              {esSignup ? (
-                <p className="cta-legal">
-                  {/* Enlaces dentro de una frase: la excepción documentada al mínimo de 44px. */}
-                  Al crear tu cuenta aceptas nuestros{' '}
-                  <a className="mrl-inline" href="/terminos">
-                    Términos de uso
-                  </a>{' '}
-                  y la{' '}
-                  <a className="mrl-inline" href="/privacidad">
-                    Política de privacidad
-                  </a>
-                  .
-                </p>
-              ) : null}
-            </div>
+            <button type="submit" className="cv3-btn" disabled={busy}>
+              {busy
+                ? esSignup
+                  ? 'Creando tu cuenta…'
+                  : 'Entrando…'
+                : esSignup
+                  ? 'Empezar'
+                  : esLogin
+                    ? 'Entrar'
+                    : 'Escribir a soporte'}
+              {busy ? null : <Arrow size={19} />}
+            </button>
 
-            <p className="cta-garantia">{GUARANTEE_SHORT}</p>
-          </div>
+            {esReset ? (
+              <button type="button" className="cta-link" onClick={() => ir('login')}>
+                Volver a iniciar sesión
+              </button>
+            ) : null}
+          </form>
+
+          {!esReset ? <Social verbo={esSignup ? 'Continuar' : 'Entrar'} /> : null}
+
+          {esSignup ? (
+            <p className="cta-legal">
+              {/* Enlaces dentro de una frase: la excepción documentada al mínimo de 44px. */}
+              Al crear tu cuenta aceptas nuestros{' '}
+              <a className="mrl-inline" href="/terminos">
+                Términos de uso
+              </a>{' '}
+              y la{' '}
+              <a className="mrl-inline" href="/privacidad">
+                Política de privacidad
+              </a>
+              .
+            </p>
+          ) : null}
         </div>
-      </section>
+
+        <p className="cv3-cambio">
+          {esSignup ? '¿Ya tienes cuenta?' : '¿Aún no tienes cuenta?'}{' '}
+          <button type="button" onClick={() => ir(esSignup ? 'login' : 'signup')}>
+            {esSignup ? 'Entrar' : 'Crear cuenta'}
+          </button>
+        </p>
+        <p className="cta-garantia">{GUARANTEE_SHORT}</p>
+      </main>
     </div>
   );
 }

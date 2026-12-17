@@ -447,3 +447,28 @@
   font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
 }
 .cta-social-btn:hover { background: #f6f5f2; }
+
+
+/* ── Variante 3: la entrada con la identidad del Club (amarillo, tinta, blanco) ── */
+.cv3 { min-height: 100vh; background: #f7f7f5; color: #111; font-family: var(--font-body, Inter, system-ui, sans-serif); }
+.cv3-top { max-width: 480px; margin: 0 auto; padding: 16px 20px 0; }
+.cv3-marca { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #111; text-decoration: none; font-weight: 800; font-size: 14px; line-height: 1.15; }
+.cv3-main { max-width: 480px; margin: 0 auto; padding: 8px 20px 40px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+.cv3-escena { width: 132px; height: auto; margin-top: 6px; }
+.cv3-h1 { font-family: 'Space Grotesk', var(--font-heading, sans-serif); font-weight: 700; font-size: clamp(28px, 8vw, 36px); line-height: 1.06; letter-spacing: -0.02em; margin: 8px 0 0; color: #111; }
+.cv3-apoyo { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #5f5f5a; max-width: 34ch; }
+.cv3-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.cv3-chips > span { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; background: #fff4d6; border: 1.5px solid #f3dc9c; font-weight: 700; font-size: 13.5px; }
+.cv3-card { width: 100%; margin-top: 18px; background: #fff; border: 1.5px solid #e7e7e4; border-radius: 24px; padding: 18px 16px; text-align: left; box-sizing: border-box; }
+.cv3-card h2 { font-family: 'Space Grotesk', var(--font-heading, sans-serif); font-weight: 700; font-size: 20px; margin: 0 0 12px; }
+.cv3 .cta-campo { border-radius: 14px; border: 1.5px solid #e7e7e4; background: #fff; box-shadow: none; }
+.cv3-formatos { border: none; padding: 0; margin: 4px 0 0; min-width: 0; }
+.cv3-formatos legend { font-weight: 800; font-size: 15px; padding: 0; margin-bottom: 10px; }
+.cv3-formatos > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cv3-formatos button { min-height: 92px; display: grid; justify-items: center; align-content: center; gap: 4px; border-radius: 16px; border: 1.5px solid #e7e7e4; background: #fff; color: #111; font: 700 14px/1.2 var(--font-body, Inter, sans-serif); cursor: pointer; padding: 8px; }
+.cv3-formatos button[aria-pressed='true'] { border: 2px solid #111; background: #fff4d6; }
+.cv3-formatos img { width: 44px; height: 44px; object-fit: contain; }
+.cv3-btn { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 999px; background: #111; color: #fff; font: 700 16px var(--font-body, Inter, sans-serif); cursor: pointer; margin-top: 6px; }
+.cv3-btn:disabled { opacity: .6; }
+.cv3-cambio { margin: 16px 0 0; font-size: 15px; color: #5f5f5a; }
+.cv3-cambio button { min-height: 44px; border: none; background: transparent; font: 800 15px var(--font-body, Inter, sans-serif); color: #111; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

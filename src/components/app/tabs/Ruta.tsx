@@ -22,7 +22,7 @@ import type { ProjectState } from '@/domain/projectState';
 import { Button, Card, Field, H, Muted, ProgressBar, RADIUS, Row, text } from '@/components/ui';
 import { Lesson } from '../ruta/Lesson';
 import { precargarLeccion } from '../ruta/useLeccion';
-import { Etapas } from '../ruta/Etapas';
+import { MapaDeRuta } from '../ruta/MapaDeRuta';
 import { ListaModulos } from '../ruta/ListaModulos';
 import { ResumenDeAvance } from '../ruta/ResumenDeAvance';
 import { moduleIcon } from '../ruta/moduleIcons';
@@ -131,40 +131,27 @@ export function Ruta({
           onOpenAlerts={onOpenAlerts}
           onOpenProfile={onOpenProfile}
         />
-        <div style={{ height: 20 }} />
-        <Encabezado
-          titulo="Mi ruta"
-          bajada={resumenDeLaRuta(progress)}
-          proyecto={state.project.name}
-          onOpenProject={onOpenProject}
-        />
-        <div style={{ marginTop: 14 }}>
-          <Button variant="secondary" height={48} onClick={() => setResumen(true)}>
-            <ClipboardList size={18} strokeWidth={2.4} aria-hidden />
-            Resumen de mi avance
-          </Button>
-        </div>
+        <div style={{ height: 18 }} />
         {resumen ? (
           <ResumenDeAvance progress={progress} done={state.done} respuestas={state.respuestas} onClose={() => setResumen(false)} />
         ) : null}
-        <div style={{ marginTop: 18 }}>
-          {lista ? (
-            <ListaModulos
+        {lista ? (
+          <ListaModulos
+            progress={progress}
+            level={level}
+            done={state.done}
+            onSelect={abrirModulo}
+            onBack={() => setLista(false)}
+          />
+        ) : (
+          <>
+            <MapaDeRuta
               progress={progress}
               level={level}
-              done={state.done}
-              onSelect={abrirModulo}
-              onBack={() => setLista(false)}
-            />
-          ) : (
-            <Etapas
-              progress={progress}
-              level={level}
-              stageOpen={stageOpen}
-              onToggleStage={setStageOpen}
+              formato={state.settings.formato}
+              onFormato={onFormato}
               onSelectModule={abrirModulo}
-              onOpenList={() => setLista(true)}
-              onOpenNext={() => {
+              onContinuar={() => {
                 const siguiente = progress.nextTask;
                 if (!siguiente) return;
                 onSelectModule(siguiente.moduleId);
@@ -172,8 +159,16 @@ export function Ruta({
                 setLista(false);
               }}
             />
-          )}
-        </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
+              <button type="button" className="v3-link" onClick={() => setResumen(true)}>
+                Resumen de mi avance
+              </button>
+              <button type="button" className="v3-link" onClick={() => setLista(true)}>
+                Ver todos los módulos
+              </button>
+            </div>
+          </>
+        )}
       </div>
     );
   }

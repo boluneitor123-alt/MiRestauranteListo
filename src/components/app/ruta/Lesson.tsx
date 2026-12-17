@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check } from 'lucide-react';
+import { Camera, Check, ChevronDown } from 'lucide-react';
+import { Icono } from '../Icono';
 import { minutosDeLeccion } from '@/content/leccionesMeta';
 import { useLeccion } from './useLeccion';
 import { type Alcance, type AccessLevel } from '@/domain/access';
@@ -22,6 +23,38 @@ function Kicker({ children }: { children: string }) {
     <div style={{ fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', fontWeight: 800, color: text(55) }}>
       {children}
     </div>
+  );
+}
+
+/** Acordeón de la variante 3: icono, título, subtítulo y flecha. */
+function Acordeon({
+  ico,
+  titulo,
+  sub,
+  children,
+}: {
+  ico: string;
+  titulo: string;
+  sub: string;
+  children: React.ReactNode;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <section className="v3-acordeon">
+      <button type="button" aria-expanded={abierto} onClick={() => setAbierto((a) => !a)}>
+        <Icono n={ico} size={26} />
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <b>{titulo}</b>
+          <small>{sub}</small>
+        </span>
+        <ChevronDown
+          size={20}
+          strokeWidth={2.4}
+          style={{ flex: 'none', transform: abierto ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}
+        />
+      </button>
+      {abierto ? <div className="v3-acordeon-cuerpo">{children}</div> : null}
+    </section>
   );
 }
 
@@ -232,11 +265,14 @@ export function Lesson({
         gap: 12,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 12, fontWeight: 800, color: text(55) }}>
+      <div className="v3-lec-meta">
+        <span style={{ fontSize: 14, fontWeight: 800 }}>
           Lección {index + 1} de {total}
         </span>
-        <span style={{ marginLeft: 'auto', fontSize: 12, fontWeight: 700, color: text(55) }}>{minutos} min</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: text(55) }}>{minutos} min</span>
+      </div>
+      <div className="v3-progreso" aria-hidden>
+        <span style={{ width: `${Math.round(((index + 1) / Math.max(total, 1)) * 100)}%` }} />
       </div>
 
       {!esPropia && contenido.estado === 'cargando' ? <Esqueleto /> : null}
@@ -275,9 +311,8 @@ export function Lesson({
       </section>
 
       {lesson?.s.length ? (
-        <section>
-          <Kicker>Cómo hacerlo</Kicker>
-          <ol style={{ margin: '8px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 10 }}>
+        <Acordeon ico="pasos" titulo="Pasos" sub={`${lesson.s.length} pasos para hacerlo`}>
+          <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 10 }}>
             {lesson.s.map((step, i) => (
               <li key={i} style={{ display: 'flex', gap: 11, alignItems: 'flex-start' }}>
                 <span
@@ -286,45 +321,36 @@ export function Lesson({
                     height: 24,
                     flex: 'none',
                     borderRadius: '50%',
-                    background: 'var(--color-accent)',
-                    color: 'var(--color-bg)',
+                    background: '#ffc642',
+                    color: '#111',
                     display: 'grid',
                     placeItems: 'center',
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 800,
                   }}
                 >
                   {i + 1}
                 </span>
-                <span className="mrl-prose" style={{ fontSize: 13.2, lineHeight: 1.5 }}>
+                <span className="mrl-prose" style={{ fontSize: 14, lineHeight: 1.5 }}>
                   {step}
                 </span>
               </li>
             ))}
           </ol>
-        </section>
+        </Acordeon>
       ) : null}
 
       {lesson?.e ? (
-        <section
-          style={{
-            borderRadius: RADIUS.small,
-            padding: 13,
-            background: 'var(--color-accent-100)',
-            color: 'var(--color-accent-900)',
-          }}
-        >
-          <Kicker>Un detalle que se pasa por alto</Kicker>
-          <p className="mrl-prose" style={{ margin: '5px 0 0', fontSize: 13, lineHeight: 1.5 }}>
+        <Acordeon ico="error" titulo="Error común" sub="Lo que más se pasa por alto">
+          <p className="mrl-prose" style={{ margin: 0 }}>
             {lesson.e}
           </p>
-        </section>
+        </Acordeon>
       ) : null}
 
       {lesson?.d.length ? (
-        <section>
-          <Kicker>Ya quedó cuando…</Kicker>
-          <ul style={{ margin: '8px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
+        <Acordeon ico="check" titulo="Ya quedó cuando…" sub={`${lesson.d.length} cosas para revisar`}>
+          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
             {lesson.d.map((item, i) => (
               <li key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                 <span
@@ -333,20 +359,20 @@ export function Lesson({
                     height: 20,
                     flex: 'none',
                     borderRadius: '50%',
-                    background: 'var(--color-accent-2-100)',
+                    background: '#fff4d6',
                     display: 'grid',
                     placeItems: 'center',
                   }}
                 >
-                  <Check size={12} strokeWidth={3} color="var(--color-accent-2-700)" />
+                  <Check size={12} strokeWidth={3} color="#111" />
                 </span>
-                <span className="mrl-prose" style={{ fontSize: 13, lineHeight: 1.45 }}>
+                <span className="mrl-prose" style={{ fontSize: 14, lineHeight: 1.45 }}>
                   {item}
                 </span>
               </li>
             ))}
           </ul>
-        </section>
+        </Acordeon>
       ) : null}
 
       {/* Solo 44 de las 90 lecciones traen tabla de ejemplo. Si no la trae, no se pinta. */}
@@ -426,9 +452,12 @@ export function Lesson({
         </Button>
       ) : null}
 
-      <section style={{ background: 'var(--color-neutral-200)', borderRadius: RADIUS.small, padding: 13 }}>
-        <Kicker>Tu tarea de hoy</Kicker>
-        <p className="mrl-prose" style={{ margin: '5px 0 0', fontSize: 13.2, lineHeight: 1.5 }}>
+      <section className="v3-tarea">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Icono n="tarea" size={26} />
+          <b style={{ fontFamily: 'var(--font-heading)', fontSize: 17 }}>Tu tarea de hoy</b>
+        </div>
+        <p className="mrl-prose" style={{ margin: '8px 0 0', fontSize: 14.5, lineHeight: 1.5 }}>
           {next}
         </p>
         {onRespuesta && !esPropia ? (
@@ -448,8 +477,8 @@ export function Lesson({
                 width: '100%',
                 minHeight: 88,
                 resize: 'vertical',
-                borderRadius: RADIUS.small,
-                border: '1px solid var(--color-border)',
+                borderRadius: 14,
+                border: '1.5px solid #f0d58a',
                 background: 'var(--color-surface)',
                 color: 'var(--color-text)',
                 padding: '10px 12px',
@@ -463,9 +492,20 @@ export function Lesson({
       </section>
 
       {alcance === 'abierto' ? (
-        <Button variant={done ? 'secondary' : 'success'} onClick={onToggle}>
-          {done ? 'Marcar como pendiente' : 'Ya lo hice, marcar completada'}
-        </Button>
+        <button
+          type="button"
+          className={done ? 'v3-btn v3-btn-ghost' : 'v3-btn'}
+          onClick={() => {
+            guardarYa();
+            onToggle();
+          }}
+        >
+          {done ? 'Marcar como pendiente' : (
+            <>
+              Guardar y seguir <Icono n="flecha" size={18} />
+            </>
+          )}
+        </button>
       ) : (
         /* Sólo lectura: la lección se lee completa y lo marcado se conserva.
            Lo único que se apaga es el botón. */

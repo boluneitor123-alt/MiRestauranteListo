@@ -7,7 +7,7 @@ import { GUARANTEE_LINE, GUARANTEE_SHORT, LAUNCH } from '@/content/landing';
 import { AVISO_DE_ESTADO, estadoDeCobro, FUENTE_ELEMENTS, TEMA_ELEMENTS, type EstadoDeCobro } from '@/domain/pago';
 import { money } from '@/domain/format';
 import { getDeviceId } from '@/lib/device';
-import { Arrow, Check, Ico, Ilustracion } from '@/components/landing/pieces';
+import { Arrow, Check, Ico } from '@/components/landing/pieces';
 import { FormaDePago } from './FormaDePago';
 import { EVENTOS, datosDeAtribucion, medir } from '@/content/medicion';
 
@@ -237,18 +237,13 @@ export function Pago() {
             </div>
 
             <div style={{ marginTop: 22, display: 'flex', alignItems: 'flex-end', gap: 0 }}>
-              <Ilustracion
-                nombre="arnold-cierre"
-                alt="Arnold celebrando con los brazos en alto el día que abre su restaurante"
-                ancho={800}
-                alto={840}
-                sizes="250px"
-                /*
-                  `minWidth: 0` no sobra: sin él la figura aporta 250px de
-                  ancho mínimo a la fila, la fila pide 387 y a 390px la
-                  columna entera se salía 13px de la pantalla.
-                */
-                style={{ display: 'block', width: '56%', maxWidth: 250, minWidth: 0, height: 'auto' }}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/ruta/tienda-abierta.webp"
+                alt="Tu restaurante abierto, al final del mapa"
+                width={240}
+                height={240}
+                style={{ display: 'block', width: '46%', maxWidth: 200, minWidth: 0, height: 'auto' }}
               />
               <div style={{ flex: 1, minWidth: 0, marginBottom: 34 }}>
                 <div style={{ padding: '22px 24px', border: '2.5px solid var(--ink)', borderRadius: 38, background: 'var(--paper)' }}>

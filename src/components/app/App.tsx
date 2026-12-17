@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Calculator, Home, ListChecks, MoreHorizontal, Plus, TrendingUp } from 'lucide-react';
 import { ROUTE_MODULES } from '@/content/route';
 import { ONBOARDING_QUESTIONS, TOUR_STEPS } from '@/content/onboarding';
 import { diagnose, type Target } from '@/domain/diagnosis';
 import { DEFAULT_FOOD_COST_TARGET } from '@/domain/costing';
 import { projectProgress, taskKey } from '@/domain/progress';
-import { accentInk, BRAND_ACCENT } from '@/domain/projectState';
+import { accentInk } from '@/domain/projectState';
 import type { Dish, Subrecipe } from '@/domain/types';
 import { detectPlatform, type PlatformInfo } from '@/lib/device';
 import { useStore } from '@/state/store';
@@ -20,24 +19,29 @@ import { OfflineGate, Paywall, ValidandoAcceso } from './screens/Gates';
 import { Tour } from './screens/Tour';
 import { Celebration, type CelebrationState } from './ruta/Celebration';
 import { InstallSheet, shouldShowInstallSheet } from './screens/InstallSheet';
-import { Inicio } from './tabs/Inicio';
 import { Ruta } from './tabs/Ruta';
 import { Costeador, type CostView } from './tabs/Costeador';
 import { Numeros, type NumbersView } from './tabs/Numeros';
 import { Mas, type SubScreen } from './tabs/Mas';
+import { Cursos } from './tabs/Cursos';
+import { Icono } from './Icono';
+import { FORMATO_INICIAL_KEY } from '@/components/cuenta/Cuenta';
 import { DishEditor } from './costeador/DishEditor';
 import { SubrecipeEditor } from './costeador/SubrecipeEditor';
 import { EVENTOS, medir } from '@/content/medicion';
 
 type Screen = 'onboarding' | 'result' | 'app' | 'dish' | 'subedit' | 'paywall';
-export type Tab = 'inicio' | 'ruta' | 'costeador' | 'numeros' | 'mas';
+export type Tab = 'inicio' | 'ruta' | 'cursos' | 'costeador' | 'numeros' | 'mas';
 
-const TABS: Array<{ id: Tab; label: string; Icon: typeof Home }> = [
-  { id: 'inicio', label: 'Inicio', Icon: Home },
-  { id: 'ruta', label: 'Mi Ruta', Icon: ListChecks },
-  { id: 'costeador', label: 'Costeador', Icon: Calculator },
-  { id: 'numeros', label: 'Números', Icon: TrendingUp },
-  { id: 'mas', label: 'Más', Icon: MoreHorizontal },
+/**
+ * La barra de abajo de la variante 3: la app se centra en la ruta y los
+ * cursos; las calculadoras viven en Herramientas (Números y Costeador).
+ */
+const TABS: Array<{ id: Tab; label: string; ico: string; tambien?: Tab[] }> = [
+  { id: 'ruta', label: 'Mi ruta', ico: 'ruta', tambien: ['inicio'] },
+  { id: 'cursos', label: 'Cursos', ico: 'cursos' },
+  { id: 'numeros', label: 'Herramientas', ico: 'herramientas', tambien: ['costeador'] },
+  { id: 'mas', label: 'Mi cuenta', ico: 'cuenta' },
 ];
 
 const FAB_ACTIONS = [
@@ -77,7 +81,7 @@ export function App() {
   // La app arranca en el tablero: si no hay sesión, el efecto de arriba se
   // lleva al usuario a /cuenta antes de que se pinte nada.
   const [screen, setScreen] = useState<Screen>('app');
-  const [tab, setTab] = useState<Tab>('inicio');
+  const [tab, setTab] = useState<Tab>('ruta');
   const [obStep, setObStep] = useState(0);
   // null = Mi Ruta enseña sus tres etapas; con id, el módulo abierto.
   const [moduleId, setModuleId] = useState<string | null>(null);
@@ -139,15 +143,35 @@ export function App() {
       sub: completo
         ? `Terminaste el módulo ${modulo.name} completo`
         : `${modulo.done} de ${modulo.total} en ${modulo.name}`,
+      moduleId: modulo.id,
+      siguiente: despues.nextTask
+        ? { key: despues.nextTask.key, moduleId: despues.nextTask.moduleId, title: despues.nextTask.title }
+        : undefined,
     });
   };
+
+  // El formato que eligió al crear su cuenta pasa al proyecto ya cargado. La
+  // llave se borra hasta ver el formato guardado: si la carga del servidor
+  // llega después y lo pisa, se vuelve a aplicar.
+  useEffect(() => {
+    if (!accessReady) return;
+    try {
+      const elegido = localStorage.getItem(FORMATO_INICIAL_KEY);
+      if (!elegido) return;
+      if (state.settings.formato) localStorage.removeItem(FORMATO_INICIAL_KEY);
+      else update((s) => ({ ...s, settings: { ...s.settings, formato: elegido } }));
+    } catch {
+      /* sin almacenamiento, se elige en la Lección 1 */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accessReady, state.settings.formato]);
 
   // Identidad de MiRestauranteListo dentro de la app: siempre el naranja de marca
   // (ya no se elige color), letras y botones como el panel del Club (ver globals.css).
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--accent', BRAND_ACCENT);
-    root.style.setProperty('--on-accent', accentInk(BRAND_ACCENT));
+    root.style.setProperty('--accent', '#ffc642');
+    root.style.setProperty('--on-accent', accentInk('#ffc642'));
     root.removeAttribute('data-accent');
     root.setAttribute('data-identidad', 'mrl');
     root.setAttribute('data-theme', state.settings.dark ? 'dark' : 'light');
@@ -475,55 +499,16 @@ export function App() {
 
     if (!accessReady && tab !== 'mas') return <ValidandoAcceso />;
 
-    switch (tab) {
-      case 'inicio':
-        return (
-          <Inicio
-            state={state}
-            diagnosis={diagnosis}
-            level={level}
-            can={can}
-            precio={entitlement?.price ?? null}
-            licensed={!!entitlement?.licensed}
-            /* Sin filtrar: quien decide si hay aviso es `avisoDePrueba`, por
-               nivel. Aquí sólo viaja el dato. */
-            trial={
-              entitlement ? { daysLeft: entitlement.trial.daysLeft, expired: entitlement.trial.expired } : null
-            }
-            startedAt={entitlement?.trial.startedAt ?? null}
-            hasAlerts={hasAlerts}
-            onGo={go}
-            onOpenProject={() => {
-              setTab('mas');
-              setSubScreen('proyecto');
-            }}
-            onOpenProfile={() => {
-              setTab('mas');
-              setSubScreen('perfil');
-            }}
-            onOpenAlerts={() => {
-              setTab('mas');
-              setSubScreen('alertas');
-            }}
-            onOpenPaywall={() => setScreen('paywall')}
-            onOpenDoc={() => window.open('/print/plan-de-apertura', '_blank', 'noopener')}
-            onNewDish={openDish}
-            onKeepExample={() => {
-              patch({ settings: { ...state.settings, exampleHidden: true } });
-              flash('Puedes editar o borrar los ejemplos cuando quieras');
-            }}
-            onClearExample={() => {
-              update((s) => ({
-                ...s,
-                dishes: [],
-                subrecipes: [],
-                settings: { ...s.settings, exampleHidden: true },
-              }));
-              flash('Listo, empiezas en blanco');
-            }}
-          />
-        );
-
+    const vista: Tab = tab === 'inicio' ? 'ruta' : tab;
+    const herramientas = (activa: 'numeros' | 'costeador') => (
+      <div className="mrl-measure" style={{ padding: '16px 20px 0' }}>
+        <div className="v3-seg" role="group" aria-label="Herramientas">
+          <button type="button" aria-pressed={activa === 'numeros'} onClick={() => { setTab('numeros'); setNumbersView('home'); scrollTop(); }}>Números</button>
+          <button type="button" aria-pressed={activa === 'costeador'} onClick={() => { setTab('costeador'); scrollTop(); }}>Costeador</button>
+        </div>
+      </div>
+    );
+    switch (vista) {
       case 'ruta':
         return (
           <Ruta
@@ -600,8 +585,35 @@ export function App() {
           />
         );
 
+      case 'cursos':
+        return (
+          <Cursos
+            state={state}
+            level={level}
+            hasAlerts={hasAlerts}
+            onOpenAlerts={() => {
+              setTab('mas');
+              setSubScreen('alertas');
+              scrollTop();
+            }}
+            onOpenProfile={() => {
+              setTab('mas');
+              setSubScreen('perfil');
+              scrollTop();
+            }}
+            onSelect={(id) => {
+              setTab('ruta');
+              setModuleId(id);
+              setOpenTaskKey(null);
+              scrollTop();
+            }}
+          />
+        );
+
       case 'costeador':
         return (
+          <>
+          {herramientas('costeador')}
           <Costeador
             state={state}
             view={costView}
@@ -637,10 +649,13 @@ export function App() {
             onUpdate={update}
             onFlash={flash}
           />
+          </>
         );
 
       case 'numeros':
         return (
+          <>
+          {herramientas('numeros')}
           <Numeros
             state={state}
             view={numbersView}
@@ -669,6 +684,7 @@ export function App() {
             onPrint={() => window.open('/print/resumen-financiero', '_blank', 'noopener')}
             onFlash={flash}
           />
+          </>
         );
 
       case 'mas':
@@ -711,34 +727,31 @@ export function App() {
   return (
     <div className="mrl-shell">
       {/* El hueco de abajo cambia según haya botón flotante que esquivar. */}
-      <div className={screen === 'app' ? 'mrl-scroll mrl-scroll-fab' : 'mrl-scroll'} ref={scrollRef}>
+      <div className="mrl-scroll" ref={scrollRef}>
         {body}
       </div>
 
       {screen === 'app' ? (
         <>
-          <button
-            type="button"
-            className="mrl-fab"
-            aria-label="Agregar algo nuevo"
-            onClick={() => setFabOpen(true)}
-          >
-            <Plus size={26} strokeWidth={2.8} />
-          </button>
-
           <nav className="mrl-nav" aria-label="Navegación principal">
-            {TABS.map(({ id, label, Icon }) => {
-              const active = tab === id;
+            {TABS.map(({ id, label, ico, tambien }) => {
+              const active = tab === id || !!tambien?.includes(tab);
               const disabled = !accessReady && id !== 'mas';
               return (
                 <button
                   key={id}
                   type="button"
+                  className={active ? 'v3-tab-on' : undefined}
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => {
                     setTab(id);
                     setSubScreen(null);
                     setNumbersView('home');
                     setFormOpen(false);
+                    if (id === 'ruta') {
+                      setModuleId(null);
+                      setOpenTaskKey(null);
+                    }
                     scrollTop();
                   }}
                   style={{
@@ -746,21 +759,19 @@ export function App() {
                     background: 'transparent',
                     display: 'grid',
                     justifyItems: 'center',
-                    gap: 4,
+                    gap: 3,
                     padding: '6px 0',
+                    minHeight: 56,
                     cursor: 'pointer',
                     opacity: disabled ? 0.4 : 1,
-                    /*
-                      El rótulo de la pestaña activa iba en el naranja de marca
-                      a 10.5px: 2.03:1 contra el fondo de la barra. El 800 de la
-                      misma rampa da 6.3 y sigue distinguiéndose del gris.
-                    */
-                    color: active ? 'var(--color-accent-800)' : text(50),
+                    color: active ? 'var(--color-text)' : text(55),
                     fontFamily: 'var(--font-body)',
                   }}
                 >
-                  <Icon size={21} strokeWidth={2.6} />
-                  <span style={{ fontSize: 10.5, fontWeight: 700 }}>{label}</span>
+                  <span className="v3-tab-ico">
+                    <Icono n={ico} size={22} />
+                  </span>
+                  <span style={{ fontSize: 11.5, fontWeight: active ? 800 : 600 }}>{label}</span>
                 </button>
               );
             })}
@@ -847,7 +858,23 @@ export function App() {
         <InstallSheet platform={platform} onClose={() => setInstallPending(false)} onFlash={flash} />
       ) : null}
 
-      {celebration ? <Celebration state={celebration} onClose={() => setCelebration(null)} /> : null}
+      {celebration ? (
+        <Celebration
+          state={celebration}
+          onSiguiente={() => {
+            const sig = celebration.siguiente;
+            setCelebration(null);
+            if (sig) go({ tab: 'ruta', module: sig.moduleId, task: sig.key });
+          }}
+          onMapa={() => {
+            setCelebration(null);
+            setTab('ruta');
+            setModuleId(null);
+            setOpenTaskKey(null);
+            scrollTop();
+          }}
+        />
+      ) : null}
 
       {!online ? <OfflineGate onRetry={refreshEntitlement} /> : null}
     </div>
