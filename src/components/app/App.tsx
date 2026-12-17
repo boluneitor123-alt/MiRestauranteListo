@@ -520,6 +520,7 @@ export function App() {
             onSelectModule={(id) => {
               setModuleId(id);
               setOpenTaskKey(null);
+              scrollTop();
             }}
             onToggleTask={(key) => {
               const marcando = !state.done[key];
@@ -554,7 +555,10 @@ export function App() {
             onDeleteTask={(id) =>
               update((s) => ({ ...s, extraTasks: s.extraTasks.filter((x) => x.id !== id) }))
             }
-            onOpenTask={setOpenTaskKey}
+            onOpenTask={(key) => {
+              setOpenTaskKey(key);
+              scrollTop();
+            }}
             onOpenProject={() => {
               setTab('mas');
               setSubScreen('proyecto');
