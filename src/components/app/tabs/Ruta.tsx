@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { desbloquearAudio, sonar } from '@/lib/sonidos';
 import { ArrowLeft, Bike, Check, ChevronDown, ChevronRight, ClipboardList, Lock, Megaphone, Star } from 'lucide-react';
 import { ETAPAS, ROUTE_MODULES, SKIP_REASONS } from '@/content/route';
 import {
@@ -112,6 +113,28 @@ export function Ruta({
   const [stageOpen, setStageOpen] = useState<string | null>(null);
   const [resumen, setResumen] = useState(false);
 
+  /*
+    Sonidos de Mi ruta: un «pop» al tocar cualquier botón de la ruta y una
+    hoja que se voltea al abrir una lección. Se escucha en todo lo que vive
+    dentro de `[data-sonidos]`.
+  */
+  useEffect(() => {
+    const alTocar = (e: PointerEvent) => {
+      const el = e.target as Element | null;
+      if (!el?.closest('[data-sonidos]')) return;
+      desbloquearAudio();
+      const boton = el.closest('button, a, [role="button"], [role="switch"], summary');
+      if (boton && !boton.hasAttribute('disabled')) sonar.toque();
+    };
+    document.addEventListener('pointerdown', alTocar);
+    return () => document.removeEventListener('pointerdown', alTocar);
+  }, []);
+  const leccionAntes = useRef<string | null>(openTaskKey);
+  useEffect(() => {
+    if (openTaskKey && openTaskKey !== leccionAntes.current && !openTaskKey.startsWith('cert:')) sonar.hoja();
+    leccionAntes.current = openTaskKey;
+  }, [openTaskKey]);
+
   const progress = projectProgress({
     modules: ROUTE_MODULES,
     done: state.done,
@@ -129,7 +152,7 @@ export function Ruta({
   // ── Etapas y lista completa: las dos vistas sin módulo abierto ──────────
   if (!current) {
     return (
-      <div className="mrl-measure" style={{ padding: '18px 20px' }}>
+      <div className="mrl-measure" data-sonidos style={{ padding: '18px 20px' }}>
         <Chrome
           initial={(state.profile.name || 'T').trim().slice(0, 1).toUpperCase()}
           hasAlerts={hasAlerts}
@@ -182,7 +205,7 @@ export function Ruta({
   // ── El examen de la certificación: casos prácticos ─────────────────────
   if (current.course && openTaskKey === `cert:${current.id}`) {
     return (
-      <div className="mrl-measure v3-pantalla" style={{ padding: '0 20px 22px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
+      <div className="mrl-measure v3-pantalla" data-sonidos style={{ padding: '0 20px 22px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
         <Escena tipo="leccion" moduloId={current.id} atras={current.name} onAtras={() => onOpenTask(null)} />
         <Certificacion
           cursoId={current.id}
@@ -202,7 +225,7 @@ export function Ruta({
   if (leccion) {
     const alcance = alcanceDeModulo(level, current.id);
     return (
-      <div className="mrl-measure v3-pantalla" style={{ padding: '0 20px 22px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
+      <div className="mrl-measure v3-pantalla v3-hoja" data-sonidos key={leccion.key} style={{ padding: '0 20px 22px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
         <Escena tipo="leccion" moduloId={current.id} atras={current.name} onAtras={() => onOpenTask(null)} />
         <Lesson
           key={leccion.key}
@@ -236,7 +259,7 @@ export function Ruta({
   const siguienteAqui = current.tasks.find((t) => !t.fueraDeFormato && !state.done[t.key])?.key;
 
   return (
-    <div className="mrl-measure v3-pantalla" style={{ padding: '0 20px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
+    <div className="mrl-measure v3-pantalla" data-sonidos style={{ padding: '0 20px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
       <Escena
         tipo="modulo"
         moduloId={current.id}

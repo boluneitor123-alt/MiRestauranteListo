@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Lock } from 'lucide-react';
+import { ArrowRight, Check, Lock, Volume2, VolumeX } from 'lucide-react';
+import { alCambiarSonido, audioListo, empezarCorriente, pararCorriente, ponerSonido, sonar, sonidoActivo } from '@/lib/sonidos';
 import { ETAPAS } from '@/content/route';
 import { MAPAS_RUTA } from '@/content/mapaRuta';
 import type { ProjectProgress } from '@/domain/progress';
@@ -193,6 +194,41 @@ export function MapaDeRuta({
     if (r.bottom > window.innerHeight - 150) el.scrollIntoView({ block: 'center' });
   }, [ancho]);
 
+  /*
+    Sonido. El murmullo de las flechas suena mientras el mapa está en pantalla
+    y la pestaña a la vista; el botón flotante hace una burbuja en sus primeras
+    subidas y luego se calla para no cansar.
+  */
+  const [conSonido, setConSonido] = useState(true);
+  useEffect(() => {
+    setConSonido(sonidoActivo());
+    return alCambiarSonido(setConSonido);
+  }, []);
+  const hayFlechas = recorrido.length > 1;
+  const periodo = Math.max(4, (acumulado(recorrido).at(-1) ?? 0) / 45);
+  useEffect(() => {
+    if (!conSonido || !hayFlechas) return;
+    const arrancar = () => {
+      if (document.visibilityState === 'visible') empezarCorriente(periodo);
+    };
+    const visibilidad = () => (document.visibilityState === 'visible' ? arrancar() : pararCorriente());
+    if (audioListo()) arrancar();
+    document.addEventListener('pointerdown', arrancar, { once: true });
+    document.addEventListener('visibilitychange', visibilidad);
+    let subidas = 0;
+    const burbujas = window.setInterval(() => {
+      if (!audioListo() || document.visibilityState !== 'visible') return;
+      sonar.burbuja();
+      if (++subidas >= 4) window.clearInterval(burbujas);
+    }, 3200);
+    return () => {
+      document.removeEventListener('pointerdown', arrancar);
+      document.removeEventListener('visibilitychange', visibilidad);
+      window.clearInterval(burbujas);
+      pararCorriente();
+    };
+  }, [conSonido, hayFlechas, periodo]);
+
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, justifyContent: 'space-between' }}>
@@ -220,6 +256,16 @@ export function MapaDeRuta({
           <Icono n="check" size={17} />
           {progress.done} hechas
         </span>
+        <button
+          type="button"
+          className="v3-chip v3-chip-sonido"
+          aria-pressed={conSonido}
+          aria-label={conSonido ? 'Apagar los sonidos' : 'Prender los sonidos'}
+          onClick={() => ponerSonido(!conSonido)}
+        >
+          {conSonido ? <Volume2 size={17} strokeWidth={2.4} aria-hidden /> : <VolumeX size={17} strokeWidth={2.4} aria-hidden />}
+          {conSonido ? 'Sonido' : 'Sin sonido'}
+        </button>
       </div>
 
       <div className="v3-mundo" ref={cajaRef} style={{ height: alto }}>
