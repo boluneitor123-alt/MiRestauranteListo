@@ -337,9 +337,9 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 [data-theme='dark'] .v3-seg button[aria-pressed='true'] { background: #111; color: #fff; }
 
 /* ── Barra de abajo ──────────────────────────────────────────────────────── */
-[data-identidad='mrl'] .mrl-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-identidad='mrl'] .mrl-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (min-width: 768px) {
-  [data-identidad='mrl'] .mrl-nav { grid-template-columns: repeat(4, 132px); }
+  [data-identidad='mrl'] .mrl-nav { grid-template-columns: repeat(5, 120px); }
 }
 .v3-tab-ico {
   width: 50px;
