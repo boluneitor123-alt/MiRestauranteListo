@@ -304,9 +304,9 @@ describe('acceso resuelto en el servidor', () => {
     const inicio = await service.entitlement({ deviceId: 'eq-1' });
     expect(inicio.level).toBe('prueba');
     expect(inicio.trial.daysLeft).toBe(7);
-    expect(inicio.capabilities.alcances['numeros:presupuesto']).toBe('solo-lectura');
+    expect(inicio.capabilities.alcances['numeros:presupuesto']).toBe('abierto');
     expect(inicio.capabilities.alcances['ruta:define']).toBe('abierto');
-    expect(inicio.capabilities.muestraCifrasDeInversion).toBe(false);
+    expect(inicio.capabilities.muestraCifrasDeInversion).toBe(true);
 
     advance(8 * DAY_MS);
     const vencida = await service.entitlement({ deviceId: 'eq-1' });
@@ -340,7 +340,7 @@ describe('acceso resuelto en el servidor', () => {
     const despues = await service.entitlement({ deviceId: 'eq-1' });
     expect(despues.level).toBe('prueba');
     expect(despues.status).toBe('revocada');
-    expect(despues.capabilities.muestraCifrasDeInversion).toBe(false);
+    expect(despues.capabilities.muestraCifrasDeInversion).toBe(true);
   });
 
   it('con licencia activa la prueba vencida ya no importa', async () => {

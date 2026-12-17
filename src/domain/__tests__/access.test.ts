@@ -109,11 +109,10 @@ describe('prueba: el Costeador funciona con tope de 2', () => {
   });
 });
 
-describe('prueba: Números se ve y no se captura', () => {
-  it('los cinco módulos quedan en sólo lectura', () => {
-    for (const r of ['presupuesto', 'fijos', 'equilibrio', 'aguante', 'realidad'] as const) {
-      expect(alcanceDe('prueba', `numeros:${r}`)).toBe('solo-lectura');
-    }
+describe('prueba: las calculadoras de la etapa 1 se llenan', () => {
+  it('presupuesto, gastos fijos y equilibrio abiertos; aguante y realidad en sólo lectura', () => {
+    for (const r of ['presupuesto', 'fijos', 'equilibrio'] as const) expect(alcanceDe('prueba', `numeros:${r}`)).toBe('abierto');
+    for (const r of ['aguante', 'realidad'] as const) expect(alcanceDe('prueba', `numeros:${r}`)).toBe('solo-lectura');
   });
 
   it('el resumen para imprimir queda cerrado', () => {
@@ -121,7 +120,8 @@ describe('prueba: Números se ve y no se captura', () => {
   });
 
   it('la cifra de inversión no se enseña', () => {
-    expect(capabilities('prueba').muestraCifrasDeInversion).toBe(false);
+    expect(capabilities('prueba').muestraCifrasDeInversion).toBe(true);
+    expect(capabilities('bloqueado').muestraCifrasDeInversion).toBe(false);
     expect(capabilities('licencia').muestraCifrasDeInversion).toBe(true);
   });
 });

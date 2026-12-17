@@ -52,19 +52,19 @@ describe('prueba: el servidor no guarda el tercer platillo', () => {
   });
 });
 
-describe('prueba: el servidor no guarda escrituras en Números', () => {
+describe('vencida: el servidor no guarda escrituras en Números', () => {
   const guardado = con({ fixed: [{ key: 'renta', label: 'Renta', amount: 0 }], ticket: 100, margin: 60 });
 
   it('los gastos fijos conservan lo guardado', () => {
     const entrante = con({ ...guardado, fixed: [{ key: 'renta', label: 'Renta', amount: 99_000 }] });
-    const { state, recortado } = aplicarAlcance('prueba', entrante, guardado);
+    const { state, recortado } = aplicarAlcance('bloqueado', entrante, guardado);
     expect(state.fixed[0].amount).toBe(0);
     expect(recortado).toContain('gastos-fijos');
   });
 
   it('el punto de equilibrio también', () => {
     const entrante = con({ ...guardado, ticket: 500, margin: 90 });
-    const { state, recortado } = aplicarAlcance('prueba', entrante, guardado);
+    const { state, recortado } = aplicarAlcance('bloqueado', entrante, guardado);
     expect(state.ticket).toBe(100);
     expect(state.margin).toBe(60);
     expect(recortado).toContain('punto-de-equilibrio');
@@ -73,9 +73,16 @@ describe('prueba: el servidor no guarda escrituras en Números', () => {
   it('el presupuesto no se toca', () => {
     const guardadoP = con({ budget: [{ key: 'obra', label: 'Obra', amount: 1000 }] });
     const entrante = con({ budget: [{ key: 'obra', label: 'Obra', amount: 7 }] });
-    const { state, recortado } = aplicarAlcance('prueba', entrante, guardadoP);
+    const { state, recortado } = aplicarAlcance('bloqueado', entrante, guardadoP);
     expect(state.budget[0].amount).toBe(1000);
     expect(recortado).toContain('presupuesto');
+  });
+
+  it('en prueba sí se guardan (calculadoras de la etapa 1 abiertas)', () => {
+    const entrante = con({ ...guardado, ticket: 500, fixed: [{ key: 'renta', label: 'Renta', amount: 99_000 }] });
+    const { state } = aplicarAlcance('prueba', entrante, guardado);
+    expect(state.ticket).toBe(500);
+    expect(state.fixed[0].amount).toBe(99_000);
   });
 
   it('con licencia sí se guarda', () => {

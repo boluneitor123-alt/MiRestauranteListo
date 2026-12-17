@@ -111,9 +111,11 @@ const ALCANCES: Record<AccessLevel, Record<Recurso, Alcance>> = {
     'costeador:platillos': 'abierto',
     'costeador:subrecetas': 'abierto',
     'costeador:menu': 'abierto',
-    'numeros:presupuesto': 'solo-lectura',
-    'numeros:fijos': 'solo-lectura',
-    'numeros:equilibrio': 'solo-lectura',
+    // Decidido el 17 dic 2026: en la prueba se llenan las calculadoras de la etapa 1
+    // (presupuesto, gastos fijos y punto de equilibrio). Es lo que enseña "Números de arranque".
+    'numeros:presupuesto': 'abierto',
+    'numeros:fijos': 'abierto',
+    'numeros:equilibrio': 'abierto',
     'numeros:aguante': 'solo-lectura',
     'numeros:realidad': 'solo-lectura',
   },
@@ -165,7 +167,8 @@ export function capabilities(level: AccessLevel): Capabilities {
   return {
     alcances: ALCANCES[level],
     topes: TOPES[level],
-    muestraCifrasDeInversion: level === 'licencia',
+    // En prueba también: si captura su presupuesto, tiene que ver el total que le da.
+    muestraCifrasDeInversion: level !== 'bloqueado',
   };
 }
 

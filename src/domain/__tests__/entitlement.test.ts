@@ -66,7 +66,7 @@ describe('leer la respuesta de acceso', () => {
     expect(leido?.capabilities).toEqual(capabilities('prueba'));
     expect(leido?.capabilities.alcances['ruta:cursos']).toBe('cerrado');
     expect(leido?.capabilities.topes.platillos).toBe(2);
-    expect(leido?.capabilities.muestraCifrasDeInversion).toBe(false);
+    expect(leido?.capabilities.alcances['numeros:aguante']).toBe('solo-lectura');
   });
 
   it('un bloqueado con alcance de licencia no recupera la edición', () => {
