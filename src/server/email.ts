@@ -46,7 +46,7 @@ export const TEMPLATES: Record<MailTemplate, Template> = {
     subject: 'Tu prueba terminó (tus datos siguen ahí)',
     body: () =>
       `Tu prueba de MiRestauranteListo terminó. Nada se borró: al hacer el pago único recuperas ` +
-      `Inicio, Mi Ruta, el Costeador de Platillos y Números tal como los dejaste.`,
+      `Inicio, Mi Ruta y Mis números (Cuentas claras y Pon precio a tus platillos) tal como los dejaste.`,
   },
 };
 

@@ -53,8 +53,8 @@ export interface Herramienta {
 
 /** Las seis herramientas: la lista que aparece dos veces en la página. */
 export const TOOL_LIST: readonly Herramienta[] = [
-  { name: 'Calculadoras y números', desc: 'Punto de equilibrio, inversión, ventas necesarias y más.', tone: 'amber' },
-  { name: 'Menú rentable', desc: 'Costea cada platillo y define precios ganadores.', tone: 'rose' },
+  { name: 'Mis números', desc: 'Lo que necesitas para arrancar, lo que pagas cada mes y cuántos clientes necesitas al día.', tone: 'amber' },
+  { name: 'Pon precio a tus platillos', desc: 'Cuánto te cuesta cada platillo y en cuánto te conviene venderlo.', tone: 'rose' },
   { name: 'Permisos y trámites', desc: 'Checklist completo según ubicación y tipo de negocio.', tone: 'sky' },
   { name: 'Marketing y ventas', desc: 'Estrategias prácticas para conseguir clientes.', tone: 'sage' },
   { name: 'Operación y equipo', desc: 'Perfiles, procesos, roles y organización.', tone: 'lila' },
@@ -98,14 +98,14 @@ export const HOW_STEPS: readonly EtapaLanding[] = [
     n: '1',
     name: 'DEFINE',
     desc: 'Aclaras tu concepto, conoces tu mercado y haces tus números.',
-    items: ['Calculadoras en vivo', 'Análisis de ubicación', 'Inversión inicial', 'Punto de equilibrio'],
+    items: ['Calculadoras en vivo', 'Análisis de ubicación', 'Lo que necesitas para arrancar', 'Cuántos clientes necesitas al día'],
     tone: 'amber',
   },
   {
     n: '2',
     name: 'CONSTRUYE',
     desc: 'Armas tu restaurante sobre números reales: menú, costos, proveedores y permisos.',
-    items: ['Costeador de menú', 'Checklist de permisos', 'Proveedores y compras', 'Plan de marketing'],
+    items: ['Pon precio a tus platillos', 'Checklist de permisos', 'Proveedores y compras', 'Plan de marketing'],
     tone: 'rose',
   },
   {

@@ -121,7 +121,7 @@ export default function LandingPage() {
   ];
 
   const filas: Array<[string, string, string, string, boolean]> = [
-    ['Gastos fijos al mes', money(result.fixedExpenses), 'calc', 'sage', false],
+    ['Lo que pagas cada mes', money(result.fixedExpenses), 'calc', 'sage', false],
     ['Venta mensual para no perder', money(result.monthlySales), 'star', 'amber', true],
     ['Venta diaria', money(result.dailySales), 'cal', 'sky', false],
     ['Clientes al día', `${result.ticketsPerDay}`, 'people', 'rose', false],
@@ -1372,9 +1372,9 @@ function TresTelefonos({ onOpen }: { onOpen: () => void }) {
       >
         <div style={{ padding: '12px 11px 14px' }}>
           <div style={{ fontFamily: 'var(--disp)', fontWeight: 800, fontSize: 13, letterSpacing: '-.02em' }}>
-            Menú rentable
+            Pon precio a tus platillos
           </div>
-          <div style={{ fontSize: 10.5, color: 'var(--ink-3)', marginTop: 1 }}>Costeador de platillos</div>
+          <div style={{ fontSize: 10.5, color: 'var(--ink-3)', marginTop: 1 }}>Mis números</div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/img/ramen-tori-tonkotsu.webp"

@@ -21,16 +21,16 @@ type Herramienta = {
 
 const HERRAMIENTAS: Herramienta[] = [
   {
-    label: 'Calculadoras',
-    desc: 'Números reales para tomar decisiones',
+    label: 'Cuentas claras',
+    desc: 'Cuánto necesitas, lo que pagas y cuántos clientes',
     cat: 'numeros',
     target: { tab: 'numeros', view: 'presupuesto' },
     d1: 'M4 4.5A2.5 2.5 0 0 1 6.5 2h11A2.5 2.5 0 0 1 20 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19.5Z',
     d2: 'M8 6h8M8 10.5h.01M12 10.5h.01M16 10.5h.01M8 14.5h.01M12 14.5h.01M16 14.5v3.5M8 18h4',
   },
   {
-    label: 'Menú rentable',
-    desc: 'Costea cada platillo y define precios',
+    label: 'Pon precio a tus platillos',
+    desc: 'Cuánto te cuesta y en cuánto venderlo',
     cat: 'menu',
     target: { tab: 'costeador' },
     d1: 'M4 11h16a8 8 0 0 0-16 0Z',
