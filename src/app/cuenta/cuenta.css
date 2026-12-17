@@ -435,3 +435,15 @@
     margin-left: 0;
   }
 }
+
+/* Continuar con Facebook / Google: al final del formulario, nada bajo 44px. */
+.cta-social { display: grid; gap: 10px; margin-top: 14px; }
+.cta-o { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-3); }
+.cta-o span { flex: 1; height: 1px; background: var(--cream-2, #e4e1da); }
+.cta-social-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 48px; padding: 0 16px; border-radius: 999px;
+  border: 1.5px solid #d9d6cf; background: #fff; color: #1A1815;
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.cta-social-btn:hover { background: #f6f5f2; }

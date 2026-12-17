@@ -133,6 +133,27 @@ export class AuthService {
     return this.startSession({ ...user, ...(role ? { role } : {}), lastLoginAt: at }, input.deviceId);
   }
 
+  /**
+   * Entrar con Google o Facebook: el proveedor ya verificó el correo.
+   * Sin cuenta se crea una sin contraseña (puede ponerse una después con soporte).
+   */
+  async loginExternal(input: { email: string; name: string; deviceId?: string }): Promise<AuthResult & { created?: boolean }> {
+    const email = normalizeEmail(input.email);
+    if (!isValidEmail(email)) return this.fail('correo-invalido');
+    let user = await this.store.findUserByEmail(email);
+    let created = false;
+    if (!user) {
+      user = await this.store.createUser({ email, name: (input.name || email.split('@')[0]).trim(), passwordHash: '', role: roleForEmail(email) });
+      created = true;
+    }
+    const role = roleSync(email, user.role);
+    if (role) await this.store.updateRole(user.id, role);
+    const at = this.now();
+    await this.store.touchLogin(user.id, at);
+    const r = await this.startSession({ ...user, ...(role ? { role } : {}), lastLoginAt: at }, input.deviceId);
+    return { ...r, created };
+  }
+
   async logout(token: string): Promise<void> {
     if (token) await this.store.deleteSession(token);
   }

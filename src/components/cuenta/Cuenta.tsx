@@ -6,6 +6,7 @@ import { useStore } from '@/state/store';
 import { GUARANTEE_SHORT, LAUNCH } from '@/content/landing';
 import { Arrow, Check, Ilustracion, Rayita, Uline } from '@/components/landing/pieces';
 import { EVENTOS, datosDeAtribucion, medir, vieneDeIntencion } from '@/content/medicion';
+import { Social } from './Social';
 
 /**
  * Crear cuenta · iniciar sesión · recuperar acceso (entrega-v2 § "Flujo de
@@ -384,6 +385,8 @@ export function Cuenta({ vistaInicial }: { vistaInicial: CuentaVista }) {
                   </button>
                 ) : null}
               </form>
+
+              {!esReset ? <Social verbo={esSignup ? 'Continuar' : 'Entrar'} /> : null}
 
               {esSignup ? (
                 <p className="cta-legal">
