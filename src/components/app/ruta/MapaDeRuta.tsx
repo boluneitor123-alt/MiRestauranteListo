@@ -20,7 +20,7 @@ export const FORMATOS_V3: Array<{ id: string; label: string; ico: string }> = [
 type Estado = 'hecho' | 'actual' | 'cerrado' | 'pendiente';
 
 /** Alto que pide cada parada sobre el camino (nodo + su letrero). */
-const POR_PARADA = 104;
+const POR_PARADA = 116;
 
 type Punto = [number, number];
 
@@ -96,11 +96,13 @@ export function MapaDeRuta({
   const paradas: Array<{ tipo: 'inicio' | 'mundo' | 'modulo' | 'meta'; id: string; etapa: string; x: number; y: number }> = [];
   const recorridoPts: Punto[] = [];
   /*
-    Cada pintura se dibuja un poco más ancha que la pantalla (MARGEN por lado)
+    Las pinturas se pidieron con el camino entrando y saliendo recto al centro,
+    así empatan. MARGEN deja correrlas a los lados si alguna no coincide
+    (hoy en 0). Antes: cada pintura un poco más ancha que la pantalla
     para poder correrla a los lados: así el camino que sale de una pintura
     entra justo donde empieza el de la siguiente, sin escalón.
   */
-  const MARGEN = 0.05;
+  const MARGEN = 0;
   const anchoImg = ancho * (1 + 2 * MARGEN);
   let y0 = 0;
   let salida: number | null = null;
@@ -110,7 +112,7 @@ export function MapaDeRuta({
     const mods = etapa.mods.filter((id) => porId.has(id));
     const esUltima = ei === ETAPAS.length - 1;
     // Lo que ocupa cada parada a lo alto: el mundo y la tienda piden más que un módulo.
-    const n = (ei === 0 ? 0.8 : 0) + 1.8 + mods.length + (esUltima ? 1.6 : 0) + 0.4;
+    const n = (ei === 0 ? 2 : 0) + 1.8 + mods.length + (esUltima ? 2.6 : 0) + 0.4;
     // Una sola pintura por mundo: si en el celular no caben sus paradas, se estira un poco a lo alto.
     const altoImg = Math.max(anchoImg * mapa.proporcion, n * POR_PARADA);
     const copias = 1;
@@ -149,7 +151,7 @@ export function MapaDeRuta({
       return x >= orilla && x <= ancho - orilla;
     };
     // Las paradas se reparten a lo alto según lo que ocupa cada una, siguiendo el orden del camino.
-    const peso = (t: string) => (t === 'mundo' ? 1.8 : t === 'meta' ? 1.6 : t === 'inicio' ? 0.8 : 1);
+    const peso = (t: string) => (t === 'mundo' ? 1.8 : t === 'meta' ? 2.6 : t === 'inicio' ? 2 : 1);
     const pesos = orden.map((o) => peso(o.tipo));
     const total = pesos.reduce((a, b) => a + b, 0);
     let k0 = 0;
@@ -235,16 +237,33 @@ export function MapaDeRuta({
         {recorrido.length > 1 ? (
           <svg className="v3-camino" viewBox={`0 0 ${ancho} ${alto}`} aria-hidden>
             <polyline points={recorrido.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} className="v3-camino-hecho" />
+            {/* Flechas que fluyen por el tramo recorrido, hacia donde vas. */}
+            {(() => {
+              const d = `M${recorrido.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' L')}`;
+              const largo = acumulado(recorrido).at(-1) ?? 0;
+              const cuantas = Math.max(2, Math.min(14, Math.round(largo / 110)));
+              const dur = Math.max(4, largo / 45);
+              return Array.from({ length: cuantas }, (_, i) => (
+                <g key={i} className="v3-flecha">
+                  <path d="M-7,-8 L5,0 L-7,8" />
+                  <animateMotion dur={`${dur.toFixed(1)}s`} begin={`${(-(dur * i) / cuantas).toFixed(2)}s`} repeatCount="indefinite" rotate="auto" path={d} />
+                </g>
+              ));
+            })()}
           </svg>
         ) : null}
 
         {paradas.map((p) => {
           if (p.tipo === 'inicio') {
             return (
-              <div key="inicio" className="v3-parada v3-inicio2" style={{ left: p.x, top: p.y }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/ruta/pin.webp" alt="" width={34} height={42} />
-                <span className="v3-parada-nom">Tu idea</span>
+              <div key="inicio" className="v3-parada v3-mundo-nodo v3-inicio-mundo" style={{ left: p.x, top: p.y }} role="heading" aria-level={2}>
+                <span className="v3-mundo-num v3-inicio-num">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/ruta/pin.webp" alt="" width={58} height={72} />
+                </span>
+                <span className="v3-mundo-nom">
+                  Tu idea<small>inicio</small>
+                </span>
               </div>
             );
           }
