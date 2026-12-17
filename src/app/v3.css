@@ -899,48 +899,66 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .v3-fila[data-hecha='si'] .v3-fila-dibujo img { opacity: .55; filter: saturate(.6); }
 
 /* ── Inicio: el plan que se llena y el siguiente paso, sin scroll ─────────── */
+/* Medido contra la propuesta de ChatGPT (17 dic 2026): hoja de papel con la esquina doblada. */
 .ini { padding: 0 16px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ini-hola { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ini-saludo { font-size: 13.5px; color: #6d6c66; font-weight: 600; }
-.ini-negocio { margin: 0; font-family: var(--font-heading); font-size: 21px; font-weight: 800; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.ini-prueba { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #f3dc9c; background: #fff1c9; color: #7a5200; font: 800 12.5px var(--font-body); cursor: pointer; }
+.ini-negocio { margin: 0; font-family: var(--font-heading); font-size: 20px; font-weight: 800; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.ini-prueba { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #f3dc9c; background: #fff1c9; color: #3d2a00; font: 800 12.5px var(--font-body); cursor: pointer; }
 .ini-prueba[data-vencida='si'] { background: #fde4df; border-color: #f2b8ab; color: #8a2a17; }
-.ini-plan { background: #fff; border: 1.5px solid #efe6d4; border-radius: 20px; padding: 12px 14px; box-shadow: 0 3px 0 rgba(120, 90, 30, 0.05); }
-.ini-plan-top { display: flex; align-items: baseline; justify-content: space-between; font-weight: 800; font-size: 15px; }
-.ini-plan-top strong { font-family: var(--font-heading); font-size: 26px; color: #c47f00; }
-.ini-hoja {
-  display: grid; gap: 5px; width: 100%; margin-top: 8px; padding: 10px 12px; text-align: left; cursor: pointer;
-  border: 1px solid #e7e1d4; border-radius: 10px; background: #fffdf8; font-family: var(--font-body); color: #1a1815;
-  box-shadow: 3px 3px 0 #f1ead9;
+.ini-plan {
+  position: relative; margin: 6px 4px 8px 0; padding: 14px 14px 12px; border-radius: 6px 6px 22px 6px;
+  background: #fffaf0; border: 1.5px solid #c9b48f;
+  box-shadow: 4px 5px 0 -1.5px #fffaf0, 4px 5px 0 0 #c9b48f;
 }
-.ini-renglon { display: grid; grid-template-columns: 8.4em minmax(0, 1fr) 16px; white-space: nowrap; align-items: center; gap: 8px; font-size: 12.5px; color: #8b867c; }
-.ini-renglon[data-lleno] { color: #1a1815; font-weight: 600; }
-.ini-barra { height: 7px; border-radius: 9px; background: #eee6d6; overflow: hidden; }
+.ini-plan::after {
+  content: ''; position: absolute; right: -1.5px; bottom: -1.5px; width: 22px; height: 22px;
+  background: linear-gradient(135deg, #efe3c8 50%, transparent 50%); border-top: 1.5px solid #c9b48f; border-left: 1.5px solid #c9b48f;
+  border-radius: 0 0 22px 0; border-top-left-radius: 4px;
+}
+.ini-plan-sticker { position: absolute; right: 8px; top: -6px; width: 92px; height: 92px; object-fit: contain; pointer-events: none; }
+.ini-plan-top { display: grid; gap: 2px; padding-right: 86px; }
+.ini-plan-top > span { font-family: var(--font-heading); font-size: 21px; font-weight: 800; }
+.ini-plan-pct { display: flex; align-items: center; gap: 10px; }
+.ini-plan-pct strong { font-family: var(--font-heading); font-size: 30px; font-weight: 800; color: #F5A623; line-height: 1.05; }
+.ini-barra-total { flex: 1; max-width: 130px; }
+.ini-hoja {
+  display: grid; width: 100%; margin-top: 10px; padding: 2px 12px; text-align: left; cursor: pointer;
+  border: 1px solid #e3d8bf; border-radius: 12px; background: #fffdf8; font-family: var(--font-body); color: #1a1815;
+}
+.ini-renglon { display: grid; grid-template-columns: 8.6em minmax(0, 1fr) 16px; align-items: center; gap: 8px; min-height: 33px; font-size: 14px; color: #4d4c47; white-space: nowrap; }
+.ini-renglon + .ini-renglon { border-top: 1px solid #efe6d4; }
+.ini-renglon[data-lleno] { color: #1a1815; font-weight: 700; }
+.ini-barra { height: 7px; border-radius: 9px; background: #eee3cf; overflow: hidden; }
 .ini-barra span { display: block; height: 100%; background: #F5A623; border-radius: 9px; transition: width .6s ease; }
 .ini-renglon[data-lleno='si'] .ini-barra span { background: #2f8a3a; }
 .ini-ok { color: #2f8a3a; display: grid; place-items: center; }
-.ini-plan-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
-.ini-hueco { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0; border: none; background: transparent; text-align: left; font: 500 13px var(--font-body); color: #6d6c66; cursor: pointer; }
+.ini-plan-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-right: 10px; }
+.ini-hueco { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0; border: none; background: transparent; text-align: left; font: 500 13px var(--font-body); color: #4d4c47; cursor: pointer; }
+.ini-hueco svg { display: none; }
 .ini-hueco b { color: #1a1815; }
 .ini-hueco-listo { flex: 1; font-size: 13px; font-weight: 700; color: #2f8a3a; }
-.ini-ver { flex: none; min-height: 44px; padding: 0 14px; border-radius: 14px; border: 1.5px solid #1a1815; background: #fff; font: 800 13.5px var(--font-body); color: #1a1815; cursor: pointer; }
+.ini-ver { flex: none; min-height: 44px; padding: 0 18px; border-radius: 999px; border: none; background: #1a1815; font: 800 13.5px var(--font-body); color: #fff; cursor: pointer; }
 .ini-sig {
-  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; cursor: pointer;
-  background: #fff1c9; border: 1.5px solid #f3dc9c; border-radius: 20px; font-family: var(--font-body); color: #1a1815;
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px 8px 8px; text-align: left; cursor: pointer;
+  background: #fff1c9; border: 1.5px solid #f3dc9c; border-radius: 18px; font-family: var(--font-body); color: #1a1815;
 }
-.ini-sig-dibujo { flex: none; width: 52px; height: 52px; border-radius: 14px; background: #fff; display: grid; place-items: center; }
-.ini-sig-dibujo img { width: 46px; height: 46px; object-fit: contain; }
-.ini-sig-candado { color: #7a5200; }
-.ini-sig-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.ini-sig-txt small { font-size: 12px; color: #7a5200; font-weight: 600; }
-.ini-sig-txt b { font-size: 15px; line-height: 1.25; }
-.ini-sig-btn { flex: none; min-height: 44px; display: grid; place-items: center; padding: 0 14px; border-radius: 14px; background: #1a1815; color: #fff; font-weight: 800; font-size: 14px; }
+.ini-sig-dibujo { flex: none; width: 80px; height: 64px; display: grid; place-items: center; }
+.ini-sig-dibujo img { width: 80px; height: 64px; object-fit: contain; }
+.ini-sig-candado { width: 52px; height: 52px; border-radius: 14px; background: #fff; color: #7a5200; }
+.ini-sig-txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.ini-sig-txt small { font-size: 11.5px; color: #7a5200; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ini-sig-txt b { font-family: var(--font-heading); font-size: 17px; font-weight: 800; line-height: 1.2; }
+.ini-sig-btn { flex: none; min-height: 44px; display: grid; place-items: center; padding: 0 18px; border-radius: 999px; background: #1a1815; color: #fff; font-weight: 800; font-size: 14px; }
 .ini-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.ini-cifra { display: grid; align-content: start; gap: 2px; min-height: 76px; padding: 10px 12px; text-align: left; cursor: pointer; background: #fff; border: 1.5px solid #efe6d4; border-radius: 16px; font-family: var(--font-body); color: #1a1815; }
-.ini-cifra small { font-size: 12px; color: #6d6c66; font-weight: 600; line-height: 1.25; }
-.ini-cifra b { font-family: var(--font-heading); font-size: 21px; font-weight: 800; line-height: 1.15; }
-.ini-cifra-invita b { color: #c47f00; }
-@media (max-width: 374px) { .ini-renglon { grid-template-columns: 8.2em minmax(0, 1fr) 16px; font-size: 12px; } }
+.ini-cifra { display: grid; align-content: start; gap: 2px; min-height: 88px; padding: 12px 14px; text-align: left; cursor: pointer; background: #fffdf8; border: 1.5px solid #efe6d4; border-radius: 16px; font-family: var(--font-body); color: #1a1815; }
+.ini-cifra small { font-size: 12.5px; color: #4d4c47; font-weight: 500; line-height: 1.25; }
+.ini-cifra b { font-family: var(--font-heading); font-size: 24px; font-weight: 800; line-height: 1.15; }
+.ini-cifra-invita b { color: #F5A623; }
+@media (max-width: 374px) { .ini-renglon { grid-template-columns: 8.2em minmax(0, 1fr) 16px; font-size: 13px; min-height: 29px; } .ini-cifra { min-height: 80px; } .ini-plan-sticker { width: 72px; height: 72px; } .ini-plan-top { padding-right: 70px; } }
+
+/* La barra de abajo con cinco pestañas: etiquetas más chicas para que quepan. */
+[data-identidad='mrl'] .mrl-nav button > span:last-child { font-size: 10.5px !important; white-space: nowrap; letter-spacing: -0.01em; }
 
 /* El plan dentro de la app: la misma hoja que se imprime, a tamaño de pantalla. */
 .mi-plan { padding: 0 12px 20px; }

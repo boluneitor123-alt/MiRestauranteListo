@@ -83,9 +83,16 @@ export function Inicio({
       </div>
 
       <section className="ini-plan" aria-label={`Tu plan de apertura: ${plan.pct}% listo`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="ini-plan-sticker" src="/inicio/plan.webp" alt="" width={84} height={84} />
         <div className="ini-plan-top">
           <span>Tu plan de apertura</span>
-          <strong>{plan.pct}%</strong>
+          <div className="ini-plan-pct">
+            <strong>{plan.pct}%</strong>
+            <span className="ini-barra ini-barra-total">
+              <span style={{ width: `${plan.pct}%` }} />
+            </span>
+          </div>
         </div>
         <button type="button" className="ini-hoja" onClick={onOpenPlan} aria-label="Ver mi plan de apertura">
           {plan.secciones.map((s) => (
@@ -155,19 +162,19 @@ export function Inicio({
       <div className="ini-cifras">
         {fijos > 0 ? (
           <button type="button" className="ini-cifra" onClick={() => onGo({ tab: 'numeros', view: 'equilibrio' })}>
-            <small>Para no perder, al día</small>
+            <small>Clientes al día para no perder</small>
             <b>
               {be.ticketsPerDay} {be.ticketsPerDay === 1 ? 'cliente' : 'clientes'}
             </b>
           </button>
         ) : (
           <button type="button" className="ini-cifra ini-cifra-invita" onClick={() => onGo({ tab: 'numeros', view: 'fijos' })}>
-            <small>¿Cuántos clientes necesitas al día?</small>
+            <small>Clientes al día para no perder</small>
             <b>Calcúlalo</b>
           </button>
         )}
         <button type="button" className="ini-cifra" onClick={() => onGo({ tab: 'ruta' })}>
-          <small>Tu avance</small>
+          <small>Lecciones hechas</small>
           <b>
             {progress.done} / {progress.total}
           </b>
