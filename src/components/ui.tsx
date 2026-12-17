@@ -125,6 +125,7 @@ export function Button({
     <button
       type={type}
       className="mrl-cta"
+      data-variant={variant}
       onClick={onClick}
       disabled={disabled}
       style={{

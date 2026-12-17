@@ -34,42 +34,19 @@ export function Chrome({
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       {marca ? (
-        icono
+        <>
+          {icono}
+          <div style={{ flex: 1, minWidth: 0, fontFamily: 'var(--font-body)', fontSize: 17, fontWeight: 800, letterSpacing: '-.01em' }}>{marca}</div>
+        </>
       ) : (
-        <span
-          style={{
-            display: 'grid',
-            placeItems: 'center',
-            width: 42,
-            height: 42,
-            flex: 'none',
-            borderRadius: 11,
-            background: 'var(--color-text)',
-            color: 'var(--color-neutral-100)',
-            fontFamily: 'var(--font-heading)',
-            fontSize: 13,
-            letterSpacing: '-.02em',
-          }}
-        >
-          MRL
-        </span>
+        // Logotipo oficial de MiRestauranteListo (Identidad 1.0): el SVG ya trae las letras en curvas.
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="mrl-logo mrl-logo-claro" src="/marca/logos/horizontal-principal.svg" alt="MiRestauranteListo" width={177} height={30} style={{ height: 30, width: 'auto', maxWidth: '100%' }} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="mrl-logo mrl-logo-oscuro" src="/marca/logos/horizontal-oscuro.svg" alt="MiRestauranteListo" width={177} height={30} style={{ height: 30, width: 'auto', maxWidth: '100%' }} />
+        </div>
       )}
-      <div
-        style={{
-          flex: 1,
-          minWidth: 0,
-          fontFamily: marca ? 'var(--font-body)' : 'var(--font-heading)',
-          fontSize: 17,
-          fontWeight: marca ? 800 : undefined,
-          letterSpacing: marca ? '-.01em' : '-.02em',
-        }}
-      >
-        {marca ?? (
-          <>
-            Mi<span style={{ color: 'var(--color-accent-800)' }}>Restaurante</span>Listo
-          </>
-        )}
-      </div>
       <button
         type="button"
         onClick={onOpenAlerts}

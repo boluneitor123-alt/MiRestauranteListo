@@ -771,3 +771,23 @@ textarea {
     margin-top: 8px;
   }
 }
+
+/*
+ * Identidad de MiRestauranteListo dentro de la app (/app): las mismas letras y
+ * botones que el panel del Club. Solo aplica mientras la app está abierta
+ * (App.tsx pone data-identidad en <html>); cuenta, pago y la landing no cambian.
+ */
+[data-identidad='mrl'] {
+  --font-heading: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+[data-identidad='mrl'] body { font-family: var(--font-body); }
+/* El botón principal es negro, como en el Club; el naranja queda para resaltar. */
+[data-identidad='mrl'] .mrl-cta[data-variant='primary'] {
+  background: var(--color-text) !important;
+  color: var(--color-surface) !important;
+  font-weight: 700 !important;
+}
+.mrl-logo-oscuro { display: none; }
+[data-theme='dark'] .mrl-logo-claro { display: none; }
+[data-theme='dark'] .mrl-logo-oscuro { display: block; }

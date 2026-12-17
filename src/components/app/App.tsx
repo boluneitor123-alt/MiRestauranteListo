@@ -142,19 +142,17 @@ export function App() {
     });
   };
 
-  // El tema y el acento se aplican al contenedor raíz de la app.
+  // Identidad de MiRestauranteListo dentro de la app: siempre el naranja de marca
+  // (ya no se elige color), letras y botones como el panel del Club (ver globals.css).
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--accent', state.settings.accent);
-    // La tinta sobre el acento sólido se recalcula con el color elegido: con el
-    // naranja va oscura, con el azul o el carbón va clara.
-    root.style.setProperty('--on-accent', accentInk(state.settings.accent));
-    // Con el naranja de marca mandan los hexadecimales del diseño; con
-    // cualquier otro acento la rampa se deriva (ver globals.css).
-    if (state.settings.accent.toLowerCase() === BRAND_ACCENT.toLowerCase()) root.removeAttribute('data-accent');
-    else root.setAttribute('data-accent', 'custom');
+    root.style.setProperty('--accent', BRAND_ACCENT);
+    root.style.setProperty('--on-accent', accentInk(BRAND_ACCENT));
+    root.removeAttribute('data-accent');
+    root.setAttribute('data-identidad', 'mrl');
     root.setAttribute('data-theme', state.settings.dark ? 'dark' : 'light');
-  }, [state.settings.accent, state.settings.dark]);
+    return () => root.removeAttribute('data-identidad');
+  }, [state.settings.dark]);
 
   // Al volver del checkout, la app reclama la licencia sola: cada 2.5 s hasta ~100 s.
   useEffect(() => {

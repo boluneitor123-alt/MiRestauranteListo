@@ -9,7 +9,7 @@ import { DeliveryCalculator } from '../tools/DeliveryCalculator';
 import { AdDoctor } from '../tools/AdDoctor';
 import { TOUR_STEPS } from '@/content/onboarding';
 import { DEMO_DISHES, DEMO_SUBRECIPES } from '@/content/demo';
-import { exportBackup, importBackup, ACCENT_OPTIONS, type ProjectState } from '@/domain/projectState';
+import { exportBackup, importBackup, type ProjectState } from '@/domain/projectState';
 import { projectProgress } from '@/domain/progress';
 import { menuAggregates } from '@/domain/aggregates';
 import { money, pct } from '@/domain/format';
@@ -565,29 +565,6 @@ function SubScreenView(props: {
             <Switch label="Recordatorio semanal" checked={state.settings.weekly} onChange={(v) => onPatch({ settings: { ...state.settings, weekly: v } })} />
             <Switch label="Guardar en el teléfono" checked={state.settings.saveOnDevice} onChange={(v) => onPatch({ settings: { ...state.settings, saveOnDevice: v } })} />
             <Switch label="Modo noche" checked={state.settings.dark} onChange={(v) => onPatch({ settings: { ...state.settings, dark: v } })} />
-          </Card>
-          <Card>
-            <Muted size={12.5} style={{ marginBottom: 10 }}>
-              Color de la interfaz
-            </Muted>
-            <Row gap={10} style={{ flexWrap: 'wrap' }}>
-              {ACCENT_OPTIONS.map((accent) => (
-                <button
-                  key={accent.value}
-                  type="button"
-                  onClick={() => onPatch({ settings: { ...state.settings, accent: accent.value } })}
-                  aria-label={accent.name}
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: RADIUS.pill,
-                    background: accent.value,
-                    border: state.settings.accent === accent.value ? '3px solid var(--color-text)' : 'none',
-                    cursor: 'pointer',
-                  }}
-                />
-              ))}
-            </Row>
           </Card>
           <Card>
             <Muted size={12.5} style={{ marginBottom: 10 }}>
