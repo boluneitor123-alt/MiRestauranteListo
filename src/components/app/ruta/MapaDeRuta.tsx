@@ -295,39 +295,24 @@ export function MapaDeRuta({
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, justifyContent: 'space-between' }}>
-        <h1 className="v3-h1" style={{ flex: 1, minWidth: 0 }}>
-          Mi ruta del restaurante
-        </h1>
-        <button type="button" className="v3-chip v3-chip-y" onClick={() => setEligiendo(true)} aria-label="Cambiar el formato de tu restaurante">
-          <Icono n={fmt?.ico ?? 'puesto'} size={18} />
-          {fmt ? fmt.label : 'Tu formato'}
-        </button>
-      </div>
-      <p className="v3-bajada" style={{ marginTop: -6 }}>
-        Sigue el mapa, completa las lecciones y llega a la apertura de tu restaurante.
-      </p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <span className="v3-chip">
-          <Icono n="cursos" size={17} />
-          {progress.total} lecciones
+      {/* Un solo panel arriba: el mapa habla por sí mismo. */}
+      <h1 className="sr-only">Mi ruta del restaurante</h1>
+      <div className="v3-panel-ruta">
+        <span>
+          <Icono n="cursos" size={18} />
+          <b>{progress.total}</b> lecciones
         </span>
-        <span className="v3-chip">
-          <Icono n="pasos" size={17} />
-          {progress.modules.filter((m) => !m.course).length} módulos
-        </span>
-        <span className="v3-chip">
-          <Icono n="check" size={17} />
-          {progress.done} hechas
+        <span>
+          <Icono n="check" size={18} />
+          <b>{progress.done}</b> {progress.done === 1 ? 'hecha' : 'hechas'}
         </span>
         <button
           type="button"
-          className="v3-chip v3-chip-sonido"
           aria-pressed={conSonido}
           aria-label={conSonido ? 'Apagar los sonidos' : 'Prender los sonidos'}
           onClick={() => ponerSonido(!conSonido)}
         >
-          {conSonido ? <Volume2 size={17} strokeWidth={2.4} aria-hidden /> : <VolumeX size={17} strokeWidth={2.4} aria-hidden />}
+          {conSonido ? <Volume2 size={18} strokeWidth={2.4} aria-hidden /> : <VolumeX size={18} strokeWidth={2.4} aria-hidden />}
           {conSonido ? 'Sonido' : 'Sin sonido'}
         </button>
       </div>
