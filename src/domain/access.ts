@@ -242,7 +242,7 @@ export function avisoDeTope(level: AccessLevel, que: keyof Topes, cuantos: numbe
   const faltan = Math.max(0, tope - cuantos);
   return faltan > 0
     ? `En la prueba puedes costear ${tope} ${cosa}. Te ${faltan === 1 ? 'queda 1' : `quedan ${faltan}`}.`
-    : `Llegaste a las ${tope} ${cosa} de la prueba. ${CANDADO_TEXTO}`;
+    : `Llegaste ${que === 'platillos' ? 'a los' : 'a las'} ${tope} ${cosa} de la prueba. ${CANDADO_TEXTO}`;
 }
 
 /* ─────────────────────────  Textos del candado  ─────────────────────────── */

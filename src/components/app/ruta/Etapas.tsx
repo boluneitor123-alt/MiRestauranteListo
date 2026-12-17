@@ -341,11 +341,10 @@ function SiguienteAccion({ progress, onOpen }: { progress: ProjectProgress; onOp
 function FichaCurso({ curso, level, onSelect }: { curso: ModuleProgress; level: AccessLevel; onSelect: () => void }) {
   const art = CURSO_ART[curso.id] ?? CURSO_ART.ventas;
   const pastel = CURSO_PASTEL[curso.id] ?? CURSO_PASTEL.ventas;
-  // Sin licencia el curso se enseña completo pero sólo se abre su lección 1:
-  // ver lo que hay adentro es lo que empuja al pago.
+  // Sin licencia el curso se enseña completo, con candado (access.ts: 'ruta:cursos' cerrado).
   const libre = level !== 'licencia';
   const sub = libre
-    ? `${curso.total} lecciones · lección 1 abierta`
+    ? `${curso.total} lecciones · se abre con el pago único`
     : curso.done
       ? `${curso.done} de ${curso.total} lecciones`
       : `${curso.total} lecciones · sin empezar`;

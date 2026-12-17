@@ -55,11 +55,13 @@ export interface DiagnosisInput {
   modules: readonly RouteModule[];
   /** Con licencia se pueden mostrar montos; en prueba, nunca. */
   showFigures: boolean;
+  /** false en la prueba: Gastos fijos es de solo lectura. */
+  canEditFixed?: boolean;
 }
 
 const ctxOf = (state: ProjectState): CostingContext => ({ subrecipes: state.subrecipes });
 
-export function diagnose({ state, modules, showFigures }: DiagnosisInput): Diagnosis {
+export function diagnose({ state, modules, showFigures, canEditFixed = true }: DiagnosisInput): Diagnosis {
   const progress = projectProgress({
     modules,
     done: state.done,
@@ -174,7 +176,7 @@ export function diagnose({ state, modules, showFigures }: DiagnosisInput): Diagn
     risks.push('No has capturado tus gastos fijos, así que tu punto de equilibrio todavía no es real.');
     recommendations.push({
       id: 'sin-gastos-fijos',
-      title: 'Captura tus gastos fijos del mes',
+      title: canEditFixed ? 'Captura tus gastos fijos del mes' : 'Tus gastos fijos se capturan con el pago único',
       body: 'Renta, nómina y servicios se pagan vendas o no. Son la base de tu punto de equilibrio.',
       severity: 'media',
       cta: 'Ir a Números',

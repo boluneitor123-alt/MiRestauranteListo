@@ -33,13 +33,16 @@ export type Titular =
       falta: 'gastos-fijos';
     };
 
-export function titularDeEquilibrio(input: BreakevenInput): Titular {
+/** `puedeCapturar` = false en la prueba: ahí Gastos fijos es de solo lectura y no se le pide algo que no puede hacer. */
+export function titularDeEquilibrio(input: BreakevenInput, puedeCapturar = true): Titular {
   const gastos = Math.max(0, input.fixedExpenses || 0);
   if (gastos <= 0) {
     return {
       listo: false,
       falta: 'gastos-fijos',
-      mensaje: 'Captura tus gastos fijos y te digo cuántos clientes necesitas al día.',
+      mensaje: puedeCapturar
+        ? 'Captura tus gastos fijos y te digo cuántos clientes necesitas al día.'
+        : 'Con el pago único capturas tus gastos fijos y te digo cuántos clientes necesitas al día.',
     };
   }
 

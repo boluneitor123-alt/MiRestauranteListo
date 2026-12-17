@@ -198,7 +198,7 @@ export function Numeros({
       />
 
       {/* La frase primero, antes de las pestañas: es la pieza central. */}
-      <FraseDeNumeros titular={titularDeEquilibrio(entradaDelTitular)} />
+      <FraseDeNumeros titular={titularDeEquilibrio(entradaDelTitular, alcanceDe(level, 'numeros:fijos') === 'abierto')} />
 
       <PestanasDeNumeros activa={view} onCambiar={onChangeView} />
 

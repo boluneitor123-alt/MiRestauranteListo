@@ -227,12 +227,12 @@ export function App() {
       diagnostico: 'el diagnóstico',
     };
     const lista = recortado.map((r) => nombres[r] ?? r).join(', ');
-    flash(`No se guardó ${lista}: se abre con el pago único.`);
+    flash(`No se ${recortado.length > 1 || lista.startsWith('los ') || lista.startsWith('las ') ? 'guardaron' : 'guardó'} ${lista}: se abre con el pago único.`);
     olvidarRecorte();
   }, [recortado, flash, olvidarRecorte]);
 
   const diagnosis = useMemo(
-    () => diagnose({ state, modules: ROUTE_MODULES, showFigures: can.muestraCifrasDeInversion }),
+    () => diagnose({ state, modules: ROUTE_MODULES, showFigures: can.muestraCifrasDeInversion, canEditFixed: can.alcances['numeros:fijos'] === 'abierto' }),
     [state, can.muestraCifrasDeInversion],
   );
 

@@ -3,7 +3,7 @@
 import { ArrowRight, ChevronRight, FileText, Sprout, TriangleAlert } from 'lucide-react';
 import type { Diagnosis, Target } from '@/domain/diagnosis';
 import { breakeven, fixedExpensesTotal, investment } from '@/domain/finance';
-import { avisoDePrueba, type AccessLevel, type Capabilities } from '@/domain/access';
+import { alcanceDe, avisoDePrueba, type AccessLevel, type Capabilities } from '@/domain/access';
 import { titularDeEquilibrio } from '@/domain/titular';
 import { dishMetrics } from '@/domain/costing';
 import { menuAggregates } from '@/domain/aggregates';
@@ -115,7 +115,7 @@ export function Inicio({
     ownerGoal: state.ownerGoal,
     hours: state.hours,
     closedOneDay: state.closedOneDay,
-  });
+  }, alcanceDe(level, 'numeros:fijos') === 'abierto');
   const recent = state.dishes.slice(-6).reverse();
   const courses = diagnosis.progress.modules.filter((m) => m.course);
   const minutosDelSiguiente = minutosDeLeccion(diagnosis.nextStep.title);
