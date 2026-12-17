@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Lock, Volume2, VolumeX } from 'lucide-react';
 import { alCambiarSonido, audioListo, empezarCorriente, pararCorriente, ponerSonido, sonar, sonidoActivo } from '@/lib/sonidos';
 import { ETAPAS } from '@/content/route';
@@ -96,6 +96,7 @@ export function MapaDeRuta({
   const tramos: Array<{ etapa: string; src: string; top: number; left: number; w: number; alto: number; espejo: boolean }> = [];
   const paradas: Array<{ tipo: 'inicio' | 'mundo' | 'modulo' | 'meta'; id: string; etapa: string; x: number; y: number }> = [];
   const recorridoPts: Punto[] = [];
+  const todoElCamino: Punto[] = [];
   /*
     Las pinturas se pidieron con el camino entrando y saliendo recto al centro,
     así empatan. MARGEN deja correrlas a los lados si alguna no coincide
@@ -133,6 +134,7 @@ export function MapaDeRuta({
       salida = left + (espejo ? 1 - mapa.sale : mapa.sale) * anchoImg;
       y0 += altoImg;
     }
+    todoElCamino.push(...pts);
     const acum = acumulado(pts);
     const L = acum[acum.length - 1];
     /*
@@ -182,6 +184,65 @@ export function MapaDeRuta({
   });
   const alto = y0;
   const recorrido = actual || todoHecho ? recorridoPts : [];
+
+  /*
+    El cartel de cada mundo («Define 1/13») va fuera del camino, como título
+    clavado en el pasto. Se prueba a los lados del número y en diagonal, y se
+    queda en el primer lugar donde no pisa el camino, ni otra parada, ni se
+    sale de la pantalla.
+  */
+  const carteles = new Map<string, { x: number; y: number }>();
+  {
+    // El camino muestreado cada 4 px para revisar choques.
+    const muestras: Punto[] = [];
+    for (let i = 1; i < todoElCamino.length; i += 1) {
+      const [ax, ay] = todoElCamino[i - 1];
+      const [bx, by] = todoElCamino[i];
+      const pasos = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 4));
+      for (let j = 0; j < pasos; j += 1) muestras.push([ax + ((bx - ax) * j) / pasos, ay + ((by - ay) * j) / pasos]);
+    }
+    // Lo que ya ocupa espacio: cada parada como una caja (centro y medio ancho/alto).
+    const ocupado = paradas.map((p) =>
+      p.tipo === 'mundo'
+        ? { x: p.x, y: p.y - 4, a: 54, b: 54 }
+        : p.tipo === 'modulo'
+          ? { x: p.x, y: p.y + 12, a: 56, b: 54 }
+          : { x: p.x, y: p.y - 20, a: 80, b: 76 },
+    );
+    const libres: Array<{ x: number; y: number; a: number; b: number }> = [];
+    const choca = (c: { x: number; y: number; a: number; b: number }) =>
+      c.x - c.a < 6 ||
+      c.x + c.a > ancho - 6 ||
+      muestras.some(([x, y]) => Math.abs(x - c.x) < c.a + 9 && Math.abs(y - c.y) < c.b + 9) ||
+      [...ocupado, ...libres].some((o) => Math.abs(o.x - c.x) < o.a + c.a + 4 && Math.abs(o.y - c.y) < o.b + c.b + 4);
+    paradas.forEach((p) => {
+      if (p.tipo !== 'mundo') return;
+      const etapa = ETAPAS.find((e) => e.id === p.etapa)!;
+      const a = Math.max(54, etapa.name.length * 6.6 + 20); // medio ancho del cartel
+      const b = 46; // medio alto, con las patas
+      const cy = p.y - 4;
+      /*
+        Lugares a probar, del más cercano al número al más lejano (lo vertical
+        pesa un poco más, para que el cartel quede a la altura de su mundo).
+      */
+      const lugares: Array<[number, number, number]> = [];
+      for (let y = cy - 240; y <= cy + 240; y += 10)
+        for (let x = a + 6; x <= ancho - a - 6; x += 6) lugares.push([x, y, Math.hypot(x - p.x, (y - cy) * 1.4)]);
+      lugares.sort((u, v) => u[2] - v[2]);
+      let elegido: { x: number; y: number; a: number; b: number } | null = null;
+      for (const [x, y] of lugares) {
+        const c = { x, y, a, b };
+        if (!choca(c)) {
+          elegido = c;
+          break;
+        }
+      }
+      if (elegido) {
+        libres.push(elegido);
+        carteles.set(p.id, { x: elegido.x, y: elegido.y });
+      }
+    });
+  }
 
   // Al abrir, el mapa baja solo hasta donde vas (como Candy Crush) si quedó fuera de la vista.
   const aquiRef = useRef<HTMLButtonElement | null>(null);
@@ -335,9 +396,26 @@ export function MapaDeRuta({
             const nombre = etapa.name.charAt(0) + etapa.name.slice(1).toLowerCase();
             const cerrado = mods.every((m) => alcanceDeModulo(level, m.id) === 'cerrado');
             const completo = total > 0 && hechas >= total;
+            const cartel = carteles.get(p.id);
             return (
+              <Fragment key={p.id}>
+              {cartel ? (
+                <div
+                  className="v3-cartel"
+                  data-estado={cerrado ? 'cerrado' : completo ? 'hecho' : 'abierto'}
+                  style={{ left: cartel.x, top: cartel.y }}
+                  aria-hidden
+                >
+                  <span className="v3-cartel-tabla">
+                    <small>Mundo {etapa.n}</small>
+                    <b>{nombre}</b>
+                    <em>
+                      {hechas}/{total}
+                    </em>
+                  </span>
+                </div>
+              ) : null}
               <div
-                key={p.id}
                 className="v3-parada v3-mundo-nodo"
                 data-estado={cerrado ? 'cerrado' : completo ? 'hecho' : 'abierto'}
                 style={{ left: p.x, top: p.y }}
@@ -346,13 +424,16 @@ export function MapaDeRuta({
                 aria-label={`Mundo ${etapa.n}: ${nombre}, ${hechas} de ${total} lecciones`}
               >
                 <span className="v3-mundo-num">{completo ? <Check size={40} strokeWidth={3.4} /> : etapa.n}</span>
-                <span className="v3-mundo-nom">
-                  {nombre}
-                  <small>
-                    {hechas}/{total}
-                  </small>
-                </span>
+                {cartel ? null : (
+                  <span className="v3-mundo-nom">
+                    {nombre}
+                    <small>
+                      {hechas}/{total}
+                    </small>
+                  </span>
+                )}
               </div>
+              </Fragment>
             );
           }
           const m = porId.get(p.id)!;

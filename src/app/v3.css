@@ -866,3 +866,25 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
   .v3-confeti { display: none; }
   .v3-festejo h1, .v3-festejo-escena, .v3-festejo-palomita { animation: none; }
 }
+
+/* ── Cartel de cada mundo: título clavado en el pasto, fuera del camino ───── */
+.v3-cartel { position: absolute; z-index: 2; transform: translate(-50%, -50%); display: grid; justify-items: center; pointer-events: none; }
+.v3-cartel-tabla {
+  position: relative; z-index: 1; display: grid; justify-items: center; gap: 1px; padding: 6px 13px 8px; border-radius: 12px;
+  background: #fffaf0; border: 3px solid #111; box-shadow: 0 5px 0 #111; text-align: center; white-space: nowrap;
+}
+.v3-cartel-tabla small { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6d6c66; }
+.v3-cartel-tabla b { font-family: var(--font-heading); font-weight: 800; font-size: 21px; line-height: 1.05; color: #111; }
+.v3-cartel-tabla em {
+  margin-top: 3px; font-style: normal; font-size: 13px; font-weight: 800; color: #ffc642; background: #111; border-radius: 999px; padding: 2px 10px;
+}
+/* Las dos patas del cartel. */
+.v3-cartel::before, .v3-cartel::after {
+  content: ''; position: absolute; bottom: -18px; width: 9px; height: 26px; background: #b07a45; border: 2.5px solid #111; border-radius: 3px;
+}
+.v3-cartel::before { left: 28%; }
+.v3-cartel::after { right: 28%; }
+.v3-cartel[data-estado='cerrado'] .v3-cartel-tabla { background: #f1efe9; border-color: #6d6c66; box-shadow: 0 5px 0 #6d6c66; }
+.v3-cartel[data-estado='cerrado'] .v3-cartel-tabla b { color: #4d4c47; }
+.v3-cartel[data-estado='hecho'] .v3-cartel-tabla { background: #e9f7df; border-color: #2f8a3a; box-shadow: 0 5px 0 #2f8a3a; }
+.v3-cartel[data-estado='hecho'] .v3-cartel-tabla em { background: #2f8a3a; color: #fff; }
