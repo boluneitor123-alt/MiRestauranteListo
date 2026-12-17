@@ -467,7 +467,9 @@ export default function AdminPage() {
               onClick={async () => {
                 const result = await call('/api/licenses', {
                   method: 'POST',
-                  body: JSON.stringify({ ...form, amount: Number(form.amount) || undefined }),
+                  // Vacío usa el precio del panel; un 0 escrito a mano es 0 (licencia de
+                  // cortesía o de prueba), no el precio completo.
+                  body: JSON.stringify({ ...form, amount: form.amount.trim() === '' ? undefined : Number(form.amount) }),
                 });
                 setMessage(result.code ? `Licencia ${result.code} emitida` : 'No se pudo emitir');
                 setForm({ name: '', email: '', source: 'manual', amount: '' });
