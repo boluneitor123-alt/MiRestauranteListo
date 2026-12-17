@@ -129,19 +129,19 @@ function soplo(desde: number, hasta: number, dur: number, vol: number, retraso =
 export const sonar = {
   /** Clic de botón: un «pop» corto y redondo. */
   toque() {
-    tono(420, 760, 0.09, 0.16);
-    tono(1500, 1100, 0.04, 0.035, 'triangle');
+    tono(420, 760, 0.09, 0.3);
+    tono(1500, 1100, 0.04, 0.07, 'triangle');
   },
   /** El botón flotante sube: una burbuja suave. */
   burbuja() {
-    tono(260, 620, 0.16, 0.07);
-    tono(520, 900, 0.1, 0.03, 'sine', 0.07);
+    tono(260, 620, 0.16, 0.15);
+    tono(520, 900, 0.1, 0.06, 'sine', 0.07);
   },
   /** Abrir una lección: la hoja se levanta, se voltea y cae. */
   hoja() {
-    soplo(900, 3800, 0.22, 0.22, 0, 0.9);
-    soplo(3200, 1400, 0.3, 0.16, 0.16, 0.8);
-    tono(140, 90, 0.12, 0.08, 'sine', 0.38);
+    soplo(900, 3800, 0.22, 0.4, 0, 0.9);
+    soplo(3200, 1400, 0.3, 0.3, 0.16, 0.8);
+    tono(140, 90, 0.12, 0.16, 'sine', 0.38);
   },
   /**
    * Terminar una lección: al estilo de Duolingo, notas rápidas que suben
@@ -149,12 +149,12 @@ export const sonar = {
    * destello encima. Corto (menos de un segundo) para no cansar.
    */
   logro() {
-    campana(1047, 0.22, 0.13, 0);
-    campana(1319, 0.22, 0.13, 0.085);
-    campana(1568, 0.26, 0.14, 0.17);
-    campana(2093, 0.75, 0.17, 0.255);
-    campana(1568, 0.6, 0.05, 0.255);
-    soplo(6000, 9000, 0.45, 0.045, 0.27, 2.5);
+    campana(1047, 0.22, 0.2, 0);
+    campana(1319, 0.22, 0.2, 0.085);
+    campana(1568, 0.26, 0.22, 0.17);
+    campana(2093, 0.75, 0.26, 0.255);
+    campana(1568, 0.6, 0.08, 0.255);
+    soplo(6000, 9000, 0.45, 0.08, 0.27, 2.5);
   },
 };
 
@@ -180,7 +180,7 @@ export function empezarCorriente(periodo: number) {
   lfo.connect(lfoG).connect(f.frequency);
   const g = a.createGain();
   g.gain.setValueAtTime(0.0001, a.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.035, a.currentTime + 1.2);
+  g.gain.exponentialRampToValueAtTime(0.06, a.currentTime + 1.2);
   s.connect(f).connect(g).connect(maestro);
   s.start();
   lfo.start();

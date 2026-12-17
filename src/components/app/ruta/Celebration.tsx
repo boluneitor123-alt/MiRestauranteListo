@@ -1,6 +1,34 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { Icono } from '../Icono';
+
+/** Colores del confeti: el naranja de marca y los pasteles de categorías. */
+const COLORES = ['#F5A623', '#2f8a3a', '#ffd34d', '#ff8a65', '#6cc3ff', '#b388ff'];
+
+/**
+ * Piezas de confeti con valores fijos por índice (no Math.random), para que
+ * el render sea estable. Cada una sale disparada desde arriba al centro y cae.
+ */
+function piezas(n: number) {
+  return Array.from({ length: n }, (_, i) => {
+    const h = (k: number) => {
+      const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    return {
+      '--x': `${Math.round((h(1) - 0.5) * 110)}cqw`,
+      '--x2': `${Math.round((h(2) - 0.5) * 70)}cqw`,
+      '--g': `${Math.round(55 + h(3) * 45)}cqh`,
+      '--r': `${Math.round(h(4) * 900 - 450)}deg`,
+      '--t': `${(1.6 + h(5) * 1.2).toFixed(2)}s`,
+      '--d': `${(h(6) * 0.25).toFixed(2)}s`,
+      '--w': `${Math.round(7 + h(7) * 6)}px`,
+      background: COLORES[i % COLORES.length],
+      borderRadius: i % 3 === 0 ? '50%' : '2px',
+    } as CSSProperties;
+  });
+}
 
 export interface CelebrationState {
   task: string;
@@ -32,6 +60,11 @@ export function Celebration({
 }) {
   return (
     <div className="v3-festejo" role="dialog" aria-modal="true" aria-label="Lección completada">
+      <div className="v3-confeti" aria-hidden="true">
+        {piezas(state.moduleDone ? 70 : 42).map((estilo, i) => (
+          <i key={i} style={estilo} />
+        ))}
+      </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="v3-festejo-escena" src="/ruta/festejo.webp" alt="" width={330} height={250} />
       <h1>{state.moduleDone ? '¡Módulo completo!' : '¡Lección completada!'}</h1>
@@ -48,7 +81,9 @@ export function Celebration({
             </small>
           ) : null}
         </span>
-        <Icono n="check" size={30} />
+        <span className="v3-festejo-palomita">
+          <Icono n="check" size={30} />
+        </span>
       </div>
       <div className="v3-acciones">
         {state.siguiente ? (

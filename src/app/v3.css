@@ -840,3 +840,29 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 @media (prefers-reduced-motion: reduce) {
   .v3-hoja, .v3-btn-flota { animation: none; }
 }
+
+/* ── Festejo al terminar una lección (al estilo Duolingo) ─────────────────── */
+/* Confeti que sale disparado desde arriba y cae; el título y la palomita rebotan. */
+.v3-confeti { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; container-type: size; }
+.v3-confeti i {
+  position: absolute; left: 50%; top: 18%; width: var(--w); height: calc(var(--w) * 1.5); opacity: 0;
+  animation: v3Confeti var(--t) cubic-bezier(.2, .7, .4, 1) var(--d) both;
+}
+@keyframes v3Confeti {
+  0% { opacity: 1; transform: translate(-50%, 0) rotate(0) scale(.6); }
+  25% { opacity: 1; transform: translate(calc(-50% + var(--x2)), -14cqh) rotate(calc(var(--r) * .4)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), var(--g)) rotate(var(--r)) scale(1); }
+}
+.v3-festejo h1 { animation: v3Rebota .6s cubic-bezier(.3, 1.6, .5, 1) .1s both; }
+.v3-festejo-escena { animation: v3Rebota .7s cubic-bezier(.3, 1.5, .5, 1) both; }
+.v3-festejo-palomita { display: grid; place-items: center; flex: none; animation: v3Palomita .7s cubic-bezier(.3, 1.8, .5, 1) .35s both; }
+@keyframes v3Rebota { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes v3Palomita {
+  0% { transform: scale(0) rotate(-30deg); }
+  60% { transform: scale(1.35) rotate(8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v3-confeti { display: none; }
+  .v3-festejo h1, .v3-festejo-escena, .v3-festejo-palomita { animation: none; }
+}
