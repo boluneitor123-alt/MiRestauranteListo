@@ -36,7 +36,7 @@ export function SubrecipeEditor({
   return (
     <div>
       <ScreenHeader
-        title="Sub-receta"
+        title="Base o salsa"
         subtitle="Costea el lote una vez y úsalo en tus platillos"
         onBack={onBack}
         tone="success"
@@ -209,11 +209,11 @@ export function SubrecipeEditor({
         <Button
           variant="success"
           onClick={() => {
-            onFlash('Sub-receta guardada');
+            onFlash('Base o salsa guardada');
             onBack();
           }}
         >
-          Guardar sub-receta
+          Guardar base o salsa
         </Button>
 
         <button
@@ -229,7 +229,7 @@ export function SubrecipeEditor({
             fontFamily: 'var(--font-body)',
           }}
         >
-          Eliminar esta sub-receta
+          Eliminar esta base o salsa
         </button>
       </div>
     </div>

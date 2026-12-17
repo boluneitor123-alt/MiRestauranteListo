@@ -258,7 +258,7 @@ export const CATS: RouteModule[] = [
         "h": "Empieza por los estrella.",
         "d": 0,
         "why": "Con costeo tus precios dejan de ser estimados y el margen queda a la vista.",
-        "n": "Abre el Costeador y registra tus 10 platillos estrella."
+        "n": "Abre Pon precio a tus platillos y registra tus 10 platillos estrella."
       },
       {
         "t": "Define tu food cost objetivo",
@@ -942,7 +942,7 @@ export const CATS: RouteModule[] = [
         "h": "El costo que nadie suma.",
         "d": 1,
         "why": "Envase, tapa, bolsa, servilletas y cubiertos suman entre $8 y $22 por pedido. Casi nadie lo mete al costo.",
-        "n": "Pesa y cotiza tu empaque completo y súbelo al Costeador."
+        "n": "Pesa y cotiza tu empaque completo y súbelo a Pon precio a tus platillos."
       },
       {
         "t": "Arma tu carta digital con fotos",

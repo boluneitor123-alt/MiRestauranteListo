@@ -1280,8 +1280,8 @@ function ToolLocked({
                 className="mrl-prose"
                 style={{ margin: '5px 0 0', fontSize: 12.8, lineHeight: 1.5, color: 'var(--color-accent-900)' }}
               >
-                Un pago, acceso de por vida y garantía de 14 días. Durante la prueba puedes seguir usando tu ruta y el
-                Costeador.
+                Un pago, acceso de por vida y garantía de 14 días. Durante la prueba puedes seguir usando tu ruta y
+                Pon precio a tus platillos.
               </p>
             </div>
           </Row>

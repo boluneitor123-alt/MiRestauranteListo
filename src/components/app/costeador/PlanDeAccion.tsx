@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
+import { ChevronRight, TrendingUp } from 'lucide-react';
 import {
   applyMenuAction,
   menuActionFlash,
@@ -346,34 +346,16 @@ export function PlanTeaser({ state, onOpen }: { state: ProjectState; onOpen: () 
   if (!plan.ready || plan.upside <= 0) return null;
 
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        width: '100%',
-        minHeight: 44,
-        padding: '13px 15px',
-        borderRadius: RADIUS.block,
-        border: 'none',
-        background: 'var(--color-accent-2-100)',
-        color: 'var(--color-accent-2-900)',
-        textAlign: 'left',
-        cursor: 'pointer',
-        fontFamily: 'var(--font-body)',
-      }}
-    >
+    <button type="button" className="hz-plan" onClick={onOpen}>
+      <TrendingUp size={26} strokeWidth={2.6} aria-hidden style={{ flex: 'none' }} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 800, fontSize: 13.5 }}>
-          Tu carta puede dejar +{money(plan.upside)} al mes
-        </span>
-        <span style={{ display: 'block', fontSize: 12, marginTop: 1 }}>
-          {plan.actions.length === 1 ? 'Hay 1 cambio' : `Hay ${plan.actions.length} cambios`} en tu plan de acción.
-        </span>
+        <b>Tu carta puede dejarte +{money(plan.upside)} al mes</b>
+        <small>
+          {plan.actions.length === 1 ? 'Hay 1 cambio' : `Hay ${plan.actions.length} cambios`} en tu plan para ganar más
+          sin subir de más.
+        </small>
       </span>
-      <ArrowRight size={18} strokeWidth={2.6} style={{ flex: 'none' }} />
+      <ChevronRight size={20} strokeWidth={3} aria-hidden style={{ flex: 'none' }} />
     </button>
   );
 }

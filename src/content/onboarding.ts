@@ -188,8 +188,8 @@ export const TOUR: TourStep[] = [
   },
   {
     "tab": "numeros",
-    "t": "Herramientas: tus calculadoras",
-    "b": "Presupuesto de apertura, gastos fijos y punto de equilibrio, y el Costeador para saber cuánto cuesta cada platillo.",
+    "t": "Mis números: tus cuentas claras",
+    "b": "Lo que necesitas para arrancar, lo que pagas cada mes y cuántos clientes necesitas al día, y Pon precio a tus platillos para saber cuánto te cuesta cada uno.",
     "tip": "Las lecciones de números traen un botón directo a su calculadora."
   },
   {

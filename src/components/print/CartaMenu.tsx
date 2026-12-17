@@ -3,7 +3,7 @@
  *
  * No es la carta final: es la hoja que se lleva al impresor o al diseñador con
  * el acomodo ya resuelto — qué platillo va en cada cara y en qué orden, sacado
- * de la utilidad y la popularidad capturadas en el Costeador.
+ * de la utilidad y la popularidad capturadas en Pon precio a tus platillos.
  */
 
 import {
@@ -187,7 +187,7 @@ export function CartaMenu({ state, date }: { state: ProjectState; date: string }
 
       <p className="note" style={{ marginTop: '6mm' }}>
         Documento generado con MiRestauranteListo. El acomodo sale de la popularidad y el margen de cada platillo
-        capturados en el Costeador: si cambias un precio o una porción, vuelve a generar esta hoja antes de mandarla
+        capturados en Pon precio a tus platillos: si cambias un precio o una porción, vuelve a generar esta hoja antes de mandarla
         al impresor. Cada cara admite hasta {PANEL_CAPACITY} platillos.
       </p>
 

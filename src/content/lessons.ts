@@ -393,7 +393,7 @@ export const LESSONS: Record<string, Lesson> = {
     "s": [
       "De tu menú, elige los que quieres que se vuelvan tu firma.",
       "Verifica que compartan ingredientes entre sí, para comprar menos claves y bajar merma.",
-      "Márcalos para costearlos primero en el Costeador."
+      "Márcalos para costearlos primero en Pon precio a tus platillos."
     ],
     "e": "Elegir solo por gusto propio. Cruzarlo con lo que pide el cliente y lo que deja margen da mejor resultado.",
     "d": [
@@ -433,7 +433,7 @@ export const LESSONS: Record<string, Lesson> = {
     "m": 120,
     "img": "Foto de tu platillo estrella junto a la báscula con los gramos a la vista",
     "s": [
-      "Abre el Costeador y captura tus 10 estrella, uno por uno.",
+      "Abre Pon precio a tus platillos y captura tus 10 estrella, uno por uno.",
       "Por cada ingrediente pon el precio de compra y la presentación en que lo compras. La app saca el costo por gramo.",
       "No olvides la merma: el limón que se seca y la carne que se recorta ya se pagaron."
     ],
@@ -475,7 +475,7 @@ export const LESSONS: Record<string, Lesson> = {
   },
   "Define tu food cost objetivo": {
     "m": 20,
-    "img": "Captura del Costeador con tus platillos y su semáforo",
+    "img": "Captura de Pon precio a tus platillos con tus platillos y su semáforo",
     "s": [
       "Fija tu meta entre 28% y 32% del precio sin IVA. Ese es el rango sano en comida en México.",
       "Revisa qué platillos se salen de tu meta y márcalos.",
@@ -518,7 +518,7 @@ export const LESSONS: Record<string, Lesson> = {
     "img": "Captura de tu calendario con la cita mensual de revisión",
     "s": [
       "Agenda un día fijo al mes para revisar precios de compra.",
-      "Actualiza en el Costeador los insumos que se movieron más de 10%.",
+      "Actualiza en Pon precio a tus platillos los insumos que se movieron más de 10%.",
       "Revisa el semáforo: los que pasaron a amarillo o rojo necesitan ajuste este mes, no el próximo."
     ],
     "e": "Costear una vez y no volver. Los insumos se mueven solos, así que conviene revisarlos cada mes.",
@@ -587,7 +587,7 @@ export const LESSONS: Record<string, Lesson> = {
     "m": 45,
     "img": "Tu promoción diseñada, como la vas a publicar",
     "s": [
-      "Elige la promo y cuenta cuánto te cuesta en insumo con el Costeador.",
+      "Elige la promo y cuenta cuánto te cuesta en insumo con Pon precio a tus platillos.",
       "Verifica que aun con descuento el food cost no pase de 45%.",
       "Ponle fecha de término. Una promo sin fecha se vuelve tu precio normal."
     ],
@@ -1087,7 +1087,7 @@ export const LESSONS: Record<string, Lesson> = {
     "s": [
       "En tu ficha entra a Menú (o Productos si tu categoría no muestra menú) y da de alta tus 10 platillos estrella.",
       "Cada platillo con su nombre real, una descripción de una línea con los ingredientes, su precio exacto y su foto propia.",
-      "Usa los precios que salieron de tu Costeador, no números redondos inventados. Si el precio del anuncio no coincide con el de la caja, pierdes la venta y ganas una mala reseña.",
+      "Usa los precios que salieron de Pon precio a tus platillos, no números redondos inventados. Si el precio del anuncio no coincide con el de la caja, pierdes la venta y ganas una mala reseña.",
       "Agrupa por secciones: entradas, fuertes, bebidas, postres. Aparece ordenado y se ve profesional.",
       "Actualiza los precios el mismo día que los cambias en tu carta física."
     ],
@@ -1680,7 +1680,7 @@ export const LESSONS: Record<string, Lesson> = {
     "s": [
       "Día 1 · Recorrido completo: dónde está todo, cómo se prende y se apaga cada equipo, dónde va la basura, cómo se lava. Nada de producción todavía.",
       "Día 2 · Una sola tarea, la más repetitiva, hasta que le salga bien. Preparación o lavado. Una, no cinco.",
-      "Día 3 · Su platillo, el que va a hacer siempre, con la ficha técnica enfrente. Ahí es donde tus fichas del Costeador valen oro.",
+      "Día 3 · Su platillo, el que va a hacer siempre, con la ficha técnica enfrente. Ahí es donde tus fichas de Pon precio a tus platillos valen oro.",
       "Pega las fichas técnicas de los platillos en la pared de la cocina, a la altura de los ojos. Enseñar con el papel enfrente es diez veces más rápido que enseñar de memoria.",
       "Acompáñalo tú los tres primeros días, aunque te cueste tiempo. Delegar la enseñanza al que ya está cansado es cómo se propagan los errores.",
       "Al final de cada día pregúntale dos cosas: qué le costó y qué no entendió. La gente no pregunta sola el primer día.",
@@ -2089,14 +2089,14 @@ export const LESSONS: Record<string, Lesson> = {
       "Arma un pedido completo como se lo mandas al cliente y ponlo en la mesa: envase, tapa, bolsa, servilletas, cubiertos, salsas en vasito, sello de seguridad, volante.",
       "Cotiza cada pieza por millar, no por unidad. La diferencia entre comprar de a poco y por millar suele ser del 40%.",
       "Suma el total por pedido. En la mayoría de los negocios de comida son entre $8 y $22, y casi nadie lo tenía contado.",
-      "Sube ese costo al Costeador como un ingrediente más de cada platillo de delivery. Ahí es donde debe vivir, no en tu cabeza.",
+      "Sube ese costo a Pon precio a tus platillos como un ingrediente más de cada platillo de delivery. Ahí es donde debe vivir, no en tu cabeza.",
       "Busca dónde bajarlo sin que se vea barato: el sello de seguridad se puede sustituir por una engrapada bien puesta, las salsas pueden ir en menos vasitos."
     ],
     "e": "Dejar el empaque fuera del costo \"porque es poquito\". En 40 pedidos diarios, $12 de empaque son $14,400 al mes.",
     "d": [
       "Cotizaste tu empaque por millar",
       "Sabes el costo exacto por pedido",
-      "Lo subiste al Costeador"
+      "Lo subiste a Pon precio a tus platillos"
     ],
     "x": {
       "t": "Empaque de un pedido típico",
@@ -2444,7 +2444,7 @@ export const LESSONS: Record<string, Lesson> = {
     "m": 80,
     "img": "Tu lista de precios finales junto a los de la competencia",
     "s": [
-      "Toma el precio sugerido que te da el Costeador como piso, no como precio final.",
+      "Toma el precio sugerido que te da Pon precio a tus platillos como piso, no como precio final.",
       "Compáralo con lo que cobran tus 5 competidores por lo mismo.",
       "Redondea hacia arriba a cifra limpia y verifica que el food cost siga en tu rango.",
       "Después simula 10 tickets típicos: qué pediría una persona sola, una pareja, una familia.",

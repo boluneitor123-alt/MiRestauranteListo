@@ -1,7 +1,32 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, FileText, Lock } from 'lucide-react';
+import {
+  Armchair,
+  Calculator,
+  Check,
+  ChevronDown,
+  CookingPot,
+  CreditCard,
+  Droplet,
+  FileText,
+  Flame,
+  Hammer,
+  House,
+  Megaphone,
+  Monitor,
+  Package,
+  PiggyBank,
+  Plus,
+  Refrigerator,
+  Store,
+  Tag,
+  Users,
+  Utensils,
+  Wifi,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 import { breakeven, conceptTotal, fixedExpensesTotal, investment, type Subconcept } from '@/domain/finance';
 import { money } from '@/domain/format';
 import { menuAggregates } from '@/domain/aggregates';
@@ -9,16 +34,11 @@ import { alcanceDe, type AccessLevel, type Capabilities } from '@/domain/access'
 import { SoloLectura } from '@/components/app/SoloLectura';
 import { AvisoDeEstimado } from '@/components/app/EtiquetaEstimado';
 import type { ProjectState } from '@/domain/projectState';
-import { Button, Card, Field, H, Muted, ProgressBar, RADIUS, Row, ScreenHeader, Switch, text } from '@/components/ui';
-import { NumberField } from '../costeador/DishEditor';
-import { Afinacion } from '../numeros/Afinacion';
+import { Field } from '@/components/ui';
 import { BUDGET_CONCEPTS } from '@/content/catalog';
-import { titularDeEquilibrio } from '@/domain/titular';
-import { keyResults, type KeyResult } from '@/components/app/inicio/ResultadosClave';
-import { FraseDeNumeros } from '../numeros/FraseDeNumeros';
-import { PestanasDeNumeros } from '../numeros/PestanasDeNumeros';
 import { Chrome } from '../inicio/Chrome';
-import { Encabezado } from '../inicio/Encabezado';
+import { Cabecera, CampoGuiado, Pesos, EmpiezaAsi, FilaHerramienta, InterruptorGuiado, ListaDeCampos, Pasos, Portada, Sticker, Tarjeta, Tip, Volver } from '../herramientas/Piezas';
+import { ColinasPie } from '../ruta/Escena';
 
 /**
  * El presupuesto que se enseña durante la prueba: los 13 conceptos de una
@@ -53,7 +73,7 @@ export function Numeros({
   onFlash,
   onOpenProfile,
   onOpenAlerts,
-  onOpenProject,
+  onIrACosteador,
   hasAlerts,
 }: {
   state: ProjectState;
@@ -68,8 +88,8 @@ export function Numeros({
   onFlash: (message: string) => void;
   onOpenProfile: () => void;
   onOpenAlerts: () => void;
-  /** Abre los datos del proyecto desde el rótulo del encabezado. */
-  onOpenProject: () => void;
+  /** «Pon precio a tus platillos»: la otra mitad de Mis números. */
+  onIrACosteador: () => void;
   /** Hay una alerta que merece el punto naranja de la campana. */
   hasAlerts: boolean;
 }) {
@@ -77,17 +97,7 @@ export function Numeros({
   const estimadosDe = (grupo: string) => state.estimados.filter((r) => r.startsWith(`${grupo}:`)).length;
   const sello = state.selloEstimado ?? '';
 
-  /*
-    Las pestañas viven en las cuatro vistas, no sólo en el Resumen. Si sólo
-    salieran ahí serían una fila de accesos directos: entras a Presupuesto,
-    desaparecen, y para ver Gastos fijos hay que volver atrás. Son pestañas
-    porque se quedan.
-  */
-  const pestanas = (
-    <div style={{ padding: '0 20px 4px' }}>
-      <PestanasDeNumeros activa={view} onCambiar={onChangeView} />
-    </div>
-  );
+  const volver = () => onChangeView('home');
 
   if (view === 'presupuesto') {
     // Durante la prueba el presupuesto NO lleva candado: se ve completo, con
@@ -95,7 +105,6 @@ export function Numeros({
     // bloqueo que mejor convierte y por eso se muestra en vez de esconderse.
     return (
       <>
-      {pestanas}
       <div style={{ padding: '0 20px' }}>
         <AvisoDeEstimado sello={sello} cuantos={estimadosDe('presupuesto')} />
       </div>
@@ -103,7 +112,7 @@ export function Numeros({
         state={state}
         formOpen={formOpen}
         readOnly={can.alcances['numeros:presupuesto'] !== 'abierto'}
-        onBack={() => onChangeView('home')}
+        onBack={volver}
         onPatch={onPatch}
         onFlash={onFlash}
         onOpenPaywall={onOpenPaywall}
@@ -116,12 +125,13 @@ export function Numeros({
     return (
       <>
       {/*
-        Las pestañas van FUERA del bloque de sólo lectura. Dentro caían en el
-        subárbol `inert`, que quita clics y foco de teclado: en prueba, entrar
-        a Gastos fijos dejaba a la persona sin poder volver a las otras vistas
-        más que con el botón de atrás.
+        El regreso va FUERA del bloque de sólo lectura: dentro caería en el
+        subárbol `inert`, que quita clics y foco de teclado, y en prueba la
+        persona se quedaba sin poder volver más que con el botón del sistema.
       */}
-      {pestanas}
+      <div className="mrl-measure" style={{ padding: '0 20px' }}>
+        <Portada titulo="Lo que pagas cada mes" dibujo="mes" onBack={volver} />
+      </div>
       <SoloLectura
         activo={alcanceDe(level, 'numeros:fijos') !== 'abierto'}
         level={level}
@@ -131,7 +141,7 @@ export function Numeros({
           <div style={{ padding: '0 20px' }}>
             <AvisoDeEstimado sello={sello} cuantos={estimadosDe('fijos')} />
           </div>
-          <FixedExpenses state={state} onBack={() => onChangeView('home')} onPatch={onPatch} />
+          <FixedExpenses state={state} onPatch={onPatch} />
         </>
       </SoloLectura>
       </>
@@ -141,48 +151,29 @@ export function Numeros({
   if (view === 'equilibrio') {
     return (
       <>
-      {pestanas}
+      <div className="mrl-measure" style={{ padding: '10px 20px 0' }}>
+        <Volver label="Cuentas claras" onClick={volver} />
+      </div>
       <SoloLectura
         activo={alcanceDe(level, 'numeros:equilibrio') !== 'abierto'}
         level={level}
         onOpenPaywall={onOpenPaywall}
       >
-        <Breakeven state={state} onBack={() => onChangeView('home')} onPatch={onPatch} />
+        <Breakeven state={state} onIrAGastos={() => onChangeView('fijos')} onPatch={onPatch} />
       </SoloLectura>
       </>
     );
   }
 
   const fixed = fixedExpensesTotal(state.fixed);
-  const be = breakeven({
-    fixedExpenses: fixed,
-    grossMargin: state.margin,
-    ticket: state.ticket,
-    ownerGoal: state.ownerGoal,
-    hours: state.hours,
-    closedOneDay: state.closedOneDay,
-  });
   const invest = investment({
     concepts: state.budget,
     subconcepts: state.budgetSub,
     budgetCap: state.project.budgetCap,
   });
 
-  /*
-    La misma entrada con la que Inicio arma su franja: las dos pantallas leen
-    la frase del mismo cálculo y no pueden decir cifras distintas.
-  */
-  const entradaDelTitular = {
-    fixedExpenses: fixed,
-    grossMargin: state.margin,
-    ticket: state.ticket,
-    ownerGoal: state.ownerGoal,
-    hours: state.hours,
-    closedOneDay: state.closedOneDay,
-  };
-
   return (
-    <div className="mrl-measure" style={{ padding: '18px 20px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
+    <div className="mrl-measure hz-pagina">
       <Chrome
         initial={(state.profile.name || 'T').trim().slice(0, 1).toUpperCase()}
         hasAlerts={hasAlerts}
@@ -190,192 +181,98 @@ export function Numeros({
         onOpenProfile={onOpenProfile}
       />
 
-      <Encabezado
-        titulo="Números"
-        bajada="Las cuentas que deciden si tu negocio aguanta."
-        proyecto={state.project.name}
-        onOpenProject={onOpenProject}
-      />
-
-      {/* La frase primero, antes de las pestañas: es la pieza central. */}
-      <FraseDeNumeros titular={titularDeEquilibrio(entradaDelTitular, alcanceDe(level, 'numeros:fijos') === 'abierto')} />
-
-      <PestanasDeNumeros activa={view} onCambiar={onChangeView} />
-
-      {/*
-        Las cuatro métricas. La inversión va bajo candado y sin cifra en
-        prueba: se ve que existe y qué la abre, que convierte mejor que
-        esconderla.
-      */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-        {keyResults({
-          ticket: state.ticket,
-          equilibrio: be.monthlySales,
-          margin: menuAggregates(state.dishes, { subrecipes: state.subrecipes }).suggestedMargin ?? 0,
-          inversion: invest.total,
-          muestraInversion: can.muestraCifrasDeInversion,
-        }).map((row) => (
-          <TarjetaDeMetrica key={row.label} row={row} />
-        ))}
+      <div>
+        <h1 className="hz-titulo">Mis números</h1>
+        <p className="hz-bajada">Herramientas sencillas para que tu negocio sea rentable, paso a paso.</p>
       </div>
 
-      <H size={19} style={{ margin: '12px 2px 0' }}>
-        Calculadoras
-      </H>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="hz-hero" src="/herramientas/hero.webp" alt="" aria-hidden width={900} height={325} />
+
+      <div className="hz-seg" role="group" aria-label="Mis números">
+        <button type="button" aria-pressed="true">Cuentas claras</button>
+        <button type="button" aria-pressed="false" onClick={onIrACosteador}>Pon precio a tus platillos</button>
+      </div>
+
+      <p className="hz-intro">
+        Estas herramientas te ayudan a saber cuánto necesitas para abrir, cuánto pagarás al mes y cuántos clientes
+        necesitas para vivir de tu negocio.
+      </p>
+
+      <EmpiezaAsi
+        pasos={[
+          { texto: 'Calcula cuánto necesitas para arrancar.', hecho: invest.total > 0 },
+          { texto: 'Apunta lo que pagarás cada mes.', hecho: fixed > 0 },
+          { texto: 'Te digo cuántos clientes necesitas.', hecho: fixed > 0 && state.ownerGoal > 0 },
+        ]}
+      />
 
       {/*
         En prueba el presupuesto no lleva candado ni manda al pago: entra a la
         vista de ejemplo, que se lee completa. Ese bloqueo convierte mejor
-        justo porque deja ver lo que hay dentro. Tiene además su propia
-        pestaña: «cuánto necesito para abrir» es la primera pregunta de quien
-        descarga esto, y aquí abajo se leía como un accesorio.
+        justo porque deja ver lo que hay dentro.
       */}
-      <FilaModulo
-        kicker="Módulo 1"
-        title="Presupuesto de apertura"
-        hint={
-          can.muestraCifrasDeInversion
-            ? `${money(invest.total)} · ${state.budget.length} conceptos`
-            : `${state.budget.length} conceptos con subconceptos · míralo completo antes de pagar`
-        }
-        circulo="var(--color-accent-700)"
-        d1="M3 7.5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
-        d2="M3 7.5 15.5 4l1 3.5M16.5 13.5h.01"
+      <FilaHerramienta
+        sticker="arrancar"
+        titulo="Lo que necesitas para arrancar"
+        bajada={can.muestraCifrasDeInversion && invest.total > 0 ? `Llevas ${money(invest.total)} · ${state.budget.length} conceptos` : 'Calcula tu inversión inicial.'}
         onClick={() => onChangeView('presupuesto')}
       />
-      <FilaModulo
-        kicker="Módulo 2"
-        title="Gastos fijos mensuales"
-        hint={`${money(fixed)} al mes · ${state.fixed.length} conceptos`}
-        circulo="var(--color-accent-2-800)"
-        d1="M4 21V9l8-6 8 6v12"
-        d2="M2 21h20M9 21v-6h6v6M9 11h.01M15 11h.01"
+      <FilaHerramienta
+        sticker="mes"
+        titulo="Lo que pagas cada mes"
+        bajada={fixed > 0 ? `${money(fixed)} al mes` : 'Registra tus gastos del negocio.'}
         onClick={() => onChangeView('fijos')}
       />
-      <FilaModulo
-        kicker="Módulo 3"
-        title="Punto de equilibrio"
-        hint={`${money(be.monthlySales)} al mes · ${be.ticketsPerDay} tickets al día`}
-        circulo="var(--color-accent-2-600)"
-        d1="M12 3v18M4 8h16"
-        d2="M4 8 2 15h4ZM20 8l-2 7h4ZM8 21h8"
+      <FilaHerramienta
+        sticker="clientes"
+        titulo="Cuántos clientes necesitas al día"
+        bajada="Descubre tu meta de ventas diaria."
         onClick={() => onChangeView('equilibrio')}
       />
-
-      <button
-        type="button"
-        /* El resumen financiero se genera con los datos reales: es de lo que
-           se abre con el pago, no del recorrido de prueba. */
+      {/* El resumen se genera con los datos reales: es de lo que se abre con el pago. */}
+      <FilaHerramienta
+        sticker="resumen"
+        titulo="Tu resumen para socio o banco"
+        bajada="Genera un resumen fácil de entender y descárgalo en PDF."
         onClick={() => (alcanceDe(level, 'numeros:resumen') === 'abierto' ? onPrint() : onOpenPaywall())}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 14,
-          padding: 16,
-          border: '1px solid var(--color-border)',
-          borderRadius: RADIUS.block,
-          background: 'var(--color-surface)',
-          color: 'var(--color-text)',
-          cursor: 'pointer',
-          fontFamily: 'var(--font-body)',
-          textAlign: 'left',
-        }}
-      >
-        <FileText size={22} strokeWidth={2} style={{ flex: 'none' }} />
-        <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, letterSpacing: '-.01em' }}>
-          Resumen financiero para imprimir o PDF
-        </span>
-        <ChevronRight size={17} strokeWidth={2.6} style={{ flex: 'none', color: 'var(--color-text-2)' }} />
-      </button>
-      <p className="mrl-prose" style={{ margin: '0 2px', fontSize: 13.5, lineHeight: 1.5, color: 'var(--color-text-2)' }}>
-        Incluye presupuesto con subconceptos, gastos fijos, punto de equilibrio y escenarios de venta. Es el documento
-        que le muestras a tu socio o al banco.
-      </p>
+      />
     </div>
   );
 }
 
-/** Una fila de módulo financiero: círculo con icono, rótulo, título y pie. */
-function FilaModulo({
-  kicker,
-  title,
-  hint,
-  tono,
-  circulo,
-  d1,
-  d2,
-  onClick,
-}: {
-  kicker: string;
-  title: string;
-  hint: string;
-  /** 'accent' pinta la fila entera en el pastel del acento. */
-  tono?: 'accent';
-  /** Relleno del círculo del icono cuando la fila va en blanco. */
-  circulo?: string;
-  d1: string;
-  d2: string;
-  onClick: () => void;
-}) {
-  const destacada = tono === 'accent';
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 14,
-        textAlign: 'left',
-        padding: 16,
-        border: `1px solid ${destacada ? 'var(--color-accent-200)' : 'var(--color-border)'}`,
-        borderRadius: RADIUS.block,
-        background: destacada ? 'var(--color-accent-100)' : 'var(--color-surface)',
-        cursor: 'pointer',
-        fontFamily: 'var(--font-body)',
-        color: 'var(--color-text)',
-      }}
-    >
-      <span
-        style={{
-          width: 52,
-          height: 52,
-          flex: 'none',
-          borderRadius: '50%',
-          display: 'grid',
-          placeItems: 'center',
-          background: destacada ? 'var(--color-accent-500)' : circulo,
-          color: destacada ? 'var(--on-accent)' : 'var(--color-neutral-100)',
-        }}
-      >
-        <svg width={23} height={23} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d={d1} />
-          <path d={d2} />
-        </svg>
-      </span>
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 10.5, letterSpacing: '.1em', fontWeight: 700, textTransform: 'uppercase', color: 'var(--color-accent-800)' }}>
-          {kicker}
-        </span>
-        <span
-          style={{
-            display: 'block',
-            fontFamily: 'var(--font-heading)',
-            fontSize: 19,
-            marginTop: 2,
-            color: destacada ? 'var(--color-accent-900)' : 'var(--color-text)',
-          }}
-        >
-          {title}
-        </span>
-        <span style={{ display: 'block', fontSize: 13, marginTop: 2, color: destacada ? 'var(--color-accent-800)' : 'var(--color-text-2)' }}>
-          {hint}
-        </span>
-      </span>
-      <ChevronRight size={17} strokeWidth={2.75} style={{ flex: 'none', color: 'var(--color-neutral-600)' }} />
-    </button>
-  );
-}
+/** Icono y explicación de cada concepto de apertura (por su llave del catálogo). */
+const CONCEPTO_DE_APERTURA: Record<string, [LucideIcon, string, string]> = {
+  renta: [Store, '#e8a21a', 'Renta, depósito y adelantos.'],
+  obra: [Hammer, '#b9772d', 'Obra, pintura e instalaciones.'],
+  cocina: [CookingPot, '#d9822b', 'Estufa, plancha, freidora y campana.'],
+  refri: [Refrigerator, '#4f8fc0', 'Refrigeradores y congeladores.'],
+  mob: [Armchair, '#c58a2a', 'Mesas, sillas y área de servicio.'],
+  uten: [Utensils, '#8a6f4d', 'Ollas, sartenes, platos y vasos.'],
+  inv: [Package, '#c58a2a', 'Ingredientes y desechables para empezar.'],
+  permisos: [FileText, '#5b5348', 'Licencias y trámites.'],
+  mkt: [Megaphone, '#e2632b', 'Letrero, volantes y anuncios.'],
+  pos: [CreditCard, '#4f8fc0', 'Caja, terminal y sistema de cobro.'],
+  nomina: [Users, '#e2862b', 'Sueldos del primer mes.'],
+  fondo: [PiggyBank, '#d96a8a', 'Por si las ventas tardan en llegar.'],
+  otros: [Tag, '#8a8478', 'Lo que no entra en lo demás.'],
+};
+
+/** Icono y pista de cada gasto del mes. */
+const GASTO_DEL_MES: Record<string, [LucideIcon, string, string]> = {
+  renta: [House, '#e8a21a', 'Lo que pagas por tu local.'],
+  nomina: [Users, '#e2862b', 'Pagos de tu equipo.'],
+  luz: [Zap, '#f0b415', 'Tu consumo mensual de CFE.'],
+  gas: [Flame, '#e5532b', 'Para cocina y operación.'],
+  internet: [Wifi, '#2b2b2b', 'Para pedidos, redes y caja.'],
+  agua: [Droplet, '#3d8fd6', 'Consumo del local.'],
+  software: [Monitor, '#4f8fc0', 'Sistema de caja, apps y suscripciones.'],
+  conta: [Calculator, '#5b5348', 'Tu contador o despacho.'],
+  mkt: [Megaphone, '#e2632b', 'Anuncios y publicidad del mes.'],
+  otros: [Tag, '#8a8478', 'Lo que no entra en lo demás.'],
+};
+
+const soloNumero = (v: string) => Number(v.replace(/[^0-9.]/g, '')) || 0;
 
 function Budget({
   state,
@@ -406,11 +303,9 @@ function Budget({
   const subconcepts = readOnly ? {} : state.budgetSub;
   const budgetCap = readOnly ? EXAMPLE_BUDGET_CAP : state.project.budgetCap;
 
-  const result = investment({
-    concepts,
-    subconcepts,
-    budgetCap,
-  });
+  const result = investment({ concepts, subconcepts, budgetCap });
+  /* La barra mide lo que ya tienes contra lo que necesitas. */
+  const cubierto = result.total > 0 ? Math.min(100, (result.budgetCap / result.total) * 100) : 0;
 
   const setAmountFor = (key: string, value: number) =>
     onPatch({ budget: state.budget.map((c) => (c.key === key ? { ...c, amount: value } : c)) });
@@ -419,259 +314,159 @@ function Budget({
     onPatch({ budgetSub: { ...state.budgetSub, [key]: subs } });
 
   return (
-    <div>
-      <ScreenHeader title="Presupuesto de apertura" subtitle="Cuánto necesitas para abrir" onBack={onBack} />
-      <div className="mrl-measure" style={{ padding: '10px 20px 30px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-        <div
-          style={{
-            borderRadius: RADIUS.card,
-            padding: 20,
-            color: 'var(--color-bg)',
-            boxShadow: 'var(--shadow-md)',
-            background: result.exceeded ? 'var(--color-accent-700)' : 'var(--color-accent-2-600)',
-          }}
-        >
-          <div style={{ fontSize: 11.5, fontWeight: 800, opacity: 0.9 }}>Total estimado</div>
-          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 30, marginTop: 4 }}>{money(result.total)}</div>
-          <div style={{ fontSize: 12.5, marginTop: 4, opacity: 0.9 }}>
-            Presupuesto: {money(result.budgetCap)}
-          </div>
-          <div style={{ height: 6, borderRadius: RADIUS.pill, background: 'rgba(255,255,255,.3)', marginTop: 12 }}>
-            <div
-              style={{
-                width: `${result.usedPct}%`,
-                height: '100%',
-                borderRadius: RADIUS.pill,
-                background: 'var(--color-bg)',
-                transition: 'width .3s ease',
-              }}
-            />
-          </div>
-          <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700 }}>
-            {result.exceeded
-              ? `Estás ${money(Math.abs(result.difference))} arriba de tu presupuesto. Recorta o consigue más capital.`
-              : `Te quedan ${money(result.difference)} de margen.`}
-          </div>
+    <div className="mrl-measure hz-pagina" style={{ paddingTop: 0 }}>
+      <Portada titulo="Lo que necesitas para arrancar" dibujo="puesto" onBack={onBack} />
+      <p className="hz-intro">Calcula toda la inversión inicial de tu negocio.</p>
+
+      <div className="hz-total">
+        <Sticker n="monedas" size={58} />
+        <div>
+          <small>Inversión total estimada</small>
+          <strong>{money(result.total)}</strong>
         </div>
+      </div>
 
-        {readOnly ? (
-          <div
-            style={{
-              padding: '13px 15px',
-              borderRadius: RADIUS.small,
-              background: 'var(--color-accent-100)',
-              color: 'var(--color-accent-900)',
-            }}
-          >
-            <div style={{ fontSize: 11, letterSpacing: '.08em', textTransform: 'uppercase', fontWeight: 800 }}>
-              Vista de ejemplo
-            </div>
-            <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 3 }}>
-              Una cafetería de 45 m² en zona de oficinas
-            </div>
-            <p className="mrl-prose" style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5 }}>
-              Así se ve un presupuesto de apertura completo, con sus 13 conceptos. Con el pago único capturas los tuyos
-              y los desglosas por partes.
-            </p>
-            {onOpenPaywall ? (
-              <div style={{ marginTop: 12 }}>
-                <Button onClick={onOpenPaywall}>Capturar mis propios números</Button>
-              </div>
-            ) : null}
+      <div className="hz-meta">
+        <div className="hz-meta-fila">
+          <span>Lo que tienes para invertir</span>
+          <b>{money(result.budgetCap)}</b>
+        </div>
+        <div className="hz-barra" aria-hidden>
+          <span style={{ width: `${cubierto}%` }} />
+        </div>
+        {result.budgetCap <= 0 ? (
+          <div className="hz-aviso" data-tono="falta">
+            Anota en los datos de tu negocio cuánto tienes para invertir y aquí verás cuánto te falta.
           </div>
-        ) : null}
+        ) : result.exceeded ? (
+          <div className="hz-aviso" data-tono="falta">
+            <Check size={16} strokeWidth={3} aria-hidden /> Te falta {money(Math.abs(result.difference))} para completar.
+          </div>
+        ) : (
+          <div className="hz-aviso">
+            <Check size={16} strokeWidth={3} aria-hidden /> Te alcanza y te sobran {money(result.difference)}.
+          </div>
+        )}
+      </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
-          {concepts.map((concept) => {
-            const subs = subconcepts[concept.key] ?? [];
-            const total = conceptTotal(concept.amount, subs);
-            const isOpen = open === concept.key;
+      {readOnly ? (
+        <div className="hz-tip" style={{ display: 'block' }}>
+          <p>
+            <b>Vista de ejemplo:</b> una cafetería de 45 m² en zona de oficinas, con sus 13 conceptos. Con el pago
+            único capturas los tuyos y los desglosas por partes.
+          </p>
+          {onOpenPaywall ? (
+            <button type="button" className="hz-boton-negro" onClick={onOpenPaywall}>
+              Capturar mis propios números
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
-            return (
-              <Card key={concept.key} radius={RADIUS.block} style={{ padding: 14 }}>
-                <Row gap={10}>
-                  <button
-                    type="button"
-                    onClick={() => setOpen(isOpen ? null : concept.key)}
-                    style={{
-                      flex: 1, minWidth: 0,
-                      textAlign: 'left',
-                      border: 'none',
-                      background: 'transparent',
-                      padding: 0,
-                      cursor: 'pointer',
-                      fontFamily: 'var(--font-body)',
-                      color: 'var(--color-text)',
-                      fontSize: 14.5,
-                      fontWeight: 700,
-                    }}
-                  >
-                    {concept.label}
-                  </button>
-                  {subs.length || readOnly ? (
-                    <span style={{ fontSize: 14, fontWeight: 700 }}>{money(total)}</span>
-                  ) : (
-                    <Row gap={4}>
-                      <span style={{ fontSize: 14, color: text(50) }}>$</span>
-                      <input
-                        inputMode="decimal"
-                        value={concept.amount || ''}
-                        onChange={(e) => setAmountFor(concept.key, Number(e.target.value.replace(/[^0-9.]/g, '')) || 0)}
-                        aria-label={concept.label}
-                        placeholder="0"
-                        style={{
-                          width: 92,
-                          height: 40,
-                          textAlign: 'right',
-                          padding: '0 10px',
-                          borderRadius: RADIUS.pill,
-                          border: '1.5px solid var(--color-divider)',
-                          background: 'var(--color-surface)',
-                          fontSize: 16,
-                        }}
-                      />
-                    </Row>
-                  )}
-                  <ChevronDown
-                    size={17}
-                    strokeWidth={2.6}
-                    color={text(45)}
-                    style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}
-                  />
-                </Row>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
+        {concepts.map((concept) => {
+          const subs = subconcepts[concept.key] ?? [];
+          const total = conceptTotal(concept.amount, subs);
+          const isOpen = open === concept.key;
+          const [Ico, color, pista] = CONCEPTO_DE_APERTURA[concept.key] ?? [Tag, '#8a8478', 'Concepto que agregaste tú.'];
 
-                {isOpen ? (
-                  <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8, animation: 'mrlUp .2s ease both' }}>
-                    {subs.map((sub) => (
-                      <Row key={sub.id} gap={8}>
-                        <input
-                          value={sub.label}
-                          onChange={(e) =>
-                            setSubconcepts(
-                              concept.key,
-                              subs.map((s) => (s.id === sub.id ? { ...s, label: e.target.value } : s)),
-                            )
-                          }
-                          aria-label="Nombre del subconcepto"
-                          style={{
-                            flex: 1, minWidth: 0,
-                            height: 44,
-                            padding: '0 12px',
-                            borderRadius: RADIUS.small,
-                            border: 'none',
-                            background: 'var(--color-neutral-200)',
-                            fontSize: 16,
-                          }}
-                        />
+          return (
+            <div key={concept.key} className="hz-concepto">
+              <button type="button" className="hz-concepto-cab" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : concept.key)}>
+                <Ico size={30} strokeWidth={2} color={color} fill={`${color}33`} aria-hidden />
+                <span className="hz-concepto-txt">
+                  <b>{concept.label}</b>
+                  <small>{pista}</small>
+                </span>
+                <span className="hz-concepto-monto">{money(total)}</span>
+                <ChevronDown size={18} strokeWidth={2.8} aria-hidden style={{ flex: 'none', transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
+              </button>
+
+              {isOpen ? (
+                <div className="hz-concepto-cuerpo">
+                  {!subs.length && !readOnly ? (
+                    <label className="hz-sub">
+                      <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>¿Cuánto vas a gastar en esto?</span>
+                      <span className="hz-input" style={{ width: 130, flex: 'none', borderRadius: 12 }}>
+                        <i>$</i>
                         <input
                           inputMode="decimal"
-                          value={sub.amount || ''}
-                          onChange={(e) =>
-                            setSubconcepts(
-                              concept.key,
-                              subs.map((s) =>
-                                s.id === sub.id ? { ...s, amount: Number(e.target.value.replace(/[^0-9.]/g, '')) || 0 } : s,
-                              ),
-                            )
-                          }
-                          aria-label="Monto del subconcepto"
-                          style={{
-                            width: 92,
-                            height: 44,
-                            textAlign: 'right',
-                            padding: '0 10px',
-                            borderRadius: RADIUS.small,
-                            border: 'none',
-                            background: 'var(--color-neutral-200)',
-                            fontSize: 16,
-                          }}
+                          value={concept.amount || ''}
+                          onChange={(e) => setAmountFor(concept.key, soloNumero(e.target.value))}
+                          aria-label={concept.label}
+                          placeholder="0"
+                          style={{ textAlign: 'right' }}
                         />
-                        <button
-                          type="button"
-                          onClick={() => setSubconcepts(concept.key, subs.filter((s) => s.id !== sub.id))}
-                          aria-label="Eliminar subconcepto"
-                          style={{
-                            border: 'none',
-                            background: 'transparent',
-                            color: text(45),
-                            cursor: 'pointer',
-                            fontSize: 18,
-                          }}
-                        >
-                          ×
-                        </button>
-                      </Row>
-                    ))}
-                    {readOnly ? (
-                      <Muted size={12.5}>
-                        Cada concepto se puede desglosar por partes. Con el pago único capturas las tuyas.
-                      </Muted>
-                    ) : (
-                      <Button
-                        variant="secondary"
-                        onClick={() =>
-                          setSubconcepts(concept.key, [
-                            ...subs,
-                            { id: `s${Date.now()}`, label: 'Nueva parte', amount: 0 },
-                          ])
-                        }
-                      >
-                        Agregar subconcepto
-                      </Button>
-                    )}
-                    {subs.length ? (
-                      <Muted size={12}>
-                        Con subconceptos, el monto del concepto se calcula sumándolos.
-                      </Muted>
-                    ) : null}
-                    {concept.custom ? (
-                      <button
-                        type="button"
-                        onClick={() => onPatch({ budget: state.budget.filter((c) => c.key !== concept.key) })}
-                        style={{
-                          border: 'none',
-                          background: 'transparent',
-                          color: 'var(--color-accent-800)',
-                          fontSize: 12.5,
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          fontFamily: 'var(--font-body)',
-                          textAlign: 'left',
-                        }}
-                      >
-                        Eliminar este concepto
+                      </span>
+                    </label>
+                  ) : null}
+                  {subs.map((sub) => (
+                    <div key={sub.id} className="hz-sub">
+                      <input
+                        value={sub.label}
+                        style={{ flex: 1 }}
+                        onChange={(e) => setSubconcepts(concept.key, subs.map((x) => (x.id === sub.id ? { ...x, label: e.target.value } : x)))}
+                        aria-label="Nombre de la parte"
+                      />
+                      <input
+                        inputMode="decimal"
+                        value={sub.amount || ''}
+                        style={{ width: 104, textAlign: 'right' }}
+                        onChange={(e) => setSubconcepts(concept.key, subs.map((x) => (x.id === sub.id ? { ...x, amount: soloNumero(e.target.value) } : x)))}
+                        aria-label="Monto de la parte"
+                      />
+                      <button type="button" className="hz-sub-quitar" onClick={() => setSubconcepts(concept.key, subs.filter((x) => x.id !== sub.id))} aria-label="Quitar esta parte">
+                        ×
                       </button>
-                    ) : null}
-                  </div>
-                ) : null}
-              </Card>
-            );
-          })}
-        </div>
+                    </div>
+                  ))}
+                  {readOnly ? (
+                    <small style={{ fontSize: 12.5, color: 'var(--color-text-2)' }}>
+                      Cada concepto se puede desglosar por partes. Con el pago único capturas las tuyas.
+                    </small>
+                  ) : (
+                    <button
+                      type="button"
+                      className="hz-boton-blanco"
+                      style={{ fontSize: 14, minHeight: 44, borderWidth: 1.5 }}
+                      onClick={() => setSubconcepts(concept.key, [...subs, { id: `s${Date.now()}`, label: 'Nueva parte', amount: 0 }])}
+                    >
+                      <Plus size={16} strokeWidth={3} aria-hidden /> Desglosar en partes
+                    </button>
+                  )}
+                  {subs.length ? (
+                    <small style={{ fontSize: 12, color: 'var(--color-text-2)' }}>Con partes, el monto del concepto es la suma de todas.</small>
+                  ) : null}
+                  {concept.custom ? (
+                    <button type="button" className="hz-boton-blanco" style={{ fontSize: 14, minHeight: 44, borderWidth: 1.5, color: '#b3261e', borderColor: '#e7c2bd' }} onClick={() => onPatch({ budget: state.budget.filter((c) => c.key !== concept.key) })}>
+                      Quitar este concepto
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
 
-        {readOnly ? null : showForm ? (
-          <Card style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
-            <H size={16}>Agregar otro concepto</H>
-            <Field label="Nombre del concepto" value={label} onChange={setLabel} placeholder="Ej. Letrero luminoso" />
-            <Field label="Monto" prefix="$" value={amount} onChange={setAmount} inputMode="decimal" placeholder="0" />
-            <Row gap={10}>
-              <Button variant="secondary" height={44} onClick={() => setShowForm(false)}>
+      {readOnly ? null : showForm ? (
+        <Tarjeta>
+          <div style={{ display: 'grid', gap: 12, padding: '12px 0' }}>
+            <b style={{ fontFamily: 'var(--font-heading)', fontSize: 17 }}>Agregar concepto</b>
+            <Field label="¿Qué es?" value={label} onChange={setLabel} placeholder="Ej. Letrero luminoso" />
+            <Field label="¿Cuánto cuesta?" prefix="$" value={amount} onChange={setAmount} inputMode="decimal" placeholder="0" />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+              <button type="button" className="hz-boton-blanco" style={{ minHeight: 44 }} onClick={() => setShowForm(false)}>
                 Cancelar
-              </Button>
-              <Button
-                height={44}
+              </button>
+              <button
+                type="button"
+                className="hz-boton-amarillo"
+                style={{ minHeight: 44 }}
                 disabled={!label.trim()}
                 onClick={() => {
                   onPatch({
-                    budget: [
-                      ...state.budget,
-                      {
-                        key: `x${Date.now()}`,
-                        label: label.trim(),
-                        amount: Number(amount.replace(/[^0-9.]/g, '')) || 0,
-                        custom: true,
-                      },
-                    ],
+                    budget: [...state.budget, { key: `x${Date.now()}`, label: label.trim(), amount: soloNumero(amount), custom: true }],
                   });
                   setLabel('');
                   setAmount('');
@@ -680,97 +475,89 @@ function Budget({
                 }}
               >
                 Agregar
-              </Button>
-            </Row>
-          </Card>
-        ) : (
-          <Button variant="secondary" onClick={() => setShowForm(true)}>
-            Agregar otro concepto
-          </Button>
-        )}
+              </button>
+            </div>
+          </div>
+        </Tarjeta>
+      ) : (
+        <button type="button" className="hz-boton-amarillo" onClick={() => setShowForm(true)}>
+          <Plus size={20} strokeWidth={3} aria-hidden /> Agregar concepto
+        </button>
+      )}
 
-        <Muted size={12.5}>
-          Consejo: deja al menos 10% del total ({money(result.suggestedEmergencyFund)}) como fondo de emergencia. Los
-          primeros tres meses casi nunca venden lo proyectado.
-        </Muted>
-      </div>
+      <Tip>
+        deja al menos {money(result.suggestedEmergencyFund)} (10% del total) como fondo de emergencia: los primeros tres
+        meses casi nunca venden lo proyectado.
+      </Tip>
+      <ColinasPie />
     </div>
   );
 }
 
 function FixedExpenses({
   state,
-  onBack,
   onPatch,
 }: {
   state: ProjectState;
-  onBack: () => void;
   onPatch: (patch: Partial<ProjectState>) => void;
 }) {
   const total = fixedExpensesTotal(state.fixed);
   const perDay = total / 30;
 
   return (
-    <div>
-      <ScreenHeader title="Gastos fijos mensuales" subtitle="Se pagan vendas o no" onBack={onBack} />
-      <div className="mrl-measure" style={{ padding: '10px 20px 30px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-        <div
-          style={{
-            borderRadius: RADIUS.card,
-            padding: 20,
-            background: 'var(--color-accent-2-600)',
-            color: 'var(--color-bg)',
-            boxShadow: 'var(--shadow-md)',
-          }}
-        >
-          <div style={{ fontSize: 11.5, fontWeight: 800, opacity: 0.9 }}>Total mensual</div>
-          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 30, marginTop: 4 }}>{money(total)}</div>
-          <div style={{ fontSize: 13, opacity: 0.9 }}>≈ {money(perDay)} por día de operación</div>
-        </div>
+    <div className="mrl-measure hz-pagina" style={{ paddingTop: 4 }}>
+      <p className="hz-intro">Registra tus gastos fijos para saber cuánto necesitas vender.</p>
 
-        <Card style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
-          {state.fixed.map((concept) => (
-            <Row key={concept.key} gap={10}>
-              <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600 }}>{concept.label}</span>
-              <span style={{ fontSize: 14, color: text(50) }}>$</span>
-              <input
-                inputMode="decimal"
-                value={concept.amount || ''}
-                onChange={(e) =>
-                  onPatch({
-                    fixed: state.fixed.map((c) =>
-                      c.key === concept.key ? { ...c, amount: Number(e.target.value.replace(/[^0-9.]/g, '')) || 0 } : c,
-                    ),
-                  })
-                }
-                aria-label={concept.label}
-                placeholder="0"
-                style={{
-                  width: 92,
-                  height: 44,
-                  textAlign: 'right',
-                  padding: '0 10px',
-                  borderRadius: RADIUS.pill,
-                  border: '1.5px solid var(--color-divider)',
-                  background: 'var(--color-surface)',
-                  fontSize: 16,
-                }}
-              />
-            </Row>
-          ))}
-        </Card>
+      <div className="hz-total hz-total-doble">
+        <div>
+          <Sticker n="monedas" size={44} />
+          <span>
+            <small>Total al mes</small>
+            <strong>{money(total)}</strong>
+          </span>
+        </div>
+        <div>
+          <Sticker n="dias" size={36} />
+          <span>
+            <small>Por día</small>
+            <strong>{money(perDay)}</strong>
+          </span>
+        </div>
       </div>
+
+      <div className="hz-gastos">
+        {state.fixed.map((concept) => {
+          const [Ico, color, pista] = GASTO_DEL_MES[concept.key] ?? [Tag, '#8a8478', 'Gasto que agregaste tú.'];
+          return (
+            <label key={concept.key} className="hz-gasto">
+              <Ico size={26} strokeWidth={2.2} color={color} fill={`${color}33`} aria-hidden />
+              <span className="hz-concepto-txt">
+                <b>{concept.label}</b>
+                <small>{pista}</small>
+              </span>
+              <Pesos
+                label={concept.label}
+                value={concept.amount}
+                onChange={(v) => onPatch({ fixed: state.fixed.map((c) => (c.key === concept.key ? { ...c, amount: v } : c)) })}
+              />
+            </label>
+          );
+        })}
+      </div>
+
+      <Tip>Usa un promedio de tus últimos recibos o el costo del contrato.</Tip>
+      <ColinasPie />
     </div>
   );
 }
 
 function Breakeven({
   state,
-  onBack,
+  onIrAGastos,
   onPatch,
 }: {
   state: ProjectState;
-  onBack: () => void;
+  onIrAGastos: () => void;
   onPatch: (patch: Partial<ProjectState>) => void;
 }) {
   const fixed = fixedExpensesTotal(state.fixed);
@@ -784,187 +571,101 @@ function Breakeven({
   });
   const suggested = menuAggregates(state.dishes, { subrecipes: state.subrecipes }).suggestedMargin;
 
+  const metas = state.ownerGoal > 0;
+  const datos = fixed > 0;
+  const irA = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
   return (
-    <div>
-      <ScreenHeader title="Punto de equilibrio" subtitle="Cuánto tienes que vender" onBack={onBack} />
-      <div className="mrl-measure" style={{ padding: '10px 20px 30px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-        <div
-          style={{
-            borderRadius: RADIUS.card,
-            padding: 20,
-            background: 'var(--color-accent)',
-            color: '#fff',
-            boxShadow: 'var(--shadow-md)',
-          }}
-        >
-          <div style={{ fontSize: 13, opacity: 0.92 }}>
-            Gastos fijos: {money(fixed)} al mes. Se pagan abras o no, vendas o no.
-          </div>
+    <div className="mrl-measure hz-pagina" style={{ paddingTop: 4 }}>
+      <Cabecera
+        sticker="clientes"
+        titulo="Cuántos clientes necesitas al día"
+        bajada="Te ayuda a saber cuántos clientes necesitas para cubrir tus gastos y cuánto vender para llegar a tu meta."
+        adorno="pl-taco"
+      />
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14, marginTop: 16 }}>
-            <div>
-              <div style={{ fontSize: 11.5, fontWeight: 800, opacity: 0.85 }}>Para no perder</div>
-              <div style={{ fontFamily: 'var(--font-heading)', fontSize: 28, lineHeight: 1.05, marginTop: 2 }}>
-                {money(be.dailySales)}
-              </div>
-              <div style={{ fontSize: 12.5, opacity: 0.9 }}>al día · {be.ticketsPerDay} tickets al día</div>
-            </div>
-            <div>
-              <div style={{ fontSize: 11.5, fontWeight: 800, opacity: 0.85 }}>
-                Para ganar {money(state.ownerGoal)}
-              </div>
-              <div style={{ fontFamily: 'var(--font-heading)', fontSize: 28, lineHeight: 1.05, marginTop: 2 }}>
-                {money(be.goalDailySales)}
-              </div>
-              <div style={{ fontSize: 12.5, opacity: 0.9 }}>al día · {be.goalTicketsPerDay} tickets al día</div>
-            </div>
-          </div>
+      <Pasos
+        pasos={[
+          { label: 'Tus metas', estado: metas ? 'hecho' : 'activo', onClick: irA('hz-metas') },
+          { label: 'Tus datos', estado: datos ? 'hecho' : metas ? 'activo' : 'pendiente', onClick: onIrAGastos },
+          { label: 'Resultado', estado: metas && datos ? 'activo' : 'pendiente', onClick: irA('hz-resultado') },
+        ]}
+      />
 
-          <div style={{ marginTop: 12, fontSize: 12.5, opacity: 0.9 }}>
-            {be.goalTicketsPerDay} tickets al día ≈ un cliente cada {be.minutesBetweenCustomers} minutos, en un turno de{' '}
-            {state.hours} horas.
+      <section className="hz-resultado" id="hz-resultado">
+        <div className="hz-resultado-cols">
+          <div>
+            <small>Para no perder:</small>
+            <strong>{be.ticketsPerDay}</strong>
+            <em>clientes al día</em>
           </div>
-          <div style={{ marginTop: 8, fontSize: 12.5, opacity: 0.85 }}>
-            Al mes: {money(be.monthlySales)} para no perder · {money(be.goalMonthlySales)} para tu meta.
+          <div>
+            <small>Para ganar {money(state.ownerGoal)} al mes:</small>
+            <strong>{be.goalTicketsPerDay}</strong>
+            <em>clientes al día</em>
           </div>
         </div>
+        <span className="hz-destello" aria-hidden />
+        {datos ? (
+          <p>
+            Eso es más o menos <b>1 cliente cada {be.minutesBetweenCustomers} minutos</b> en un turno de {state.hours}{' '}
+            horas.
+          </p>
+        ) : (
+          <>
+            <p>Todavía no anotas lo que pagas cada mes, así que aún no cuenta tu renta ni tus sueldos.</p>
+            <button type="button" className="hz-boton-negro" onClick={onIrAGastos}>
+              Anotar lo que pago cada mes
+            </button>
+          </>
+        )}
+      </section>
 
-        <Card style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-          <NumberField
+      <ListaDeCampos>
+        <div id="hz-metas">
+          <CampoGuiado
+            sticker="monedas"
             label="¿Cuánto quieres ganar tú al mes?"
+            pista="Escribe lo que te gustaría llevarte a casa."
             value={state.ownerGoal}
             onChange={(v) => onPatch({ ownerGoal: v })}
           />
-          <NumberField
-            label="Horas de operación al día"
-            value={state.hours}
-            onChange={(v) => onPatch({ hours: Math.max(1, Math.min(24, v || 8)) })}
-          />
-          <Switch
-            label="Cierro un día a la semana"
-            checked={state.closedOneDay}
-            onChange={(v) => onPatch({ closedOneDay: v })}
-          />
-          <Muted size={12}>
-            {state.closedOneDay
-              ? `Cerrar un día sube tu venta diaria de ${money(be.dailyAt30Days)} a ${money(be.dailyAt26Days)}.`
-              : `${be.days} días de venta al mes.`}
-          </Muted>
-
-          <div>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: text(62) }}>Ticket promedio</span>
-              <span style={{ fontSize: 13, fontWeight: 800 }}>{money(state.ticket)}</span>
-            </Row>
-            <input
-              className="mrl-rango"
-              type="range"
-              aria-label="Ticket promedio, en pesos"
-              min={80}
-              max={400}
-              step={5}
-              value={state.ticket}
-              onChange={(e) => onPatch({ ticket: Number(e.target.value) })}
-            />
-          </div>
-
-          <div>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: text(62) }}>Margen bruto</span>
-              <span style={{ fontSize: 13, fontWeight: 800 }}>{state.margin}%</span>
-            </Row>
-            <input
-              className="mrl-rango"
-              type="range"
-              aria-label="Margen bruto, en porcentaje"
-              min={40}
-              max={85}
-              value={state.margin}
-              onChange={(e) => onPatch({ margin: Number(e.target.value) })}
-            />
-            {suggested !== null ? <Muted size={12}>Tu costeador sugiere {suggested}%.</Muted> : null}
-          </div>
-
-          <div>
-            <ProgressBar pct={Math.min(100, (be.dailySales / Math.max(1, be.goalDailySales)) * 100)} />
-            <Muted size={11.5} style={{ marginTop: 6 }}>
-              De tu venta diaria objetivo, esta parte se va sólo en cubrir gastos fijos.
-            </Muted>
-          </div>
-        </Card>
-      </div>
-    </div>
-  );
-}
-
-
-/**
- * Una de las cuatro métricas de la portada: icono de color, cifra y pie.
- *
- * La inversión llega con `bajoCandado` en prueba: se ve la tarjeta, se ve su
- * rótulo y en lugar de la cifra dice qué la abre. Esconderla entera convertía
- * peor que enseñar que existe.
- */
-function TarjetaDeMetrica({ row }: { row: KeyResult }) {
-  return (
-    <div
-      style={{
-        padding: '13px 14px',
-        border: '1px solid var(--color-border)',
-        borderRadius: RADIUS.block,
-        background: 'var(--color-surface)',
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        gap: 7,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span
-          style={{
-            display: 'grid',
-            placeItems: 'center',
-            width: 26,
-            height: 26,
-            flex: 'none',
-            borderRadius: 8,
-            background: `var(--cat-${row.cat})`,
-            color: `var(--cat-${row.cat}-ink)`,
-          }}
-        >
-          <svg
-            width={15}
-            height={15}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-          >
-            <path d={row.d1} />
-            <path d={row.d2} />
-          </svg>
-        </span>
-        <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--color-text-2)', minWidth: 0 }}>{row.label}</span>
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-        {row.bajoCandado ? <Lock size={14} strokeWidth={2.6} style={{ flex: 'none', color: 'var(--color-text-2)' }} /> : null}
-        <span
-          style={{
-            fontFamily: 'var(--font-heading)',
-            fontSize: row.bajoCandado ? 15 : 21,
-            lineHeight: 1.1,
-            letterSpacing: '-.02em',
-            minWidth: 0,
-          }}
-        >
-          {row.value}
-        </span>
-      </div>
-
-      <span style={{ fontSize: 11.5, lineHeight: 1.35, color: 'var(--color-text-2)' }}>{row.foot}</span>
+        </div>
+        <CampoGuiado
+          sticker="reloj"
+          label="¿Cuántas horas abres al día?"
+          pista="Cuenta solo las horas en que vendes."
+          value={state.hours}
+          onChange={(v) => onPatch({ hours: Math.max(1, Math.min(24, v || 8)) })}
+        />
+        <InterruptorGuiado
+          sticker="dias"
+          label="Cierro un día a la semana"
+          pista={`Trabajas ${be.days} días al mes.`}
+          checked={state.closedOneDay}
+          onChange={(v) => onPatch({ closedOneDay: v })}
+        />
+        <CampoGuiado
+          sticker="ticket"
+          label="Gasto promedio por cliente"
+          pista={`Ejemplo: si un cliente gasta $120 en promedio, escribe 120.`}
+          prefijo="$"
+          value={state.ticket}
+          onChange={(v) => onPatch({ ticket: Math.max(1, v || 1) })}
+        />
+        <CampoGuiado
+          sticker="calculadora"
+          label="¿Cuánto te queda de cada venta?"
+          pista={
+            suggested !== null
+              ? `Lo que queda después de pagar ingredientes. Con tus platillos te queda ${suggested}%.`
+              : 'Lo que queda después de pagar ingredientes. En comida suele andar entre 60% y 70%.'
+          }
+          sufijo="%"
+          value={state.margin}
+          onChange={(v) => onPatch({ margin: Math.max(1, Math.min(95, v || 1)) })}
+        />
+      </ListaDeCampos>
     </div>
   );
 }

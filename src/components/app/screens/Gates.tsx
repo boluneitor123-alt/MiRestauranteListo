@@ -11,7 +11,7 @@ import { Button, Card, H, Muted, RADIUS, Row, text } from '@/components/ui';
 
 const BENEFITS = [
   'Tu ruta completa: 14 módulos y 90 tareas en orden',
-  'Costeador ilimitado con sub-recetas y merma',
+  'Pon precio a todos tus platillos, con bases, salsas y merma',
   'Mi Menú con food cost ponderado y clasificación',
   'Presupuesto de apertura con subconceptos',
   'Punto de equilibrio con tu meta de ganancia',

@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { CircleHelp, Lightbulb, Lock, Plus, Search } from 'lucide-react';
+import { ChevronRight, Lightbulb, Lock, Plus, Search } from 'lucide-react';
 import { dishMetrics, type DishMetrics } from '@/domain/costing';
 import { menuAggregates } from '@/domain/aggregates';
 import { subrecipeUnitCost, subrecipeBatchCost } from '@/domain/costing';
 import {
   ANCHOR_MAX,
   matchesSemaphoreFilter,
+  semaphoreLevel,
   semaphoreVerdict,
   type SemaphoreFilter,
 } from '@/domain/semaphore';
@@ -16,11 +17,10 @@ import { alcanceDe, avisoDeTope, sePuedeGuardarOtro, type AccessLevel } from '@/
 import type { Capabilities } from '@/domain/access';
 import type { ProjectState } from '@/domain/projectState';
 import type { Dish } from '@/domain/types';
-import { FilaDePlatillo } from '@/components/app/costeador/FilaDePlatillo';
-import { Button, Card, EmptyState, H, Muted, Pill, RADIUS, Row, text } from '@/components/ui';
+import { Cabecera, Sticker, Volver, dibujoDePlatillo } from '@/components/app/herramientas/Piezas';
+import { ColinasPie } from '@/components/app/ruta/Escena';
+import { Button, Card, EmptyState, H, Muted, RADIUS, Row } from '@/components/ui';
 import { PlanDeAccion, PlanTeaser } from '@/components/app/costeador/PlanDeAccion';
-import { Chrome } from '@/components/app/inicio/Chrome';
-import { Encabezado } from '@/components/app/inicio/Encabezado';
 
 export type CostView = 'platillos' | 'menu' | 'subrecetas';
 
@@ -42,6 +42,7 @@ export function Costeador({
   onOpenAlerts,
   onOpenProject,
   onOpenGuide,
+  onVolver,
   hasAlerts,
 }: {
   state: ProjectState;
@@ -62,16 +63,15 @@ export function Costeador({
   onOpenProject: () => void;
   /** Abre las preguntas frecuentes, que son la guía del costeo. */
   onOpenGuide: () => void;
+  /** «← Mis números». */
+  onVolver: () => void;
   /** Hay una alerta que merece el punto naranja de la campana. */
   hasAlerts: boolean;
 }) {
   const [query, setQuery] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [typeFilter, setTypeFilter] = useState<'todo' | 'platillos' | 'subrecetas'>('todo');
   const [colorFilter, setColorFilter] = useState<SemaphoreFilter>('todos');
 
   const ctx = { subrecipes: state.subrecipes };
-  const aggregates = menuAggregates(state.dishes, ctx);
 
   const rows = state.dishes
     .map((dish) => ({ dish, metrics: dishMetrics(dish, ctx, { targetFoodCost: state.fcTarget }) }))
@@ -79,238 +79,96 @@ export function Costeador({
     .filter((row) => matchesSemaphoreFilter(row.metrics.foodCostRounded, colorFilter));
 
   const limitNotice = avisoDeTope(level, 'platillos', state.dishes.length);
+  const puedeCrear = alcanceDe(level, 'costeador:platillos') === 'abierto';
+  const nuevo = () => (sePuedeGuardarOtro(level, 'platillos', state.dishes.length) ? onNewDish() : onOpenPaywall());
 
   return (
-    <div className="mrl-measure" style={{ padding: '18px 20px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-      <Chrome
-        initial={(state.profile.name || 'T').trim().slice(0, 1).toUpperCase()}
-        hasAlerts={hasAlerts}
-        marca="Costeador"
-        icono={
-          <span
-            style={{
-              display: 'grid',
-              placeItems: 'center',
-              width: 34,
-              height: 34,
-              flex: 'none',
-              borderRadius: 10,
-              background: 'var(--cat-numeros)',
-              color: 'var(--cat-numeros-ink)',
-            }}
-          >
-            <svg width={19} height={19} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <rect x="4" y="2.5" width="16" height="19" rx="2.5" />
-              <path d="M8 7h8M8 11.5h.01M12 11.5h.01M16 11.5h.01M8 15.5h.01M12 15.5h.01M16 15.5v3M8 18.5h4" />
-            </svg>
-          </span>
-        }
-        onOpenAlerts={onOpenAlerts}
-        onOpenProfile={onOpenProfile}
+    <div className="mrl-measure hz-pagina" style={{ paddingTop: 10 }}>
+      <Volver label="Mis números" onClick={onVolver} />
+
+      <Cabecera
+        sticker="pl-taco"
+        titulo="Pon precio a tus platillos"
+        bajada="Aquí ves cuánto te cuesta cada platillo y cuánto te conviene cobrar."
+        adorno="calculadora"
       />
 
-      <Encabezado
-        titulo="Costeador de platillos"
-        bajada="Calcula el costo real y define precios con ganancia."
-        proyecto={state.project.name}
-        onOpenProject={onOpenProject}
-      />
+      <div className="hz-como">
+        <Sticker n="ticket" size={30} />
+        <p>
+          <b>Paso 1:</b> elige un platillo. <b>Paso 2:</b> agrega ingredientes. <b>Paso 3:</b> te sugiero un precio.
+        </p>
+      </div>
 
-      <button
-        type="button"
-        onClick={onOpenGuide}
-        style={{
-          justifySelf: 'start',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          height: 44,
-          paddingInline: 15,
-          border: '1px solid var(--color-accent-300)',
-          borderRadius: RADIUS.control,
-          background: 'var(--color-accent-100)',
-          color: 'var(--color-accent-900)',
-          cursor: 'pointer',
-          fontFamily: 'var(--font-body)',
-          fontSize: 13.5,
-          fontWeight: 700,
-        }}
-      >
-        <CircleHelp size={16} strokeWidth={2.4} style={{ flex: 'none' }} />
-        Ver guía
-      </button>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        {/*
-          Con 200px de mínimo las tres pestañas y el botón caben juntos en un
-          teléfono de 430; en uno de 360 el botón se va a su propio renglón en
-          lugar de dejar las pestañas en 43px de ancho.
-        */}
-        <div style={{ flex: 1, minWidth: 200, display: 'flex', gap: 8 }}>
-          {(
-            [
-              ['platillos', 'Platillos'],
-              ['menu', 'Mi menú'],
-              ['subrecetas', 'Subrecetas'],
-            ] as Array<[CostView, string]>
-          ).map(([id, label]) => {
-            const on = view === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onChangeView(id)}
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  height: 46,
-                  padding: '0 8px',
-                  borderRadius: RADIUS.control,
-                  cursor: 'pointer',
-                  fontFamily: 'var(--font-body)',
-                  fontSize: 14,
-                  fontWeight: 700,
-                  whiteSpace: 'nowrap',
-                  background: on ? 'var(--color-accent-200)' : 'var(--color-surface)',
-                  color: on ? 'var(--color-accent-900)' : 'var(--color-text-2)',
-                  border: `1px solid ${on ? 'var(--color-accent-300)' : 'var(--color-border)'}`,
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-        {/*
-          Con la prueba vencida el botón no aparece. Antes se quedaba y llevaba
-          al pago: ofrecer crear algo que no se va a poder guardar es una
-          promesa que la app no cumple.
-        */}
-        {alcanceDe(level, 'costeador:platillos') === 'abierto' ? (
-          <button
-            type="button"
-            onClick={() => (sePuedeGuardarOtro(level, 'platillos', state.dishes.length) ? onNewDish() : onOpenPaywall())}
-            style={{
-              flex: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              height: 46,
-              paddingInline: 18,
-              border: 'none',
-              borderRadius: RADIUS.control,
-              background: 'var(--color-text)',
-              color: 'var(--color-surface)',
-              cursor: 'pointer',
-              fontFamily: 'var(--font-heading)',
-              fontSize: 15,
-              letterSpacing: '-.01em',
-            }}
-          >
-            <Plus size={17} strokeWidth={3} style={{ flex: 'none' }} />
-            Nuevo platillo
+      <div className="hz-tabs" role="group" aria-label="Pon precio a tus platillos">
+        {(
+          [
+            ['platillos', 'Mis platillos'],
+            ['menu', 'Mi menú'],
+            ['subrecetas', 'Bases y salsas'],
+          ] as Array<[CostView, string]>
+        ).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={view === id} onClick={() => onChangeView(id)}>
+            {label}
           </button>
-        ) : null}
+        ))}
       </div>
 
       {view === 'platillos' ? (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
-            <Kpi label="Platillos" value={String(state.dishes.length)} />
-            <Kpi label="Food cost promedio" value={pct(aggregates.averageFoodCost)} />
-            <Kpi label="Precio promedio" value={aggregates.averagePrice === null ? '—' : money(aggregates.averagePrice)} />
-          </div>
+          {/*
+            Con la prueba vencida el botón no aparece. Antes se quedaba y llevaba
+            al pago: ofrecer crear algo que no se va a poder guardar es una
+            promesa que la app no cumple.
+          */}
+          {puedeCrear ? (
+            <button type="button" className="hz-boton-amarillo" onClick={nuevo}>
+              <Plus size={20} strokeWidth={3} aria-hidden /> Nuevo platillo
+            </button>
+          ) : null}
 
           {limitNotice ? (
-            <Card style={{ background: 'var(--color-accent-100)', padding: 14 }}>
-              <Muted size={13} style={{ color: 'var(--color-accent-900)' }}>
-                {limitNotice}
-              </Muted>
-            </Card>
+            <div className="hz-prueba">
+              <b>Tu periodo de prueba</b>
+              <small>{limitNotice}</small>
+              <button type="button" onClick={onOpenPaywall}>
+                Desbloquear todos los platillos →
+              </button>
+            </div>
           ) : null}
 
-          <Row style={{ justifyContent: 'space-between' }}>
-            <H size={18}>Platillos guardados</H>
-            <button
-              type="button"
-              onClick={() => setSearchOpen((v) => !v)}
-              aria-label="Buscar"
-              style={{
-                width: 44,
-                height: 44,
-                flex: 'none',
-                display: 'grid',
-                placeItems: 'center',
-                border: 'none',
-                background: 'transparent',
-                cursor: 'pointer',
-                padding: 0,
-              }}
-            >
-              <Search size={19} strokeWidth={2.6} color="var(--color-text)" />
-            </button>
-          </Row>
+          {state.dishes.length ? (
+            <>
+              <label className="hz-buscar">
+                <Search size={18} strokeWidth={2.6} aria-hidden />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar un platillo..." aria-label="Buscar un platillo" />
+              </label>
 
-          {searchOpen ? (
-            <Row gap={8}>
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar por nombre"
-                style={{
-                  flex: 1, minWidth: 0,
-                  height: 44,
-                  padding: '0 16px',
-                  borderRadius: RADIUS.pill,
-                  border: '1.5px solid var(--color-divider)',
-                  background: 'var(--color-surface)',
-                  fontSize: 16,
-                }}
-              />
-              <Pill onClick={() => setQuery('')}>Limpiar</Pill>
-            </Row>
+              <div className="hz-filtros" role="group" aria-label="Filtrar por cómo va el precio">
+                {(
+                  [
+                    ['todos', 'Todos', ''],
+                    ['saludable', 'Bien', COLOR_DE_ESTADO.saludable],
+                    ['revisar', 'Revisar', COLOR_DE_ESTADO.revisar],
+                    ['peligroso', 'Peligro', COLOR_DE_ESTADO.peligroso],
+                  ] as Array<[SemaphoreFilter, string, string]>
+                ).map(([id, label, color]) => (
+                  <button key={id} type="button" aria-pressed={colorFilter === id} onClick={() => setColorFilter(id)}>
+                    {color ? <span className="hz-punto" style={{ background: color }} /> : null}
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
           ) : null}
 
-          <div style={{ display: 'flex', gap: 8, overflowX: 'auto' }}>
-            {(
-              [
-                ['todo', 'Todo'],
-                ['platillos', 'Platillos principales'],
-                ['subrecetas', 'Sub-recetas'],
-              ] as Array<['todo' | 'platillos' | 'subrecetas', string]>
-            ).map(([id, label]) => (
-              <Pill key={id} selected={typeFilter === id} onClick={() => setTypeFilter(id)}>
-                {label}
-              </Pill>
-            ))}
-          </div>
+          {/* El potencial de la carta se anuncia aquí y se abre en Mi menú. */}
+          {alcanceDe(level, 'costeador:menu') !== 'cerrado' ? <PlanTeaser state={state} onOpen={() => onChangeView('menu')} /> : null}
 
-          <div style={{ display: 'flex', gap: 8, overflowX: 'auto' }}>
-            {(
-              [
-                ['todos', 'Todos'],
-                ['saludable', 'Saludables'],
-                ['revisar', 'En riesgo'],
-                ['peligroso', 'Peligrosos'],
-              ] as Array<[SemaphoreFilter, string]>
-            ).map(([id, label]) => (
-              <Pill key={id} selected={colorFilter === id} onClick={() => setColorFilter(id)}>
-                {label}
-              </Pill>
-            ))}
-          </div>
-
-          {/* El potencial de la carta se anuncia aquí y se abre en Mi Menú. */}
-          {alcanceDe(level, 'costeador:menu') !== 'cerrado' && typeFilter !== 'subrecetas' ? (
-            <PlanTeaser state={state} onOpen={() => onChangeView('menu')} />
-          ) : null}
-
-          {typeFilter === 'subrecetas' ? (
-            <SubrecipeList state={state} level={level} onOpen={onOpenSubrecipe} onNew={onNewSubrecipe} />
-          ) : rows.length ? (
+          {rows.length ? (
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
               {rows.map(({ dish, metrics }) => (
-                <FilaDePlatillo key={dish.id} dish={dish} metrics={metrics} onOpen={() => onOpenDish(dish.id)} />
+                <TarjetaDePlatillo key={dish.id} dish={dish} metrics={metrics} onOpen={() => onOpenDish(dish.id)} />
               ))}
               <TipDelAncla rows={rows} />
             </div>
@@ -321,21 +179,12 @@ export function Costeador({
               action={<Button variant="secondary" height={44} onClick={() => setQuery('')}>Limpiar</Button>}
             />
           ) : state.dishes.length ? (
-            <EmptyState
-              title="Ningún platillo cae en ese filtro"
-              body="Cambia el filtro de semáforo para ver el resto de tu carta."
-            />
+            <EmptyState title="Ningún platillo cae en ese filtro" body="Cambia el filtro para ver el resto de tu carta." />
           ) : (
             <EmptyState
-              title="Todavía no costeas nada"
+              title="Todavía no le pones precio a nada"
               body="Empieza por tus platillos estrella: son los que van a mover tu venta."
-              action={
-                alcanceDe(level, 'costeador:platillos') === 'abierto' ? (
-                  <Button height={44} onClick={onNewDish}>
-                    Costear mi primer platillo
-                  </Button>
-                ) : undefined
-              }
+              action={puedeCrear ? <Button height={44} onClick={onNewDish}>Ponerle precio a mi primer platillo</Button> : undefined}
             />
           )}
         </>
@@ -352,15 +201,56 @@ export function Costeador({
           </>
         ) : (
           <LockedView
-            title="Mi Menú se abre con el pago único"
-            body="Tu carta completa con food cost ponderado, utilidad promedio y la sugerencia de cómo acomodarla."
+            title="Mi menú se abre con el pago único"
+            body="Tu carta completa: cuánto se va en ingredientes, cuánto te queda en promedio y la sugerencia de cómo acomodarla."
             onOpenPaywall={onOpenPaywall}
           />
         )
       ) : null}
 
       {view === 'subrecetas' ? <SubrecipeList state={state} level={level} onOpen={onOpenSubrecipe} onNew={onNewSubrecipe} /> : null}
+      <ColinasPie />
     </div>
+  );
+}
+
+const COLOR_DE_ESTADO = {
+  saludable: '#3fa34d',
+  revisar: '#e0a106',
+  peligroso: '#d4442c',
+  'sin-precio': '#9a958c',
+} as const;
+const NOMBRE_DE_ESTADO = { saludable: 'Bien', revisar: 'Revisar', peligroso: 'Peligro', 'sin-precio': 'Sin precio' } as const;
+
+/** Un platillo en la lista: su dibujo, su nombre con el punto de cómo va y las tres cifras que importan. */
+function TarjetaDePlatillo({ dish, metrics, onOpen }: { dish: Dish; metrics: DishMetrics; onOpen: () => void }) {
+  const nivel = semaphoreLevel(metrics.foodCostRounded);
+  const teDeja = metrics.suggestedPrice - metrics.costPerPortion;
+  return (
+    <button type="button" className="hz-platillo" onClick={onOpen} aria-label={`${dish.name}: ${NOMBRE_DE_ESTADO[nivel]}`}>
+      <Sticker n={dibujoDePlatillo(dish.name, dish.section)} size={56} />
+      <span className="hz-platillo-cuerpo">
+        <span className="hz-platillo-nombre">
+          <b>{dish.name}</b>
+          <span className="hz-punto" style={{ background: COLOR_DE_ESTADO[nivel] }} title={NOMBRE_DE_ESTADO[nivel]} />
+        </span>
+        <span className="hz-cifras">
+          <span>
+            <small>Te cuesta</small>
+            <b>{money2(metrics.costPerPortion)}</b>
+          </span>
+          <span>
+            <small>Podrías venderlo en</small>
+            <b>{money(metrics.suggestedPrice)}</b>
+          </span>
+          <span>
+            <small>Te deja</small>
+            <b style={{ color: '#2f8a3a' }}>{money2(teDeja)}</b>
+          </span>
+        </span>
+      </span>
+      <ChevronRight size={20} strokeWidth={2.8} aria-hidden style={{ flex: 'none' }} />
+    </button>
   );
 }
 
@@ -422,21 +312,7 @@ function SubrecipeList({
           }}
         >
           <Row gap={12}>
-            <span
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: RADIUS.pill,
-                background: 'var(--color-accent-2-100)',
-                color: 'var(--color-accent-2-700)',
-                display: 'grid',
-                placeItems: 'center',
-                fontWeight: 800,
-                flexShrink: 0,
-              }}
-            >
-              {sub.name.slice(0, 1).toUpperCase()}
-            </span>
+            <Sticker n="pl-salsa" size={46} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 14.5, fontWeight: 700 }}>{sub.name}</div>
               <Muted size={12}>
@@ -450,9 +326,9 @@ function SubrecipeList({
         </button>
       ))}
       {alcanceDe(level, 'costeador:subrecetas') === 'abierto' ? (
-        <Button variant="success" onClick={onNew}>
-          Nueva sub-receta
-        </Button>
+        <button type="button" className="hz-boton-amarillo" onClick={onNew}>
+          <Plus size={20} strokeWidth={3} aria-hidden /> Nueva base o salsa
+        </button>
       ) : null}
     </div>
   );

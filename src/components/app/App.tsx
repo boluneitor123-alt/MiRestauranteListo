@@ -35,12 +35,12 @@ export type Tab = 'inicio' | 'ruta' | 'cursos' | 'costeador' | 'numeros' | 'mas'
 
 /**
  * La barra de abajo de la variante 3: la app se centra en la ruta y los
- * cursos; las calculadoras viven en Herramientas (Números y Costeador).
+ * cursos; las calculadoras viven en Mis números (Cuentas claras y Pon precio a tus platillos).
  */
 const TABS: Array<{ id: Tab; label: string; ico: string; tambien?: Tab[] }> = [
   { id: 'ruta', label: 'Mi ruta', ico: 'ruta', tambien: ['inicio'] },
   { id: 'cursos', label: 'Certificaciones', ico: 'cursos' },
-  { id: 'numeros', label: 'Herramientas', ico: 'herramientas', tambien: ['costeador'] },
+  { id: 'numeros', label: 'Mis números', ico: 'herramientas', tambien: ['costeador'] },
   { id: 'mas', label: 'Mi cuenta', ico: 'cuenta' },
 ];
 
@@ -500,14 +500,6 @@ export function App() {
     if (!accessReady && tab !== 'mas') return <ValidandoAcceso />;
 
     const vista: Tab = tab === 'inicio' ? 'ruta' : tab;
-    const herramientas = (activa: 'numeros' | 'costeador') => (
-      <div className="mrl-measure" style={{ padding: '16px 20px 0' }}>
-        <div className="v3-seg" role="group" aria-label="Herramientas">
-          <button type="button" aria-pressed={activa === 'numeros'} onClick={() => { setTab('numeros'); setNumbersView('home'); scrollTop(); }}>Números</button>
-          <button type="button" aria-pressed={activa === 'costeador'} onClick={() => { setTab('costeador'); scrollTop(); }}>Costeador</button>
-        </div>
-      </div>
-    );
     switch (vista) {
       case 'ruta':
         return (
@@ -617,8 +609,6 @@ export function App() {
 
       case 'costeador':
         return (
-          <>
-          {herramientas('costeador')}
           <Costeador
             state={state}
             view={costView}
@@ -629,6 +619,11 @@ export function App() {
             onNewDish={() => openDish()}
             onOpenSubrecipe={openSubrecipe}
             onNewSubrecipe={() => openSubrecipe()}
+            onVolver={() => {
+              setTab('numeros');
+              setNumbersView('home');
+              scrollTop();
+            }}
             onOpenPaywall={() => setScreen('paywall')}
             onOpenProfile={() => {
               setTab('mas');
@@ -654,13 +649,10 @@ export function App() {
             onUpdate={update}
             onFlash={flash}
           />
-          </>
         );
 
       case 'numeros':
         return (
-          <>
-          {herramientas('numeros')}
           <Numeros
             state={state}
             view={numbersView}
@@ -678,9 +670,9 @@ export function App() {
               setSubScreen('alertas');
               scrollTop();
             }}
-            onOpenProject={() => {
-              setTab('mas');
-              setSubScreen('proyecto');
+            onIrACosteador={() => {
+              setTab('costeador');
+              setCostView('platillos');
               scrollTop();
             }}
             hasAlerts={hasAlerts}
@@ -689,7 +681,6 @@ export function App() {
             onPrint={() => window.open('/print/resumen-financiero', '_blank', 'noopener')}
             onFlash={flash}
           />
-          </>
         );
 
       case 'mas':

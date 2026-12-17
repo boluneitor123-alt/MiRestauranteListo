@@ -77,7 +77,7 @@ export function DeliveryCalculator({
   const campos: { key: keyof DeliveryInput; label: string; hint: string }[] = [
     { key: 'appPrice', label: 'Precio en la app', hint: 'Lo que paga el cliente dentro de Rappi o UberEats.' },
     { key: 'counterPrice', label: 'Precio en tu mostrador', hint: 'El precio del mismo platillo en tu local.' },
-    { key: 'cost', label: 'Costo del platillo', hint: 'El que te da el Costeador, sin empaque.' },
+    { key: 'cost', label: 'Costo del platillo', hint: 'El que te da Pon precio a tus platillos, sin empaque.' },
     { key: 'packaging', label: 'Empaque por pedido', hint: 'Envase, tapa, bolsa, servilletas, cubiertos y salsas.' },
     { key: 'commissionPct', label: 'Comisión de la app (%)', hint: 'La de tu contrato. En México suele ir de 20% a 30%.' },
     { key: 'ordersPerDay', label: 'Pedidos de app al día', hint: 'Para calcular el impacto al mes.' },

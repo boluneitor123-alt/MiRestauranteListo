@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleCheck, Copy, Plus, Printer, Save, Trash2, TriangleAlert } from 'lucide-react';
+import { ColinasPie } from '../ruta/Escena';
+import { Sticker, Volver, dibujoDePlatillo } from '../herramientas/Piezas';
 import {
   dishMetrics,
   ingredientCost,
@@ -9,12 +11,12 @@ import {
   nextFoodCostTarget,
   yieldPct,
 } from '@/domain/costing';
-import { semaphoreLevel, semaphoreNeedlePct, semaphoreVerdict, SEMAPHORE_LEGEND } from '@/domain/semaphore';
+import { semaphoreLevel } from '@/domain/semaphore';
 import { money, money2, parseNumber, pct } from '@/domain/format';
 import { MENU_SECTIONS, POPULARITY_LABELS, type Dish, type Ingredient, type Popularity } from '@/domain/types';
 import { UNIT_OPTIONS, type UnitCode } from '@/domain/units';
 import type { ProjectState } from '@/domain/projectState';
-import { Button, Card, H, InfoButton, Muted, Pill, RADIUS, Row, ScreenHeader, text } from '@/components/ui';
+import { Button, H, InfoButton, Muted, RADIUS, text } from '@/components/ui';
 
 const SEMAPHORE_COLOR = {
   saludable: 'var(--color-accent-2-700)',
@@ -39,6 +41,10 @@ const INFO: Record<string, [string, string]> = {
     'El precio que necesitarías para alcanzar tu food cost objetivo con el costo actual. Úsalo como piso y luego compáralo con el mercado.',
   ],
   merma: ['Merma', 'Lo que se desperdicia al limpiar o porcionar. Si compras 1 kg y aprovechas 900 g, tu merma es 10%.'],
+  delivery: [
+    'Precio en apps de delivery',
+    'Las apps se quedan con una comisión de cada pedido. Este precio te deja lo mismo que tu precio sugerido de mostrador después de pagarla. Revisa también los cargos e impuestos de tu app.',
+  ],
 };
 
 /** Detalle y editor del platillo (README § 1.7). */
@@ -77,499 +83,335 @@ export function DishEditor({
       ingredients: d.ingredients.map((i) => (i.id === id ? { ...i, ...patch } : i)),
     }));
 
+  const comision = dish.deliveryCommission ?? 28;
+  const comisiones = Array.from(new Set([15, 20, 25, 28, 30, 35, comision])).sort((a, b) => a - b);
+  const VEREDICTO = {
+    saludable: ['¡Vas muy bien!', 'Tu precio está dentro de tu objetivo de costo.'],
+    revisar: ['Puedes mejorar tu precio', 'Tus ingredientes representan más de lo que habías planeado.'],
+    peligroso: ['Cuidado con este platillo', 'Tu costo es demasiado alto respecto a tu precio de venta.'],
+    'sin-precio': ['Escribe tu precio', 'Pon el precio al que lo vendes y te digo si está bien.'],
+  } as const;
+
   return (
     <div>
-      <ScreenHeader
-        title="Costeador de Platillos"
-        subtitle="Calcula y define precios rentables"
-        onBack={onBack}
-        tone="accent"
-        action={<InfoButton onClick={() => setInfo('foodCost')} />}
-      />
+      <div className="mrl-measure hz-pagina" style={{ paddingTop: 10 }}>
+        <Volver label="Pon precio a tus platillos" onClick={onBack} />
 
-      <div className="mrl-measure" style={{ padding: '16px 20px 32px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
-        <Row gap={14}>
-          <span
-            style={{
-              width: 54,
-              height: 54,
-              borderRadius: RADIUS.pill,
-              background: 'var(--color-accent-100)',
-              color: 'var(--color-accent-800)',
-              display: 'grid',
-              placeItems: 'center',
-              fontWeight: 800,
-              fontSize: 20,
-              flexShrink: 0,
-            }}
-          >
-            {dish.name.slice(0, 1).toUpperCase()}
-          </span>
+        <div className="hz-cab-fila" style={{ paddingRight: 40 }}>
+          <Sticker n={dibujoDePlatillo(dish.name, dish.section)} size={62} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <input
+              className="hz-nombre"
               value={dish.name}
               onChange={(e) => setField('name', e.target.value)}
               aria-label="Nombre del platillo"
-              style={{
-                width: '100%',
-                border: 'none',
-                background: 'transparent',
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 800,
-                fontSize: 19,
-                padding: 0,
-              }}
             />
-            <Muted size={12.5}>
+            <small className="hz-gris">
               Porción estándar · {dish.ingredients.length} ingredientes
-            </Muted>
+            </small>
           </div>
-        </Row>
+          <span className="hz-destello" style={{ right: 6, top: 2 }} aria-hidden />
+        </div>
 
-        <div>
-          <H size={16}>Ingredientes</H>
-          <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
+        <div className="hz-tip" style={{ background: '#fff6dc' }}>
+          <Sticker n="chef" size={30} />
+          <p>Llena tus ingredientes y yo te propongo un precio.</p>
+        </div>
+
+        <section style={{ display: 'grid', gap: 8 }}>
+          <h2 className="hz-h2">Ingredientes</h2>
+          <div className="hz-gastos">
             {dish.ingredients.map((ingredient) => {
               const open = openIngredient === ingredient.id;
               const unitPrice = ingredientUnitPrice(ingredient, ctx);
-              const sub = ingredient.subrecipeId
-                ? state.subrecipes.find((s) => s.id === ingredient.subrecipeId)
-                : undefined;
+              const sub = ingredient.subrecipeId ? state.subrecipes.find((x) => x.id === ingredient.subrecipeId) : undefined;
+              const compra = ingredient.buyQty ?? 0;
+              const aprovechable = compra * yieldPct(ingredient.waste);
 
               return (
-                <Card key={ingredient.id} radius={RADIUS.block} style={{ padding: 12 }}>
-                  <Row gap={10}>
-                    <input
-                      value={ingredient.name}
-                      onChange={(e) => setIngredient(ingredient.id, { name: e.target.value })}
-                      aria-label="Nombre del ingrediente"
-                      style={{
-                        flex: 1, minWidth: 0,
-                        height: 44,
-                        padding: '0 14px',
-                        borderRadius: RADIUS.small,
-                        border: 'none',
-                        background: 'var(--color-neutral-200)',
-                        fontSize: 16,
-                      }}
-                    />
-                    <span style={{ fontSize: 15, fontWeight: 700 }}>{money2(ingredientCost(ingredient, ctx))}</span>
-                    <button
-                      type="button"
-                      onClick={() => setOpenIngredient(open ? null : ingredient.id)}
-                      aria-label="Ver detalle"
-                      style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 2 }}
-                    >
-                      <ChevronDown
-                        size={18}
-                        strokeWidth={2.6}
-                        color={text(45)}
-                        style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}
-                      />
-                    </button>
-                  </Row>
-                  <Muted size={12} style={{ marginTop: 6 }}>
-                    Cantidad: {ingredient.qty} {ingredient.unit} · Precio unitario: {money2(unitPrice)} por{' '}
-                    {ingredient.unit}
-                  </Muted>
+                <div key={ingredient.id} className="hz-ingrediente">
+                  <button type="button" className="hz-ingrediente-cab" aria-expanded={open} onClick={() => setOpenIngredient(open ? null : ingredient.id)}>
+                    <span className="hz-concepto-txt">
+                      <b>{ingredient.name || 'Ingrediente sin nombre'}</b>
+                      <small>
+                        {ingredient.qty} {ingredient.unit} · {money2(unitPrice)} por {ingredient.unit}
+                      </small>
+                    </span>
+                    <span className="hz-concepto-monto">{money2(ingredientCost(ingredient, ctx))}</span>
+                    <ChevronDown size={18} strokeWidth={2.8} aria-hidden style={{ flex: 'none', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
+                  </button>
 
                   {open ? (
-                    <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, animation: 'mrlUp .2s ease both' }}>
-                      <NumberField
-                        label="Cantidad que usas en la receta"
-                        value={ingredient.qty}
-                        onChange={(v) => setIngredient(ingredient.id, { qty: v })}
-                      />
-                      <SelectField
-                        label="Unidad de medida"
-                        value={ingredient.unit}
-                        onChange={(v) => setIngredient(ingredient.id, { unit: v })}
-                      />
+                    <div className="hz-ingrediente-cuerpo">
+                      <label className="hz-pregunta">
+                        <b>¿Cómo se llama?</b>
+                        <span className="hz-input">
+                          <input value={ingredient.name} onChange={(e) => setIngredient(ingredient.id, { name: e.target.value })} aria-label="Nombre del ingrediente" />
+                        </span>
+                      </label>
+                      <div className="hz-pregunta">
+                        <b>¿Cuánto usas en un platillo?</b>
+                        <div className="hz-dos">
+                          <NumeroSuelto value={ingredient.qty} onChange={(v) => setIngredient(ingredient.id, { qty: v })} label="Cantidad que usas" />
+                          <Unidad value={ingredient.unit} onChange={(v) => setIngredient(ingredient.id, { unit: v })} label="Unidad que usas" />
+                        </div>
+                        <small>Ejemplo: 70 gramos de carne para preparar un taco.</small>
+                      </div>
 
                       {sub ? (
-                        <Muted size={12.5} style={{ background: 'var(--color-accent-2-100)', padding: 12, borderRadius: RADIUS.small }}>
-                          Sub-receta · costo tomado de tu receta base ({sub.name}).
-                        </Muted>
+                        <small className="hz-aviso">Es una base o salsa: su costo sale de tu receta de {sub.name}.</small>
                       ) : (
                         <>
-                          <NumberField
-                            label="Precio que pagas por la compra ($)"
-                            value={ingredient.buyPrice ?? 0}
-                            onChange={(v) => setIngredient(ingredient.id, { buyPrice: v })}
-                          />
-                          <NumberField
-                            label="Cantidad que viene en esa compra"
-                            value={ingredient.buyQty ?? 0}
-                            onChange={(v) => setIngredient(ingredient.id, { buyQty: v })}
-                          />
-                          <SelectField
-                            label="Unidad de medida de la compra"
-                            value={ingredient.buyUnit ?? ingredient.unit}
-                            onChange={(v) => setIngredient(ingredient.id, { buyUnit: v })}
-                          />
-                          <Row gap={8}>
-                            <span style={{ flex: 1, minWidth: 0 }}>
-                              <NumberField
-                                label="Merma: lo que se desperdicia (%)"
-                                value={ingredient.waste ?? 0}
-                                onChange={(v) => setIngredient(ingredient.id, { waste: v })}
-                              />
-                            </span>
-                            <InfoButton onClick={() => setInfo('merma')} />
-                          </Row>
-                          <Muted size={12}>
-                            Te queda {Math.round(yieldPct(ingredient.waste) * 100)}% aprovechable después de limpiar.
-                          </Muted>
-                          <Muted size={12}>
-                            Precio unitario ya con la merma: {money2(unitPrice)} por {ingredient.unit}.
-                          </Muted>
+                          <div className="hz-pregunta">
+                            <b>¿Cuánto te cuesta comprarlo?</b>
+                            <NumeroSuelto prefijo="$" value={ingredient.buyPrice ?? 0} onChange={(v) => setIngredient(ingredient.id, { buyPrice: v })} label="Precio de la compra" />
+                            <small>Lo que pagas al proveedor por la compra completa, en pesos.</small>
+                          </div>
+                          <div className="hz-pregunta">
+                            <b>¿Cuánto trae esa compra?</b>
+                            <div className="hz-dos">
+                              <NumeroSuelto value={compra} onChange={(v) => setIngredient(ingredient.id, { buyQty: v })} label="Cantidad de la compra" />
+                              <Unidad value={ingredient.buyUnit ?? ingredient.unit} onChange={(v) => setIngredient(ingredient.id, { buyUnit: v })} label="Unidad de la compra" />
+                            </div>
+                            <small>Ejemplo: un kilo equivale a 1,000 gramos. Usa la misma unidad que en tu receta.</small>
+                          </div>
+                          <div className="hz-pregunta">
+                            <b>¿Qué porcentaje se desperdicia?</b>
+                            <NumeroSuelto sufijo="%" value={ingredient.waste ?? 0} onChange={(v) => setIngredient(ingredient.id, { waste: v })} label="Merma" />
+                            <small>Lo que pierdes al limpiar, cortar o preparar el ingrediente.</small>
+                          </div>
+                          <div className="hz-resumen-ing">
+                            <span>Cantidad aprovechable</span>
+                            <b>
+                              {Math.round(aprovechable * 100) / 100} {ingredient.buyUnit ?? ingredient.unit}
+                            </b>
+                          </div>
                         </>
                       )}
-
+                      <div className="hz-resumen-ing hz-resumen-ing-fuerte">
+                        <span>Este ingrediente te cuesta por platillo</span>
+                        <b>{money2(ingredientCost(ingredient, ctx))}</b>
+                      </div>
                       <button
                         type="button"
-                        onClick={() =>
-                          onChange((d) => ({ ...d, ingredients: d.ingredients.filter((i) => i.id !== ingredient.id) }))
-                        }
-                        style={{
-                          border: 'none',
-                          background: 'transparent',
-                          color: 'var(--color-accent-800)',
-                          fontSize: 12.5,
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          fontFamily: 'var(--font-body)',
-                          textAlign: 'left',
-                        }}
+                        className="hz-quitar"
+                        onClick={() => onChange((d) => ({ ...d, ingredients: d.ingredients.filter((i) => i.id !== ingredient.id) }))}
                       >
-                        Eliminar ingrediente
+                        <Trash2 size={15} strokeWidth={2.4} aria-hidden /> Quitar ingrediente
                       </button>
                     </div>
                   ) : null}
-                </Card>
+                </div>
               );
             })}
           </div>
 
-          <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
-            <Button
-              variant="secondary"
-              height={46}
-              onClick={() =>
-                onChange((d) => ({
-                  ...d,
-                  ingredients: [
-                    ...d.ingredients,
-                    { id: `i${Date.now()}`, name: 'Nuevo ingrediente', qty: 0, unit: 'g' as UnitCode, waste: 0 },
-                  ],
-                }))
-              }
-            >
-              Agregar ingrediente
-            </Button>
-            <Button variant="secondary" height={46} onClick={() => setShowSubrecipePicker((v) => !v)}>
-              + Agregar sub-receta (salsa, marinada, base)
-            </Button>
-            {showSubrecipePicker ? (
-              <Card radius={RADIUS.block} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
-                {state.subrecipes.length ? (
-                  state.subrecipes.map((sub) => (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => {
-                        onChange((d) => ({
-                          ...d,
-                          ingredients: [
-                            ...d.ingredients,
-                            {
-                              id: `i${Date.now()}`,
-                              name: sub.name,
-                              qty: 0,
-                              unit: sub.unit,
-                              subrecipeId: sub.id,
-                            },
-                          ],
-                        }));
-                        setShowSubrecipePicker(false);
-                      }}
-                      style={{
-                        textAlign: 'left',
-                        border: '1.5px solid var(--color-divider)',
-                        borderRadius: RADIUS.pill,
-                        background: 'transparent',
-                        color: 'var(--color-text)',
-                        padding: '12px 16px',
-                        fontSize: 14,
-                        cursor: 'pointer',
-                        fontFamily: 'var(--font-body)',
-                      }}
-                    >
-                      {sub.name}
-                    </button>
-                  ))
-                ) : (
-                  <Muted size={13}>Todavía no tienes sub-recetas. Créalas desde la vista Sub-recetas.</Muted>
-                )}
-              </Card>
-            ) : null}
-          </div>
-        </div>
-
-        <Card style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
-          <H size={16}>Rendimiento y extras</H>
-          <NumberField label="Porciones que rinde" value={dish.portions ?? 1} onChange={(v) => setField('portions', v)} />
-          <NumberField
-            label="Condimentos y varios (%)"
-            value={dish.extrasPct ?? 3}
-            onChange={(v) => setField('extrasPct', v)}
-          />
-          <NumberField
-            label="Empaque por porción ($)"
-            value={dish.packaging ?? 0}
-            onChange={(v) => setField('packaging', v)}
-          />
-          <NumberField label="Mano de obra por porción ($)" value={dish.labor ?? 0} onChange={(v) => setField('labor', v)} />
-
-          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <span style={{ fontSize: 14, fontWeight: 600 }}>El precio ya incluye IVA</span>
-            <input
-              type="checkbox"
-              checked={dish.priceIncludesTax ?? true}
-              onChange={(e) => setField('priceIncludesTax', e.target.checked)}
-              style={{ width: 22, height: 22 }}
-            />
-          </label>
-          {dish.priceIncludesTax ?? true ? (
-            <Muted size={12}>
-              Precio sin IVA: {money2(m.netPrice)} · el food cost se calcula sobre este.
-            </Muted>
-          ) : null}
-          <Muted size={12}>
-            Ingredientes {money2(m.ingredientsCost)} / Varios {money2(m.extrasCost)}
-          </Muted>
-        </Card>
-
-        <Card style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
-          <H size={16}>Sección del menú</H>
-          <Row gap={8} style={{ flexWrap: 'wrap' }}>
-            {MENU_SECTIONS.map((section) => (
-              <Pill key={section} selected={(dish.section ?? 'Fuertes') === section} onClick={() => setField('section', section)}>
-                {section}
-              </Pill>
-            ))}
-          </Row>
-          <H size={16}>Qué tanto se vende</H>
-          <Row gap={8} style={{ flexWrap: 'wrap' }}>
-            {(Object.keys(POPULARITY_LABELS) as Popularity[]).map((popularity) => (
-              <Pill
-                key={popularity}
-                selected={(dish.popularity ?? 'media') === popularity}
-                onClick={() => setField('popularity', popularity)}
-              >
-                {POPULARITY_LABELS[popularity]}
-              </Pill>
-            ))}
-          </Row>
-        </Card>
-
-        <div
-          style={{
-            margin: '10px 2px 1px',
-            fontSize: 10.5,
-            letterSpacing: '.09em',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            color: 'var(--color-text-2)',
-          }}
-        >
-          Lo que resulta
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-          <ResultCard label="Costo por porción" value={money2(m.costPerPortion)} onInfo={() => setInfo('costo')} />
-          <ResultCard
-            label="Food cost"
-            value={pct(m.foodCost)}
-            color={SEMAPHORE_COLOR[level]}
-            onInfo={() => setInfo('foodCost')}
-          />
-          <Card radius={RADIUS.inner} style={{ padding: 14 }}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Muted size={11}>Precio de venta</Muted>
-              <InfoButton onClick={() => setInfo('precio')} />
-            </Row>
-            <Row gap={6} style={{ marginTop: 4 }}>
-              <span style={{ fontSize: 17, fontWeight: 700, color: text(55) }}>$</span>
-              <input
-                inputMode="decimal"
-                value={dish.price || ''}
-                onChange={(e) => setField('price', parseNumber(e.target.value))}
-                aria-label="Precio de venta"
-                placeholder="0"
-                style={{
-                  width: '100%',
-                  border: 'none',
-                  background: 'transparent',
-                  fontFamily: 'var(--font-heading)',
-                  fontWeight: 800,
-                  fontSize: 19,
-                  padding: 0,
-                }}
-              />
-            </Row>
-          </Card>
-          <ResultCard
-            label="Utilidad bruta"
-            value={m.grossProfit === null ? '—' : money2(m.grossProfit)}
-            hint={m.grossMargin === null ? undefined : `Margen ${pct(m.grossMargin)}`}
-            onInfo={() => setInfo('utilidad')}
-          />
-        </div>
-
-        <Card style={{ background: 'var(--color-accent-100)' }}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <div>
-              <Muted size={11.5} style={{ color: 'var(--color-accent-900)' }}>
-                Precio sugerido
-              </Muted>
-              <H size={25} style={{ color: 'var(--color-accent-900)' }}>
-                {money(m.suggestedPrice)}
-              </H>
-              <button
-                type="button"
-                onClick={() => setTarget((t) => nextFoodCostTarget(t))}
-                style={{
-                  marginTop: 4,
-                  border: 'none',
-                  background: 'transparent',
-                  padding: 0,
-                  color: 'var(--color-accent-800)',
-                  fontSize: 12,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  fontFamily: 'var(--font-body)',
-                }}
-              >
-                Food cost objetivo {target}% · cambiar
-              </button>
-            </div>
-            <InfoButton onClick={() => setInfo('sugerido')} />
-          </Row>
-          <div style={{ marginTop: 12 }}>
-            <Button
-              height={44}
-              onClick={() => {
-                setField('price', Math.round(m.suggestedPrice));
-                onFlash('Precio actualizado con tu food cost objetivo');
-              }}
-            >
-              Usar precio
-            </Button>
-          </div>
-        </Card>
-
-        <Card>
-          <H size={16}>Semáforo de rentabilidad</H>
-          <div style={{ marginTop: 12, display: 'flex', height: 10, borderRadius: RADIUS.pill, overflow: 'hidden' }}>
-            <span style={{ flex: 30, background: 'var(--color-accent-2-500)' }} />
-            <span style={{ flex: 8, background: 'var(--color-warn)' }} />
-            <span style={{ flex: 12, background: 'var(--color-accent)' }} />
-          </div>
-          <div
-            style={{
-              width: 0,
-              height: 0,
-              marginTop: 2,
-              marginLeft: `calc(${semaphoreNeedlePct(m.foodCostRounded)}% - 6px)`,
-              borderLeft: '6px solid transparent',
-              borderRight: '6px solid transparent',
-              borderBottom: `8px solid ${m.hasPrice ? 'var(--color-text)' : 'var(--color-neutral-400)'}`,
-              transition: 'margin-left .3s ease',
-            }}
-          />
-          <Row style={{ justifyContent: 'space-between', marginTop: 8 }}>
-            {SEMAPHORE_LEGEND.map((legend) => (
-              <Muted key={legend} size={10.5}>
-                {legend}
-              </Muted>
-            ))}
-          </Row>
-          <Muted size={13} style={{ marginTop: 10 }}>
-            {semaphoreVerdict(m.foodCostRounded)}
-          </Muted>
-        </Card>
-
-        <Card style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
-          <H size={16}>Precio para apps de delivery</H>
-          <H size={21}>{money(m.deliveryPrice)}</H>
-          <NumberField
-            label="Comisión que cobra la app (%)"
-            value={dish.deliveryCommission ?? 28}
-            onChange={(v) => setField('deliveryCommission', v)}
-          />
-          <Muted size={12}>
-            Con esa comisión, este precio te deja el mismo neto que tu precio sugerido de mostrador.
-          </Muted>
-        </Card>
-
-        <button
-          type="button"
-          onClick={onPrint}
-          style={{
-            border: 'none',
-            background: 'transparent',
-            color: 'var(--color-accent-800)',
-            fontWeight: 800,
-            fontSize: 13.5,
-            cursor: 'pointer',
-            fontFamily: 'var(--font-body)',
-          }}
-        >
-          Ficha técnica para imprimir o PDF →
-        </button>
-
-        <Row gap={10}>
-          <Button variant="secondary" height={48} onClick={onDuplicate}>
-            Duplicar
-          </Button>
-          <Button
-            height={48}
+          <button
+            type="button"
+            className="hz-boton-blanco"
+            style={{ minHeight: 46, borderWidth: 1.5, fontSize: 15 }}
             onClick={() => {
-              onFlash('Platillo guardado');
-              onBack();
+              const id = `i${Date.now()}`;
+              onChange((d) => ({ ...d, ingredients: [...d.ingredients, { id, name: 'Nuevo ingrediente', qty: 0, unit: 'g' as UnitCode, waste: 0 }] }));
+              setOpenIngredient(id);
             }}
           >
-            Guardar platillo
-          </Button>
-        </Row>
+            <Plus size={17} strokeWidth={3} aria-hidden /> Agregar ingrediente
+          </button>
+          <button type="button" className="hz-boton-blanco" style={{ minHeight: 46, borderWidth: 1.5, fontSize: 15 }} onClick={() => setShowSubrecipePicker((v) => !v)}>
+            <Plus size={17} strokeWidth={3} aria-hidden /> Agregar base o salsa
+          </button>
+          {showSubrecipePicker ? (
+            <div className="hz-gastos" style={{ padding: 8, gap: 8 }}>
+              {state.subrecipes.length ? (
+                state.subrecipes.map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    className="hz-boton-blanco"
+                    style={{ minHeight: 44, borderWidth: 1.5, fontSize: 14, justifyContent: 'flex-start', paddingLeft: 16 }}
+                    onClick={() => {
+                      onChange((d) => ({
+                        ...d,
+                        ingredients: [...d.ingredients, { id: `i${Date.now()}`, name: sub.name, qty: 0, unit: sub.unit, subrecipeId: sub.id }],
+                      }));
+                      setShowSubrecipePicker(false);
+                    }}
+                  >
+                    {sub.name}
+                  </button>
+                ))
+              ) : (
+                <small className="hz-gris" style={{ padding: 8 }}>Todavía no tienes bases ni salsas. Créalas en la pestaña Bases y salsas.</small>
+              )}
+            </div>
+          ) : null}
+        </section>
 
+        <section className="hz-seccion">
+          <h2 className="hz-h2">Rendimiento y extras</h2>
+          <div className="hz-rejilla">
+            <MiniCampo label="Porciones que rinde" value={dish.portions ?? 1} onChange={(v) => setField('portions', v)} />
+            <MiniCampo label="Condimentos y varios (%)" value={dish.extrasPct ?? 3} onChange={(v) => setField('extrasPct', v)} />
+            <MiniCampo label="Empaque por porción" value={dish.packaging ?? 0} onChange={(v) => setField('packaging', v)} />
+            <MiniCampo label="Mano de obra por porción" value={dish.labor ?? 0} onChange={(v) => setField('labor', v)} />
+          </div>
+          <div className="hz-campo-switch" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ flex: 1, fontSize: 14, fontWeight: 700 }}>El precio ya incluye IVA</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={dish.priceIncludesTax ?? true}
+              aria-label="El precio ya incluye IVA"
+              className="hz-switch"
+              onClick={() => setField('priceIncludesTax', !(dish.priceIncludesTax ?? true))}
+            >
+              <span />
+            </button>
+          </div>
+          <small className="hz-gris">
+            {dish.priceIncludesTax ?? true ? `Sin IVA tu precio es ${money2(m.netPrice)}; con ese se hace la cuenta. ` : ''}
+            Ingredientes {money2(m.ingredientsCost)} · varios {money2(m.extrasCost)}.
+          </small>
+        </section>
+
+        <section className="hz-seccion">
+          <h2 className="hz-h2">Sección del menú</h2>
+          <div className="hz-chips hz-chips-4">
+            {MENU_SECTIONS.map((section) => (
+              <button key={section} type="button" aria-pressed={(dish.section ?? 'Fuertes') === section} onClick={() => setField('section', section)}>
+                {section}
+              </button>
+            ))}
+          </div>
+          <h2 className="hz-h2">Qué tanto se vende</h2>
+          <div className="hz-chips hz-chips-3">
+            {(Object.keys(POPULARITY_LABELS) as Popularity[]).map((popularity) => (
+              <button key={popularity} type="button" aria-pressed={(dish.popularity ?? 'media') === popularity} onClick={() => setField('popularity', popularity)}>
+                {POPULARITY_LABELS[popularity]}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <div className="hz-mosaico">
+          <div>
+            <small>Te cuesta por porción</small>
+            <b>{money2(m.costPerPortion)}</b>
+          </div>
+          <div>
+            <small>Porcentaje en ingredientes</small>
+            <b style={{ color: SEMAPHORE_COLOR[level] }}>{pct(m.foodCost)}</b>
+          </div>
+          <div>
+            <small>Podrías venderlo en</small>
+            <b>{money(m.suggestedPrice)}</b>
+          </div>
+          <div>
+            <small>Te queda por venta</small>
+            <b style={{ color: '#2f8a3a' }}>{m.grossProfit === null ? '—' : money2(m.grossProfit)}</b>
+          </div>
+        </div>
+
+        <div className="hz-sugerido">
+          <Sticker n="foco" size={34} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <small>Precio sugerido</small>
+            <b>{money(m.suggestedPrice)}</b>
+          </div>
+          <button
+            type="button"
+            className="hz-boton-negro"
+            style={{ marginTop: 0 }}
+            onClick={() => {
+              setField('price', Math.round(m.suggestedPrice));
+              onFlash('Listo: usamos el precio sugerido');
+            }}
+          >
+            Usar este precio
+          </button>
+        </div>
+
+        <button type="button" className="hz-objetivo" style={{ justifySelf: 'center', marginTop: -8 }} onClick={() => setTarget((t) => nextFoodCostTarget(t))}>
+          Meta: {target}% en ingredientes · cambiar
+        </button>
+
+        <section className="hz-tarjeta" style={{ padding: 14, gap: 8 }}>
+          <h2 className="hz-h2" style={{ fontSize: 18 }}>Tu precio de venta real</h2>
+          <small className="hz-gris">El precio al que lo vendes en tu menú.</small>
+          <span className="hz-input hz-input-grande">
+            <i>$</i>
+            <input inputMode="decimal" value={dish.price || ''} onChange={(e) => setField('price', parseNumber(e.target.value))} aria-label="Precio de venta" placeholder="0" />
+          </span>
+        </section>
+
+        <div className="hz-veredicto" data-nivel={level}>
+          {level === 'saludable' ? <CircleCheck size={30} strokeWidth={2.4} aria-hidden /> : <TriangleAlert size={28} strokeWidth={2.4} aria-hidden />}
+          <div>
+            <b>{VEREDICTO[level][0]}</b>
+            <small>{VEREDICTO[level][1]}</small>
+          </div>
+        </div>
+
+        <section className="hz-tarjeta" style={{ padding: 14, gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/ruta/curso-delivery.webp" alt="" aria-hidden width={44} height={44} style={{ objectFit: 'contain', flex: 'none' }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h2 className="hz-h2" style={{ fontSize: 16 }}>Precio en apps de delivery</h2>
+              <small className="hz-gris">Con la comisión de la app.</small>
+            </div>
+            <InfoButton onClick={() => setInfo('delivery')} />
+          </div>
+          <div className="hz-delivery">
+            <label>
+              <small>Comisión de la app</small>
+              <select value={comision} onChange={(e) => setField('deliveryCommission', Number(e.target.value))}>
+                {comisiones.map((c) => (
+                  <option key={c} value={c}>
+                    {c}%
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div>
+              <small>Precio sugerido en app</small>
+              <b>{money(m.deliveryPrice)}</b>
+            </div>
+          </div>
+        </section>
+
+        <button type="button" className="hz-fila" style={{ minHeight: 70 }} onClick={onPrint}>
+          <Printer size={30} strokeWidth={2} color="#d99b16" aria-hidden style={{ flex: 'none', marginLeft: 6 }} />
+          <span className="hz-fila-txt">
+            <b>Ficha del platillo (PDF)</b>
+            <small>Imprime el costo, receta y precio.</small>
+          </span>
+          <ChevronRight size={20} strokeWidth={2.8} aria-hidden style={{ flex: 'none' }} />
+        </button>
+
+        <button type="button" className="hz-boton-blanco" onClick={onDuplicate}>
+          <Copy size={19} strokeWidth={2.4} aria-hidden /> Duplicar platillo
+        </button>
         <button
           type="button"
-          onClick={onDelete}
-          style={{
-            border: 'none',
-            background: 'transparent',
-            color: text(45),
-            fontSize: 12.5,
-            fontWeight: 700,
-            cursor: 'pointer',
-            fontFamily: 'var(--font-body)',
+          className="hz-boton-amarillo"
+          onClick={() => {
+            onFlash('Platillo guardado');
+            onBack();
           }}
         >
-          Eliminar este platillo
+          <Save size={20} strokeWidth={2.4} aria-hidden /> Guardar platillo
         </button>
+        <button type="button" className="hz-eliminar" onClick={onDelete}>
+          <Trash2 size={18} strokeWidth={2.4} aria-hidden /> Eliminar platillo
+        </button>
+        <ColinasPie />
       </div>
 
       {info ? (
         <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 55,
-            background: 'rgba(0,0,0,.35)',
-            display: 'flex',
-            alignItems: 'flex-end',
-          }}
+          style={{ position: 'fixed', inset: 0, zIndex: 55, background: 'rgba(0,0,0,.35)', display: 'flex', alignItems: 'flex-end' }}
           onClick={() => setInfo(null)}
         >
           <div
@@ -595,6 +437,62 @@ export function DishEditor({
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** Un número suelto con su prefijo o sufijo, que no se reformatea mientras se escribe. */
+function NumeroSuelto({
+  value,
+  onChange,
+  label,
+  prefijo,
+  sufijo,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  label: string;
+  prefijo?: string;
+  sufijo?: string;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <span className="hz-input">
+      {prefijo ? <i>{prefijo}</i> : null}
+      <input
+        inputMode="decimal"
+        aria-label={label}
+        value={draft ?? (value || value === 0 ? String(value) : '')}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          onChange(parseNumber(e.target.value));
+        }}
+        onBlur={() => setDraft(null)}
+      />
+      {sufijo ? <i>{sufijo}</i> : null}
+    </span>
+  );
+}
+
+function Unidad({ value, onChange, label }: { value: UnitCode; onChange: (v: UnitCode) => void; label: string }) {
+  return (
+    <span className="hz-input hz-select">
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value as UnitCode)}>
+        {UNIT_OPTIONS.map((unit) => (
+          <option key={unit.code} value={unit.code}>
+            {unit.label}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
+function MiniCampo({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  return (
+    <label className="hz-mini">
+      <small>{label}</small>
+      <NumeroSuelto value={value} onChange={onChange} label={label} />
+    </label>
   );
 }
 
@@ -666,30 +564,5 @@ export function SelectField({
         ))}
       </select>
     </label>
-  );
-}
-
-function ResultCard({
-  label,
-  value,
-  hint,
-  color,
-  onInfo,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  color?: string;
-  onInfo: () => void;
-}) {
-  return (
-    <Card radius={RADIUS.inner} style={{ padding: 14 }}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Muted size={11}>{label}</Muted>
-        <InfoButton onClick={onInfo} />
-      </Row>
-      <div style={{ fontFamily: 'var(--font-heading)', fontSize: 19, marginTop: 4, color }}>{value}</div>
-      {hint ? <Muted size={11}>{hint}</Muted> : null}
-    </Card>
   );
 }

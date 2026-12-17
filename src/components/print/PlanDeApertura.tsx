@@ -272,7 +272,7 @@ export function PlanDeApertura({ state, date, today }: { state: ProjectState; da
         </>
       ) : (
         <p className="note">
-          Todavía no hay platillos con precio en el Costeador. Cuesta al menos tus tres platillos estrella antes de
+          Todavía no hay platillos con precio en Pon precio a tus platillos. Cuesta al menos tus tres platillos estrella antes de
           presentar este plan: es la sección que más se revisa.
         </p>
       )}

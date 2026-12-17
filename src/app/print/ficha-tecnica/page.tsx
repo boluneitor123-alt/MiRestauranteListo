@@ -75,7 +75,7 @@ function FichaTecnicaDocument() {
             />
           ))
         ) : (
-          <p>Todavía no tienes platillos costeados. Costea uno en el Costeador y vuelve a abrir esta ficha.</p>
+          <p>Todavía no tienes platillos costeados. Costea uno en Pon precio a tus platillos y vuelve a abrir esta ficha.</p>
         )}
       </div>
     </>
