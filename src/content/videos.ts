@@ -11,6 +11,41 @@ export interface VideoDeLeccion {
   poster: string;
 }
 
+/**
+ * Video de una lección de pago. No vive en `public/`: está en el almacén
+ * privado de Vercel Blob (`curso-videos`), y el servidor entrega un enlace
+ * firmado que caduca, solo a quien el nivel le abre la lección.
+ *
+ * Los archivos salen de `contenido-privado/videos/` y los sube
+ * `scripts/subir-videos-privados.mjs` durante el build.
+ */
+export interface VideoPrivado {
+  /** Ruta dentro del almacén, p. ej. `lecciones/permisos-01-….mp4`. */
+  privado: string;
+  /** Ruta de la portada dentro del almacén. */
+  portadaPrivada: string;
+}
+
+/** Los videos de pago, por título de tarea. */
+export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
+  'Aviso de funcionamiento': {
+    privado: 'lecciones/permisos-01-aviso-de-funcionamiento.mp4',
+    portadaPrivada: 'lecciones/permisos-01-aviso-de-funcionamiento.jpg',
+  },
+  'Licencia municipal': {
+    privado: 'lecciones/permisos-02-licencia-municipal.mp4',
+    portadaPrivada: 'lecciones/permisos-02-licencia-municipal.jpg',
+  },
+  'Protección civil': {
+    privado: 'lecciones/permisos-03-proteccion-civil.mp4',
+    portadaPrivada: 'lecciones/permisos-03-proteccion-civil.jpg',
+  },
+  'Alta en el SAT': {
+    privado: 'lecciones/permisos-04-alta-en-el-sat.mp4',
+    portadaPrivada: 'lecciones/permisos-04-alta-en-el-sat.jpg',
+  },
+};
+
 export const VIDEOS: Record<string, VideoDeLeccion> = {
   'Define el tipo de negocio': {
     src: '/video/lecciones/01-define-el-tipo-de-negocio.mp4',

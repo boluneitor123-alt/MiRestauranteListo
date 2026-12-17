@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { currentUser } from '@/server/auth';
 import { getLicenseService } from '@/server/licensing';
 import { leerLeccion } from '@/server/contenido/lecciones';
+import { videoPrivado } from '@/server/contenido/videosPrivados';
 import { json, str } from '@/server/http';
 
 export const runtime = 'nodejs';
@@ -55,9 +56,15 @@ export async function GET(request: Request) {
   const resultado = leerLeccion(level, moduleId, titulo);
   if (!resultado.ok) return noEncontrada();
 
+  // Los videos de pago viven en el almacén privado: el enlace se firma aquí,
+  // ya con la lección confirmada como abierta, y caduca a las pocas horas.
+  const leccion = resultado.leccion.video
+    ? resultado.leccion
+    : { ...resultado.leccion, video: await videoPrivado(titulo) };
+
   // Contenido de pago: que no se quede en ninguna caché compartida.
   return NextResponse.json(
-    { ok: true, ...resultado.leccion },
+    { ok: true, ...leccion },
     { status: 200, headers: { 'Cache-Control': 'private, no-store' } },
   );
 }
