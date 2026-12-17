@@ -16,4 +16,68 @@ export const VIDEOS: Record<string, VideoDeLeccion> = {
     src: '/video/lecciones/01-define-el-tipo-de-negocio.mp4',
     poster: '/video/lecciones/01-define-el-tipo-de-negocio.jpg',
   },
+  'Identifica a tu cliente ideal': {
+    src: '/video/lecciones/concepto-02-identifica-a-tu-cliente-ideal.mp4',
+    poster: '/video/lecciones/concepto-02-identifica-a-tu-cliente-ideal.jpg',
+  },
+  'Crea tu propuesta de valor': {
+    src: '/video/lecciones/concepto-03-crea-tu-propuesta-de-valor.mp4',
+    poster: '/video/lecciones/concepto-03-crea-tu-propuesta-de-valor.jpg',
+  },
+  'Investiga a tu competencia': {
+    src: '/video/lecciones/concepto-04-investiga-a-tu-competencia.mp4',
+    poster: '/video/lecciones/concepto-04-investiga-a-tu-competencia.jpg',
+  },
+  'Valida tu concepto': {
+    src: '/video/lecciones/concepto-05-valida-tu-concepto.mp4',
+    poster: '/video/lecciones/concepto-05-valida-tu-concepto.jpg',
+  },
+  'Ponle nombre a tu negocio': {
+    src: '/video/lecciones/concepto-06-ponle-nombre-a-tu-negocio.mp4',
+    poster: '/video/lecciones/concepto-06-ponle-nombre-a-tu-negocio.jpg',
+  },
+  'Cuánto necesitas para abrir': {
+    src: '/video/lecciones/numeros-01-cuanto-necesitas-para-abrir.mp4',
+    poster: '/video/lecciones/numeros-01-cuanto-necesitas-para-abrir.jpg',
+  },
+  'De dónde sale el dinero': {
+    src: '/video/lecciones/numeros-02-de-donde-sale-el-dinero.mp4',
+    poster: '/video/lecciones/numeros-02-de-donde-sale-el-dinero.jpg',
+  },
+  'Separa tu dinero del negocio': {
+    src: '/video/lecciones/numeros-03-separa-tu-dinero-del-negocio.mp4',
+    poster: '/video/lecciones/numeros-03-separa-tu-dinero-del-negocio.jpg',
+  },
+  'Tus gastos fijos del mes': {
+    src: '/video/lecciones/numeros-04-tus-gastos-fijos-del-mes.mp4',
+    poster: '/video/lecciones/numeros-04-tus-gastos-fijos-del-mes.jpg',
+  },
+  'Cuánto tienes que vender al día': {
+    src: '/video/lecciones/numeros-05-cuanto-tienes-que-vender-al-dia.mp4',
+    poster: '/video/lecciones/numeros-05-cuanto-tienes-que-vender-al-dia.jpg',
+  },
+  'Define tu zona objetivo': {
+    src: '/video/lecciones/local-01-define-tu-zona-objetivo.mp4',
+    poster: '/video/lecciones/local-01-define-tu-zona-objetivo.jpg',
+  },
+  'Calcula los metros que necesitas': {
+    src: '/video/lecciones/local-02-calcula-los-metros-que-necesitas.mp4',
+    poster: '/video/lecciones/local-02-calcula-los-metros-que-necesitas.jpg',
+  },
+  'Revisa uso de suelo': {
+    src: '/video/lecciones/local-03-revisa-uso-de-suelo.mp4',
+    poster: '/video/lecciones/local-03-revisa-uso-de-suelo.jpg',
+  },
+  'Visita al menos 5 locales': {
+    src: '/video/lecciones/local-04-visita-al-menos-5-locales.mp4',
+    poster: '/video/lecciones/local-04-visita-al-menos-5-locales.jpg',
+  },
+  'Negocia renta y depósito': {
+    src: '/video/lecciones/local-05-negocia-renta-y-deposito.mp4',
+    poster: '/video/lecciones/local-05-negocia-renta-y-deposito.jpg',
+  },
+  'Revisa el contrato antes de firmar': {
+    src: '/video/lecciones/local-06-revisa-el-contrato-antes-de-firmar.mp4',
+    poster: '/video/lecciones/local-06-revisa-el-contrato-antes-de-firmar.jpg',
+  },
 };
