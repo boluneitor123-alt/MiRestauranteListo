@@ -22,6 +22,8 @@ type Estado = 'hecho' | 'actual' | 'cerrado' | 'pendiente';
 
 /** Alto que pide cada parada sobre el camino (nodo + su letrero). */
 const POR_PARADA = 116;
+/** Alto que ocupan los botones flotantes de arriba (avance y sonido) sobre el mapa. */
+const RESERVA_FLOTANTES = 112;
 
 type Punto = [number, number];
 
@@ -115,7 +117,7 @@ export function MapaDeRuta({
     const esUltima = ei === ETAPAS.length - 1;
     // Lo que ocupa cada parada a lo alto: la tienda pide más que un módulo. El
     // mundo ya no es parada: su cartel va fuera del camino.
-    const n = (ei === 0 ? 2 : 0) + mods.length + (esUltima ? 2.6 : 0) + 0.4;
+    const n = (ei === 0 ? 2 + RESERVA_FLOTANTES / POR_PARADA : 0) + mods.length + (esUltima ? 2.6 : 0) + 0.4;
     // Una sola pintura por mundo: si en el celular no caben sus paradas, se estira un poco a lo alto.
     const altoImg = Math.max(anchoImg * mapa.proporcion, n * POR_PARADA);
     const copias = 1;
@@ -162,7 +164,9 @@ export function MapaDeRuta({
     orden.forEach((o, i) => {
       const centroPeso = acumPeso + pesos[i] / 2;
       acumPeso += pesos[i];
-      const meta = y0 - altoImg + altoImg * (0.02 + 0.96 * (centroPeso / total));
+      // En el primer mundo, la franja de arriba se deja libre para los botones flotantes.
+      const reserva = ei === 0 ? RESERVA_FLOTANTES : 0;
+      const meta = y0 - altoImg + reserva + (altoImg - reserva) * (0.02 + 0.96 * (centroPeso / total));
       let k = k0;
       while (k < pts.length - 1 && pts[k][1] < meta) k += 1;
       const base = acum[k];
@@ -208,7 +212,8 @@ export function MapaDeRuta({
         ? { x: p.x, y: p.y + 12, a: Math.max(36, Math.min(56, (porId.get(p.id)?.name.length ?? 12) * 3.4 + 12)), b: 54 }
         : { x: p.x, y: p.y - 20, a: 80, b: 76 },
     );
-    const libres: Array<{ x: number; y: number; a: number; b: number }> = [];
+    // La franja de arriba es de los botones flotantes (avance y sonido): ningún cartel ahí.
+    const libres: Array<{ x: number; y: number; a: number; b: number }> = [{ x: ancho / 2, y: RESERVA_FLOTANTES / 2, a: ancho / 2, b: RESERVA_FLOTANTES / 2 }];
     // El camino pintado mide unos 30 px de ancho: su orilla queda a ~15 px de la línea.
     const pisaCamino = (c: { x: number; y: number; a: number; b: number }, holgura = 9) =>
       muestras.some(([x, y]) => Math.abs(x - c.x) < c.a + holgura && Math.abs(y - c.y) < c.b + holgura);
@@ -295,25 +300,32 @@ export function MapaDeRuta({
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-      {/* Un solo panel arriba: el mapa habla por sí mismo. */}
+      {/* Botones flotantes sobre el mapa: el avance a la izquierda y el sonido a la derecha. */}
       <h1 className="sr-only">Mi ruta del restaurante</h1>
-      <div className="v3-panel-ruta">
-        <span>
-          <Icono n="cursos" size={18} />
-          <b>{progress.total}</b> lecciones
-        </span>
-        <span>
-          <Icono n="check" size={18} />
-          <b>{progress.done}</b> {progress.done === 1 ? 'hecha' : 'hechas'}
-        </span>
+      <div className="v3-flotantes">
+        <div className="v3-flota-avance" role="status" aria-label={`${progress.done} de ${progress.total} lecciones hechas`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/inicio/plan.webp" alt="" width={54} height={54} />
+          <span>
+            <b>
+              {progress.done} de {progress.total}
+            </b>
+            <small>lecciones hechas</small>
+          </span>
+          <span className="v3-flota-barra">
+            <span style={{ width: `${progress.pct}%` }} />
+          </span>
+        </div>
         <button
           type="button"
+          className="v3-flota-sonido"
           aria-pressed={conSonido}
           aria-label={conSonido ? 'Apagar los sonidos' : 'Prender los sonidos'}
           onClick={() => ponerSonido(!conSonido)}
         >
-          {conSonido ? <Volume2 size={18} strokeWidth={2.4} aria-hidden /> : <VolumeX size={18} strokeWidth={2.4} aria-hidden />}
-          {conSonido ? 'Sonido' : 'Sin sonido'}
+          {conSonido ? <Volume2 size={20} strokeWidth={2.4} aria-hidden /> : <VolumeX size={20} strokeWidth={2.4} aria-hidden />}
+          <span>{conSonido ? 'Sonido activo' : 'Sin sonido'}</span>
+          <i aria-hidden />
         </button>
       </div>
 
