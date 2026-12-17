@@ -1019,6 +1019,8 @@ export interface SeedTask {
   why: string;
   next: string;
   demoDone: boolean;
+  tool?: 'presupuesto' | 'fijos' | 'equilibrio';
+  noAplica?: string[];
 }
 
 export interface SeedModule {
@@ -1042,10 +1044,12 @@ export const ROUTE_MODULES: readonly SeedModule[] = CATS.map((c) => ({
     why: t.why,
     next: t.n,
     demoDone: !!t.d,
+    ...(t.tool ? { tool: t.tool } : {}),
+    ...(t.noAplica?.length ? { noAplica: t.noAplica } : {}),
   })),
 }));
 
-/** Los 90 pasos de la ruta completa, cursos incluidos. */
+/** Los pasos de la ruta completa, cursos incluidos. */
 export const TOTAL_ROUTE_TASKS = TOTAL_TASKS;
 
 /**

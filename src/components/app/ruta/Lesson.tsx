@@ -8,6 +8,14 @@ import { type Alcance, type AccessLevel } from '@/domain/access';
 import { Candado } from '@/components/app/Candado';
 import { Button, RADIUS, text } from '@/components/ui';
 
+const FORMATOS: [string, string][] = [
+  ['puesto', 'Puesto o food truck'],
+  ['llevar', 'Local para llevar'],
+  ['mesas', 'Local con mesas'],
+  ['domicilio', 'Dark kitchen (a domicilio)'],
+];
+const TOOL_LABEL = { presupuesto: 'Presupuesto', fijos: 'Gastos fijos', equilibrio: 'Punto de equilibrio' } as const;
+
 /** Encabezado de sección dentro de la lección. */
 function Kicker({ children }: { children: string }) {
   return (
@@ -125,6 +133,10 @@ export function Lesson({
   done,
   respuesta = '',
   onRespuesta,
+  tool,
+  onOpenNumeros,
+  formato = '',
+  onFormato,
   onToggle,
   onOpenPaywall,
   onDelete,
@@ -154,6 +166,12 @@ export function Lesson({
   /** Lo que escribió en "Tu tarea de hoy" (se guarda en el proyecto). */
   respuesta?: string;
   onRespuesta?: (texto: string) => void;
+  /** Calculadora de Números que acompaña a la lección. */
+  tool?: 'presupuesto' | 'fijos' | 'equilibrio';
+  onOpenNumeros?: (view: 'presupuesto' | 'fijos' | 'equilibrio') => void;
+  /** Formato elegido (solo se pregunta en la Lección 1). */
+  formato?: string;
+  onFormato?: (formato: string) => void;
   onToggle: () => void;
   onOpenPaywall: () => void;
   onDelete?: () => void;
@@ -366,6 +384,46 @@ export function Lesson({
             {lesson.x.n}
           </p>
         </section>
+      ) : null}
+
+      {title === 'Define el tipo de negocio' && onFormato ? (
+        <section>
+          <Kicker>¿Qué formato vas a abrir?</Kicker>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 8 }}>
+            {FORMATOS.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                disabled={alcance !== 'abierto'}
+                onClick={() => onFormato(id)}
+                aria-pressed={formato === id}
+                style={{
+                  minHeight: 48,
+                  borderRadius: RADIUS.small,
+                  border: formato === id ? '2px solid var(--color-text)' : '1px solid var(--color-border)',
+                  background: formato === id ? 'var(--color-accent-100)' : 'var(--color-surface)',
+                  color: 'var(--color-text)',
+                  fontWeight: 700,
+                  fontSize: 14,
+                  fontFamily: 'var(--font-body)',
+                  cursor: 'pointer',
+                  padding: '8px 10px',
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p style={{ margin: '6px 0 0', fontSize: 12, color: text(55) }}>
+            Con esto marcamos las lecciones que no aplican a tu formato.
+          </p>
+        </section>
+      ) : null}
+
+      {tool && onOpenNumeros ? (
+        <Button variant="secondary" height={48} onClick={() => onOpenNumeros(tool)}>
+          Abrir mi calculadora: {TOOL_LABEL[tool]}
+        </Button>
       ) : null}
 
       <section style={{ background: 'var(--color-neutral-200)', borderRadius: RADIUS.small, padding: 13 }}>

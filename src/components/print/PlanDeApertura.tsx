@@ -49,7 +49,7 @@ export function PlanDeApertura({ state, date, today }: { state: ProjectState; da
   const progress = projectProgress({
     modules: ROUTE_MODULES,
     done: state.done,
-    skipped: state.skipped,
+    skipped: state.skipped, formato: state.settings.formato,
     extraTasks: state.extraTasks,
   });
   const calendar = openingCalendar(progress, today, state.done);

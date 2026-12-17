@@ -65,6 +65,8 @@ export function Ruta({
   onOpenPaywall,
   onOpenOverview,
   onOpenTool,
+  onOpenNumeros,
+  onFormato,
 }: {
   state: ProjectState;
   level: AccessLevel;
@@ -91,6 +93,10 @@ export function Ruta({
   onOpenOverview: () => void;
   /** Abre la herramienta que acompaña a un curso. */
   onOpenTool: (tool: 'delivery' | 'anuncios') => void;
+  /** Abre una calculadora de Números desde su lección. */
+  onOpenNumeros: (view: 'presupuesto' | 'fijos' | 'equilibrio') => void;
+  /** Guarda el formato elegido en la Lección 1. */
+  onFormato: (formato: string) => void;
 }) {
   const [skipFlow, setSkipFlow] = useState<SkipFlow>(null);
   const [showForm, setShowForm] = useState(formOpen);
@@ -104,7 +110,7 @@ export function Ruta({
   const progress = projectProgress({
     modules: ROUTE_MODULES,
     done: state.done,
-    skipped: state.skipped,
+    skipped: state.skipped, formato: state.settings.formato,
     extraTasks: state.extraTasks,
   });
   const current = progress.modules.find((m) => m.id === moduleId);
@@ -230,6 +236,9 @@ export function Ruta({
               moduleId={current.id}
               done={!!state.done[task.key]}
               respuesta={state.respuestas[task.key] ?? ''}
+              formato={state.settings.formato}
+              onFormato={onFormato}
+              onOpenNumeros={onOpenNumeros}
               onRespuesta={(texto) => onAnswer(task.key, texto)}
               open={openTaskKey === task.key}
               onOpen={() => onOpenTask(openTaskKey === task.key ? null : task.key)}
@@ -488,6 +497,9 @@ function TaskCard({
   done,
   respuesta,
   onRespuesta,
+  formato,
+  onFormato,
+  onOpenNumeros,
   open,
   onOpen,
   onToggle,
@@ -503,6 +515,9 @@ function TaskCard({
   done: boolean;
   respuesta: string;
   onRespuesta: (texto: string) => void;
+  formato: string;
+  onFormato: (formato: string) => void;
+  onOpenNumeros: (view: 'presupuesto' | 'fijos' | 'equilibrio') => void;
   open: boolean;
   onOpen: () => void;
   onToggle: () => void;
@@ -580,6 +595,11 @@ function TaskCard({
           <Muted size={12.5} style={{ marginTop: 2 }}>
             {task.hint}
           </Muted>
+          {task.fueraDeFormato ? (
+            <span style={{ display: 'inline-block', marginTop: 5, fontSize: 11.5, fontWeight: 800, padding: '3px 8px', borderRadius: 99, background: 'var(--color-neutral-200)', color: text(60) }}>
+              No aplica a tu formato · no cuenta para tu avance
+            </span>
+          ) : null}
         </button>
 
         <ChevronDown
@@ -604,6 +624,10 @@ function TaskCard({
           done={done}
           respuesta={respuesta}
           onRespuesta={onRespuesta}
+          tool={task.tool}
+          formato={formato}
+          onFormato={onFormato}
+          onOpenNumeros={onOpenNumeros}
           onToggle={onToggle}
           onOpenPaywall={onOpenPaywall}
           onDelete={onDelete}

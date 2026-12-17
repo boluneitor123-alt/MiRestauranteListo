@@ -65,7 +65,7 @@ export function diagnose({ state, modules, showFigures, canEditFixed = true }: D
   const progress = projectProgress({
     modules,
     done: state.done,
-    skipped: state.skipped,
+    skipped: state.skipped, formato: state.settings.formato,
     extraTasks: state.extraTasks,
   });
 

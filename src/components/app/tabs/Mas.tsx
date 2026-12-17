@@ -436,7 +436,7 @@ function SubScreenView(props: {
       const progress = projectProgress({
         modules: ROUTE_MODULES,
         done: state.done,
-        skipped: state.skipped,
+        skipped: state.skipped, formato: state.settings.formato,
         extraTasks: state.extraTasks,
       });
       const aggregates = menuAggregates(state.dishes, { subrecipes: state.subrecipes });

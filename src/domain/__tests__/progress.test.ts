@@ -371,3 +371,16 @@ describe('la ventana de tareas de Inicio', () => {
     expect(taskWindow([], undefined)).toEqual([]);
   });
 });
+
+describe('formato: lo que no aplica se ve pero no cuenta', () => {
+  it('con formato puesto, las lecciones marcadas salen del avance y de la siguiente tarea', () => {
+    const sin = projectProgress({ modules: ROUTE_MODULES, done: {} });
+    const con = projectProgress({ modules: ROUTE_MODULES, done: {}, formato: 'puesto' });
+    const marcadas = ROUTE_MODULES.filter((m) => !m.course).flatMap((m) => m.tasks).filter((t) => t.noAplica?.includes('puesto')).length;
+    expect(marcadas).toBeGreaterThan(0);
+    expect(con.total).toBe(sin.total - marcadas);
+    const local = con.modules.find((m) => m.id === 'local')!;
+    expect(local.tasks.some((t) => t.fueraDeFormato)).toBe(true);
+    expect(con.nextTask?.fueraDeFormato).toBeFalsy();
+  });
+});

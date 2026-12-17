@@ -17,6 +17,12 @@ export interface RouteTask {
   hint: string;
   why: string;
   next: string;
+  /** Calculadora de Números que acompaña a la lección. */
+  tool?: 'presupuesto' | 'fijos' | 'equilibrio';
+  /** Formatos de negocio a los que no aplica. */
+  noAplica?: string[];
+  /** No aplica al formato que eligió la persona: se ve, pero no cuenta para el avance. */
+  fueraDeFormato?: boolean;
   /** Tarea agregada por el usuario (se puede eliminar). */
   custom?: boolean;
   /** Id de la tarea propia, para poder borrarla. */
@@ -83,6 +89,8 @@ export interface ProgressInput {
   done: Readonly<Record<string, boolean>>;
   /** Mapa id de módulo → motivo de omisión. */
   skipped?: Readonly<Record<string, string>>;
+  /** Formato elegido (puesto, llevar, mesas, domicilio). Las lecciones que no le aplican no cuentan. */
+  formato?: string;
 }
 
 export interface ModuleProgress {
@@ -142,8 +150,11 @@ export function projectProgress(input: ProgressInput): ProjectProgress {
   const extras = input.extraTasks ?? [];
 
   const modules: ModuleProgress[] = input.modules.map((m) => {
-    const tasks = moduleTasks(m, extras);
-    const doneCount = tasks.filter((t) => input.done[t.key]).length;
+    const tasks = moduleTasks(m, extras).map((t) =>
+      input.formato && t.noAplica?.includes(input.formato) ? { ...t, fueraDeFormato: true } : t,
+    );
+    const cuentan = tasks.filter((t) => !t.fueraDeFormato);
+    const doneCount = cuentan.filter((t) => input.done[t.key]).length;
     const isSkipped = !!skipped[m.id];
     return {
       id: m.id,
@@ -153,9 +164,9 @@ export function projectProgress(input: ProgressInput): ProjectProgress {
       course: !!m.course,
       skipped: isSkipped,
       reason: skipped[m.id],
-      total: tasks.length,
+      total: cuentan.length,
       done: doneCount,
-      pct: tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0,
+      pct: cuentan.length ? Math.round((doneCount / cuentan.length) * 100) : 0,
       tasks,
     };
   });
@@ -178,7 +189,7 @@ export function projectProgress(input: ProgressInput): ProjectProgress {
     no queda nada de la ruta pendiente. Quien terminó de abrir merece que la
     app le siga diciendo qué sigue.
   */
-  const nextTask = counted.flatMap((m) => m.tasks).find((t) => !input.done[t.key]);
+  const nextTask = counted.flatMap((m) => m.tasks).find((t) => !t.fueraDeFormato && !input.done[t.key]);
 
   return { ...ruta, cursos, level: progressLevel(ruta.pct), modules, nextTask };
 }

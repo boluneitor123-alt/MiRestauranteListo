@@ -121,6 +121,8 @@ export interface AppSettings {
   tourDone: boolean;
   /** Ya decidió qué hacer con los platillos de ejemplo de la plantilla. */
   exampleHidden: boolean;
+  /** Formato elegido en la Lección 1: puesto, llevar, mesas o domicilio ('' = sin elegir). */
+  formato: string;
   /**
    * Ya se contó el fin del diagnóstico en la medición.
    *
@@ -268,6 +270,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dark: false,
   tourDone: false,
   exampleHidden: false,
+  formato: '',
   diagnosticoMedido: false,
 };
 
@@ -605,6 +608,7 @@ export function importBackup(input: unknown): ProjectState {
       // Si este renglón falta, la bandera se descarta al cargar y el evento
       // vuelve a dispararse en cada recarga, sin que nada falle.
       diagnosticoMedido: asBoolean(settings.diagnosticoMedido, DEFAULT_SETTINGS.diagnosticoMedido),
+      formato: ['puesto', 'llevar', 'mesas', 'domicilio'].includes(settings.formato as string) ? (settings.formato as string) : '',
     },
   };
 

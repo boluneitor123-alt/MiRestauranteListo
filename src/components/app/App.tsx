@@ -118,13 +118,13 @@ export function App() {
     const antes = projectProgress({
       modules: ROUTE_MODULES,
       done: state.done,
-      skipped: state.skipped,
+      skipped: state.skipped, formato: state.settings.formato,
       extraTasks: state.extraTasks,
     });
     const despues = projectProgress({
       modules: ROUTE_MODULES,
       done: { ...state.done, [key]: true },
-      skipped: state.skipped,
+      skipped: state.skipped, formato: state.settings.formato,
       extraTasks: state.extraTasks,
     });
     const modulo = despues.modules.find((m) => m.tasks.some((t) => t.key === key));
@@ -595,6 +595,8 @@ export function App() {
               setTab('mas');
               setSubScreen(tool);
             }}
+            onOpenNumeros={(view) => go({ tab: 'numeros', view })}
+            onFormato={(formato) => update((s) => ({ ...s, settings: { ...s.settings, formato } }))}
           />
         );
 
