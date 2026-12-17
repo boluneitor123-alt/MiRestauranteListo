@@ -38,15 +38,16 @@ const modules: RouteModule[] = [
 ];
 
 describe('contenido de Mi Ruta (README § 1.6)', () => {
-  it('trae 20 módulos y 125 tareas (estructura 2, 17 dic 2026)', () => {
-    expect(ROUTE_MODULES).toHaveLength(20);
-    expect(TOTAL_ROUTE_TASKS).toBe(125);
+  it('trae 21 módulos y 152 tareas (estructura 2 + Meta Ads, 17 dic 2026)', () => {
+    expect(ROUTE_MODULES).toHaveLength(21);
+    expect(TOTAL_ROUTE_TASKS).toBe(152);
   });
 
-  it('separa los 14 módulos de ruta de los 6 cursos extendidos', () => {
+  it('separa los 14 módulos de ruta de los 7 cursos extendidos', () => {
     expect(ROUTE_MODULES.filter((m) => !m.course)).toHaveLength(14);
     expect(ROUTE_MODULES.filter((m) => m.course).map((m) => m.id)).toEqual([
       'ventas',
+      'metaads',
       'maps',
       'delivery',
       'contratar',
@@ -77,6 +78,7 @@ describe('contenido de Mi Ruta (README § 1.6)', () => {
       apertura: 4,
       primeros30: 4,
       ventas: 9,
+      metaads: 27,
       maps: 12,
       delivery: 14,
       contratar: 12,
@@ -229,7 +231,7 @@ describe('los mini cursos no entran en el avance para abrir', () => {
     const p = projectProgress({ modules: ROUTE_MODULES, done: {} });
     const lecciones = ROUTE_MODULES.reduce((a, m) => a + m.tasks.length, 0);
     expect(p.total).toBe(58);
-    expect(p.cursos.total).toBe(67);
+    expect(p.cursos.total).toBe(94);
     expect(p.total + p.cursos.total).toBe(lecciones);
   });
 
@@ -237,7 +239,7 @@ describe('los mini cursos no entran en el avance para abrir', () => {
     const p = projectProgress({ modules: ROUTE_MODULES, done: {}, skipped: { local: 'Ya tengo local' } });
     const local = ROUTE_MODULES.find((m) => m.id === 'local')!;
     expect(p.total).toBe(58 - local.tasks.length);
-    expect(p.cursos.total).toBe(67);
+    expect(p.cursos.total).toBe(94);
   });
 });
 

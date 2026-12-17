@@ -618,6 +618,177 @@ export const CATS: RouteModule[] = [
     ]
   },
   {
+    "id": "metaads",
+    "col": "accent-2-700",
+    "name": "Meta Ads para restaurantes: haz tu propio anuncio",
+    "desc": "Tu certificación para hacer tus anuncios en Facebook e Instagram desde la computadora, paso a paso y sin agencia.",
+    "course": true,
+    "tasks": [
+      {
+        "t": "Por qué un anuncio le gana a la lona",
+        "h": "Lo que ninguna lona puede hacer.",
+        "why": "Una lona la ve quien pasa por tu calle. Un anuncio llega al celular de la gente que vive y trabaja cerca, a la hora en que decide qué comer, y te dice exactamente cuánto te costó cada cliente.",
+        "n": "Anota cuánto gastaste en tu última lona o volante y cuántos clientes crees que te trajo."
+      },
+      {
+        "t": "Cómo decide Meta a quién enseñar tu anuncio",
+        "h": "La subasta, explicada fácil.",
+        "why": "Si entiendes cómo piensa Meta, dejas de pelearte con él: le das lo que necesita para encontrar a tus clientes y tu dinero rinde más.",
+        "n": "Escribe en una línea qué quieres que la gente haga al ver tu anuncio: escribirte, llamarte o llegar."
+      },
+      {
+        "t": "Prepara tu portafolio comercial",
+        "h": "Tu página, tu Instagram y tu WhatsApp juntos.",
+        "why": "Meta pide una página de Facebook para anunciar. Si además conectas Instagram y WhatsApp, los mensajes del anuncio llegan directo a donde contestas.",
+        "n": "Entra a business.facebook.com y revisa que tu página, tu Instagram y tu WhatsApp aparezcan en el mismo portafolio."
+      },
+      {
+        "t": "Abre tu cuenta publicitaria bien desde el principio",
+        "h": "Moneda, hora y forma de pago.",
+        "why": "La moneda y la zona horaria de la cuenta ya no se pueden cambiar después. Si quedan mal, tus reportes salen en dólares o con el día movido.",
+        "n": "Revisa que tu cuenta publicitaria esté en pesos mexicanos y en tu zona horaria, y agrega tu forma de pago."
+      },
+      {
+        "t": "Decide qué vas a medir",
+        "h": "Mensajes, llamadas, visitas y clientes reales.",
+        "why": "Si no decides qué cuenta como éxito, cualquier número te va a parecer bueno o malo. Un restaurante no vive de \"me gusta\": vive de clientes que compran.",
+        "n": "Escoge tu resultado principal: mensajes de WhatsApp, llamadas o visitas, y prepara una libreta o un Excel para anotar cuántos compran."
+      },
+      {
+        "t": "Los 3 niveles de un anuncio",
+        "h": "Campaña, conjunto y anuncio.",
+        "why": "Todo en Meta Ads está acomodado en tres niveles. Cuando sabes qué se decide en cada uno, ya no te pierdes en las pantallas.",
+        "n": "Abre el Administrador de anuncios en la computadora y ubica las tres pestañas: Campañas, Conjuntos de anuncios y Anuncios."
+      },
+      {
+        "t": "Elige el objetivo correcto",
+        "h": "Para un restaurante: Interacción con mensajes.",
+        "why": "El objetivo le dice a Meta qué buscar. Si escoges el equivocado, Meta te consigue algo que no sirve, como clics de gente que nunca te escribe.",
+        "n": "Crea una campaña nueva con el objetivo Interacción y déjala como borrador."
+      },
+      {
+        "t": "Cuánto gastar y cómo se reparte",
+        "h": "Presupuesto diario o total.",
+        "why": "El presupuesto es lo único que de verdad controlas al 100%. Ponerlo bien te deja probar sin miedo a que se te vaya el dinero.",
+        "n": "Pon un presupuesto diario que puedas sostener 7 días seguidos sin sufrir."
+      },
+      {
+        "t": "Prográmalo para cuando la gente tiene hambre",
+        "h": "Fechas y horario.",
+        "why": "Si tu cocina abre a la 1 de la tarde, no tiene caso que te lleguen mensajes a las 3 de la mañana que nadie contesta.",
+        "n": "Pon fecha de inicio a tu campaña y decide si lleva fecha de fin."
+      },
+      {
+        "t": "Tu zona: tu dirección y un radio",
+        "h": "Lo más importante para un restaurante.",
+        "why": "La gente casi nunca viaja lejos para comer. Si tu anuncio sale a toda la ciudad, pagas por personas que nunca van a venir.",
+        "n": "Cambia la ubicación de México a la dirección de tu negocio con un radio de 3 km."
+      },
+      {
+        "t": "Edad, sexo e idioma: límite o sugerencia",
+        "h": "Qué respeta Meta y qué no.",
+        "why": "Hoy Meta trata algunas opciones como reglas que nunca rompe y otras como pistas que puede ignorar si encuentra mejores clientes. Saber cuál es cuál evita sorpresas.",
+        "n": "Revisa los Controles de tu audiencia y pon la edad mínima si tu negocio vende alcohol."
+      },
+      {
+        "t": "Público Advantage+ o público original",
+        "h": "Dejar que Meta busque o decidir tú.",
+        "why": "Meta trae prendido el público Advantage+, que busca por su cuenta. Funciona bien en muchos casos, pero tienes que saber que está ahí.",
+        "n": "Revisa si tu conjunto tiene el público Advantage+ activado y decide si lo dejas."
+      },
+      {
+        "t": "Segmentación detallada: intereses que sí sirven",
+        "h": "Pistas para que Meta encuentre a tus clientes.",
+        "why": "Los intereses le ayudan a Meta a empezar por la gente correcta, sobre todo cuando tu anuncio todavía no tiene resultados.",
+        "n": "Agrega 2 o 3 intereses que tengan que ver con lo que vendes."
+      },
+      {
+        "t": "Públicos personalizados: tu gente",
+        "h": "Los que ya te conocen.",
+        "why": "La gente que ya te escribió o ya te sigue es la que más fácil te vuelve a comprar. Meta te deja enseñarle anuncios solo a ellos.",
+        "n": "Crea un público personalizado de personas que le escribieron a tu página en los últimos 90 días."
+      },
+      {
+        "t": "Públicos similares",
+        "h": "Gente parecida a tus clientes.",
+        "why": "Meta puede buscar personas que se parecen a las que ya te compran. Es una forma de llegar a gente nueva con más puntería.",
+        "n": "Crea un público similar a partir de tu público de personas que te escribieron."
+      },
+      {
+        "t": "Dónde aparece tu anuncio",
+        "h": "Feed de Facebook, Historias y Reels.",
+        "why": "Meta puede poner tu anuncio en muchos lugares, y no todos sirven igual para un restaurante. Tú decides dónde sale.",
+        "n": "En Ubicaciones deja Feed de Facebook, Historias y Reels, y quita las demás."
+      },
+      {
+        "t": "Formatos y medidas",
+        "h": "Imagen, video o secuencia.",
+        "why": "Una foto mal recortada o un video acostado se ve chiquito y nadie se detiene. Cada lugar tiene su medida.",
+        "n": "Prepara una foto cuadrada y un video vertical de tu platillo estrella."
+      },
+      {
+        "t": "Texto principal, título y botón",
+        "h": "Lo que la gente lee en un segundo.",
+        "why": "La foto detiene el dedo, pero el texto es el que hace que te escriban. Tiene que decir qué, dónde y cómo pedir.",
+        "n": "Escribe tu texto principal en 3 líneas, un título corto y escoge el botón Enviar mensaje."
+      },
+      {
+        "t": "Graba un video de 15 segundos con tu celular",
+        "h": "Sin equipo ni editor.",
+        "why": "En Historias y Reels el video gana. Uno sencillo, grabado en tu cocina, puede funcionar mejor que una foto de estudio.",
+        "n": "Graba un video vertical de unos 15 segundos de tu platillo estrella en tres tomas."
+      },
+      {
+        "t": "A dónde llega el mensaje",
+        "h": "WhatsApp, Messenger o Instagram.",
+        "why": "Si el mensaje llega a una app que nadie revisa, el anuncio se desperdicia. Tiene que llegar a donde tú contestas rápido.",
+        "n": "Escoge el destino del mensaje y revisa la página que va a contestar."
+      },
+      {
+        "t": "Revisa antes de publicar y qué hacer si te lo rechazan",
+        "h": "Vista previa y revisión de Meta.",
+        "why": "Un error en el texto o una foto que no cumple las reglas detiene el anuncio. Revisar dos minutos antes te ahorra días.",
+        "n": "Revisa la vista previa de tu anuncio en Feed, Historias y Reels antes de publicarlo."
+      },
+      {
+        "t": "Lee tus resultados",
+        "h": "Las columnas que importan.",
+        "why": "El Administrador de anuncios enseña muchísimas columnas. Si sabes cuáles mirar, en dos minutos sabes si tu anuncio va bien.",
+        "n": "Abre tus resultados con las columnas de Rendimiento y anota alcance, resultados y costo por resultado."
+      },
+      {
+        "t": "La fase de aprendizaje",
+        "h": "Por qué no hay que tocarlo los primeros días.",
+        "why": "Los primeros días Meta está probando a quién enseñarle tu anuncio. Si lo cambias a cada rato, nunca termina de aprender y pagas de más.",
+        "n": "Marca en tu calendario 5 días sin hacer cambios grandes a tu anuncio nuevo."
+      },
+      {
+        "t": "Prueba A/B: compara dos versiones",
+        "h": "Que decidan los números, no el gusto.",
+        "why": "Muchas veces el anuncio que a ti te gusta no es el que trae más clientes. Una prueba te dice cuál gana de verdad.",
+        "n": "Haz dos versiones de tu anuncio que solo cambien en una cosa: la foto o el texto."
+      },
+      {
+        "t": "Escala sin romper lo que funciona",
+        "h": "Sube el presupuesto poco a poco.",
+        "why": "Cuando un anuncio ya te trae clientes a buen precio, dan ganas de meterle mucho dinero de golpe. Hacerlo bien es la diferencia entre crecer y gastar de más.",
+        "n": "Si tu anuncio ganador lleva una semana con buen costo por cliente, súbele el presupuesto un poco."
+      },
+      {
+        "t": "Vuelve a buscar a quien ya te escribió",
+        "h": "Retargeting, explicado fácil.",
+        "why": "Mucha gente te escribe, pregunta y no compra. Un recordatorio a esas mismas personas suele salir más barato que buscar gente nueva.",
+        "n": "Crea un conjunto de anuncios con tu público de personas que te escribieron y una oferta para que regresen."
+      },
+      {
+        "t": "Tu reporte del mes: cuánto te costó cada cliente",
+        "h": "La cuenta que decide todo.",
+        "why": "Al final, lo único que importa es si lo que gastas en anuncios regresa en ventas. Este reporte de 15 minutos te lo dice cada mes.",
+        "n": "Haz tu reporte del mes: gasto en anuncios, mensajes, clientes y costo por cliente real."
+      }
+    ]
+  },
+  {
     "id": "maps",
     "col": "accent-700",
     "name": "¿Cómo serás el #1 en Google Maps?",

@@ -23,6 +23,17 @@ export type Lesson = {
   d: string[];
   /** Tabla de ejemplo. Solo 44 de las 90 lecciones la traen: si falta, no se pinta. */
   x?: LessonExample;
+  /** Capturas reales de la herramienta (por ahora solo el Administrador de anuncios de Meta). */
+  capturas?: LessonCaptura[];
+  /** Cuándo se tomaron las capturas: las pantallas de Meta cambian seguido. */
+  capturadasEl?: string;
+};
+
+export type LessonCaptura = {
+  /** Ruta pública de la imagen. */
+  src: string;
+  /** Qué se ve y qué hay que hacer ahí. */
+  pie: string;
 };
 
 export const LESSONS: Record<string, Lesson> = {
@@ -3059,6 +3070,689 @@ export const LESSONS: Record<string, Lesson> = {
       "Tienes un día fijo al mes para tus números",
       "Cada revisión termina con una decisión"
     ]
+  },
+  "Por qué un anuncio le gana a la lona": {
+    "m": 20,
+    "img": "Una lona afuera de un local frente a un celular con un anuncio de comida",
+    "s": [
+      "Piensa en tu lona: la ve quien pasa caminando o en coche, solo de día, y nunca sabrás cuántos clientes te trajo. Sigue ahí aunque nadie la voltee a ver.",
+      "Ahora piensa en un anuncio de Facebook e Instagram: le aparece en el celular a la gente que está a pocos kilómetros de tu negocio, en su casa, en su trabajo o en el camión, justo cuando revisa el teléfono.",
+      "Tú decides a quién: por ejemplo, solo a personas a 3 km de tu local y mayores de 18 años. La lona no puede escoger quién la ve.",
+      "Tú decides cuándo y cuánto: puedes empezar con poco dinero al día, prenderlo en la tarde y apagarlo cuando quieras, desde la computadora o el celular.",
+      "Y lo más importante: Meta te dice cuántas personas lo vieron, cuántas te escribieron y cuánto te costó cada mensaje. Con esos números sabes si funciona o si hay que cambiarlo. Con la lona, solo puedes adivinar.",
+      "Por eso hoy es la forma más moderna de conseguir clientes nuevos: no reemplaza a tu letrero, pero hace lo que el letrero no puede, que es ir a buscar a la gente."
+    ],
+    "e": "Pensar que anunciarse es solo para negocios grandes. Un anuncio pequeño, bien apuntado a tu colonia, puede funcionar desde el primer día que abres.",
+    "d": [
+      "Sabes en qué se diferencia un anuncio de una lona",
+      "Tienes anotado lo que te costó tu última publicidad",
+      "Entiendes que con un anuncio vas a poder medir cuánto te cuesta cada cliente"
+    ],
+    "x": {
+      "t": "Ejemplo: la cuenta de un anuncio de una semana",
+      "r": [
+        [
+          "Presupuesto: $100 al día durante 7 días",
+          "$700"
+        ],
+        [
+          "Supón que te escriben 35 personas por WhatsApp",
+          "35 mensajes"
+        ],
+        [
+          "Costo por mensaje: $700 entre 35",
+          "$20"
+        ],
+        [
+          "Supón que compra 1 de cada 3 (35 entre 3, redondeado)",
+          "12 clientes"
+        ],
+        [
+          "Costo por cliente: $700 entre 12",
+          "$58"
+        ]
+      ],
+      "n": "Los mensajes y las compras son supuestos para que veas cómo se hace la cuenta; los tuyos van a ser otros. Lo que importa: con un anuncio sí puedes sacar esta cuenta. Con la lona no hay forma de saber cuántos clientes te trajo."
+    }
+  },
+  "Cómo decide Meta a quién enseñar tu anuncio": {
+    "m": 15,
+    "img": "Varios anuncios compitiendo por un mismo lugar en el celular de una persona",
+    "s": [
+      "Cada vez que alguien abre Facebook o Instagram, Meta tiene un espacio para un anuncio y varios negocios lo quieren. A eso se le llama subasta: Meta escoge cuál enseñar.",
+      "No gana solo el que más paga. Meta también toma en cuenta qué tan probable es que esa persona haga lo que tú pediste y qué tan bueno es tu anuncio. Un buen anuncio puede salir más barato.",
+      "Por eso le dices a Meta qué resultado quieres (el objetivo). Si le pides mensajes, busca a la gente que suele mandar mensajes a negocios.",
+      "Los primeros días Meta está aprendiendo a quién enseñarlo. Es normal que los resultados cambien mucho al principio: no le muevas a cada rato.",
+      "El botón azul de \"Promocionar\" que sale en tu página es la versión rápida. Funciona, pero te deja muy pocas opciones. En esta certificación vas a usar el Administrador de anuncios, donde tú decides todo."
+    ],
+    "e": "Cambiar el anuncio todos los días porque \"no está jalando\". Cada cambio grande hace que Meta vuelva a aprender desde cero.",
+    "d": [
+      "Entiendes que Meta escoge qué anuncio enseñar en cada momento",
+      "Sabes que tu anuncio necesita unos días para aprender",
+      "Tienes claro qué quieres que haga la gente al verlo"
+    ]
+  },
+  "Prepara tu portafolio comercial": {
+    "m": 30,
+    "img": "La pantalla de configuración del portafolio comercial con la página, Instagram y WhatsApp conectados",
+    "s": [
+      "El portafolio comercial (antes \"Business Manager\") es la carpeta donde Meta guarda todo lo de tu negocio: tu página, tu Instagram, tu WhatsApp y tu cuenta de anuncios.",
+      "Entra desde la computadora a business.facebook.com con tu Facebook personal. Si no tienes portafolio, Meta te pide crearlo con el nombre de tu negocio y tu correo.",
+      "En Configuración, en la sección de Cuentas, agrega tu página de Facebook. Si la creaste tú, se agrega sola.",
+      "En la misma sección conecta tu cuenta de Instagram (tiene que ser profesional) y tu número de WhatsApp Business.",
+      "Agrega a una persona de confianza como administradora. Si un día pierdes el acceso a tu Facebook, no pierdes tu negocio."
+    ],
+    "e": "Hacer todo con una sola persona como administradora. Si a esa cuenta le pasa algo, nadie puede entrar a los anuncios.",
+    "d": [
+      "Tu página, tu Instagram y tu WhatsApp están en el mismo portafolio",
+      "Hay al menos dos administradores",
+      "Sabes entrar a business.facebook.com desde la computadora"
+    ]
+  },
+  "Abre tu cuenta publicitaria bien desde el principio": {
+    "m": 20,
+    "img": "La configuración de la cuenta publicitaria con moneda MXN y la zona horaria de México",
+    "s": [
+      "En tu portafolio, entra a Cuentas publicitarias y crea una con el nombre de tu negocio.",
+      "Elige moneda: peso mexicano (MXN). Elige tu zona horaria. Revísalo dos veces: no se puede cambiar después.",
+      "En Facturación y pagos agrega una tarjeta de débito o crédito a nombre de tu negocio o tuyo. Meta cobra cuando llegas a cierto gasto o cada cierto tiempo.",
+      "Si quieres factura, llena tus datos fiscales en la configuración de pagos.",
+      "Opcional pero recomendable: pon un límite de gasto de la cuenta. Es un tope que Meta no rebasa aunque te equivoques en un presupuesto."
+    ],
+    "e": "Dejar la cuenta en dólares porque así salió. Todo se vuelve confuso y tus cuentas no cuadran con lo que te cobra el banco.",
+    "d": [
+      "Tu cuenta está en pesos y en tu zona horaria",
+      "Tienes una forma de pago que funciona",
+      "Pusiste un límite de gasto para dormir tranquilo"
+    ]
+  },
+  "Decide qué vas a medir": {
+    "m": 15,
+    "img": "Una libreta con columnas: fecha, mensajes, ventas y gasto en anuncios",
+    "s": [
+      "Para un restaurante, lo que más sirve medir son los mensajes por WhatsApp o Messenger: es la forma más fácil de que alguien te pida o pregunte.",
+      "Meta te va a decir cuántos mensajes llegaron. Lo que Meta no sabe es cuántos de esos compraron. Eso lo anotas tú.",
+      "Haz una libreta sencilla: fecha, cuánto gastaste ese día en anuncios, cuántos mensajes llegaron y cuántos terminaron en venta.",
+      "Pregunta a los clientes nuevos cómo te conocieron. Con un \"¿nos viste en Facebook?\" basta.",
+      "Al final de cada semana divide lo que gastaste entre los clientes que compraron. Ese es tu costo por cliente real."
+    ],
+    "e": "Medir el éxito por \"me gusta\" o por gente que vio el anuncio. Esos números no pagan la renta.",
+    "d": [
+      "Escogiste tu resultado principal",
+      "Tienes tu libreta o Excel listo",
+      "Tu equipo sabe preguntar cómo nos conocieron"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/21.webp",
+        "pie": "La tabla de resultados del Administrador de anuncios: aquí ves cuántos resultados tuviste y cuánto te costó cada uno."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Los 3 niveles de un anuncio": {
+    "m": 15,
+    "img": "Las tres pestañas del Administrador de anuncios: Campañas, Conjuntos de anuncios y Anuncios",
+    "s": [
+      "Entra a adsmanager.facebook.com desde la computadora. Arriba ves tres pestañas: Campañas, Conjuntos de anuncios y Anuncios.",
+      "La campaña es el para qué: ahí escoges el objetivo, por ejemplo conseguir mensajes.",
+      "El conjunto de anuncios es el a quién, dónde y cuánto: tu zona, tu público, dónde aparece y tu presupuesto diario.",
+      "El anuncio es lo que la gente ve: la foto o el video, el texto y el botón.",
+      "Piensa en una caja (campaña) con bolsas adentro (conjuntos) y en cada bolsa tus anuncios. Arriba de cada pantalla ves en qué nivel estás."
+    ],
+    "e": "Buscar la segmentación en la pantalla del anuncio. El público y la zona se ponen en el conjunto de anuncios, no en el anuncio.",
+    "d": [
+      "Sabes qué se decide en cada uno de los 3 niveles",
+      "Ubicas las tres pestañas en el Administrador de anuncios"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/04.webp",
+        "pie": "Arriba de la pantalla siempre ves en qué nivel estás: la campaña, luego el conjunto de anuncios y luego el anuncio."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Elige el objetivo correcto": {
+    "m": 20,
+    "img": "La ventana de objetivos de campaña con Interacción seleccionado",
+    "s": [
+      "En la pestaña Campañas toca el botón verde Crear. Se abre una ventana con 6 objetivos: Reconocimiento, Tráfico, Interacción, Clientes potenciales, Promoción de aplicación y Ventas.",
+      "Para que la gente te escriba por WhatsApp, Messenger o Instagram, escoge Interacción. Es el que mejor le funciona a la mayoría de los restaurantes para empezar.",
+      "Reconocimiento sirve para que mucha gente de tu zona te vea, por ejemplo cuando vas a abrir. Ventas sirve si vendes en tu página web con carrito.",
+      "Toca Continuar. Meta te ofrece una campaña ya armada o una manual: escoge la manual para que veas y controles cada opción.",
+      "Ponle a tu campaña un nombre que entiendas: el nombre de tu negocio y lo que buscas, por ejemplo \"Mensajes - diciembre\"."
+    ],
+    "e": "Escoger Tráfico porque suena a \"más gente\". Tráfico trae clics, y un clic no es un cliente.",
+    "d": [
+      "Tu campaña tiene el objetivo Interacción",
+      "Le pusiste un nombre que entiendes",
+      "Sabes para qué sirven Reconocimiento y Ventas"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/01.webp",
+        "pie": "Al tocar Crear aparecen los 6 objetivos de campaña."
+      },
+      {
+        "src": "/metaads/02.webp",
+        "pie": "Interacción: Meta te dice que es ideal para Messenger, WhatsApp e Instagram."
+      },
+      {
+        "src": "/metaads/03.webp",
+        "pie": "Escoge la campaña manual para controlar tú cada opción."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Cuánto gastar y cómo se reparte": {
+    "m": 20,
+    "img": "La sección de presupuesto con presupuesto diario en pesos",
+    "s": [
+      "Puedes poner el presupuesto en la campaña (Meta lo reparte entre tus conjuntos) o en cada conjunto de anuncios. Para tu primera campaña con un solo conjunto, da igual: déjalo en el conjunto.",
+      "Escoge Presupuesto diario: es lo que más o menos vas a gastar cada día. Meta puede gastar un poco más un día y menos otro, pero en la semana cuadra.",
+      "La pantalla te dice cuánto gastarías al día y lo más que podría gastar en un día y en una semana. Léelo antes de seguir.",
+      "Empieza con una cantidad que puedas sostener una semana completa. Es mejor poco dinero varios días que mucho dinero un solo día.",
+      "Cuando ya sepas tu costo por cliente, subes el presupuesto poco a poco."
+    ],
+    "e": "Poner mucho dinero un solo día. El anuncio no alcanza a aprender y gastas de más.",
+    "d": [
+      "Tienes un presupuesto diario que aguantas 7 días",
+      "Leíste cuánto es lo máximo que podría gastar Meta en un día"
+    ],
+    "x": {
+      "t": "Ejemplo: cuánto gastarías en una semana",
+      "r": [
+        [
+          "$70 al día × 7 días",
+          "$490"
+        ],
+        [
+          "$100 al día × 7 días",
+          "$700"
+        ],
+        [
+          "$150 al día × 7 días",
+          "$1,050"
+        ]
+      ],
+      "n": "Multiplica tu presupuesto diario por los días que va a correr. Así sabes desde antes cuánto vas a invertir en la prueba."
+    },
+    "capturas": [
+      {
+        "src": "/metaads/05.webp",
+        "pie": "Aquí escoges si el presupuesto va en la campaña o en cada conjunto de anuncios."
+      },
+      {
+        "src": "/metaads/06.webp",
+        "pie": "Presupuesto diario y fechas. Meta te dice lo más que podría gastar en un día y en una semana."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Prográmalo para cuando la gente tiene hambre": {
+    "m": 15,
+    "img": "La sección de programación con fecha de inicio y fecha de finalización",
+    "s": [
+      "En el conjunto de anuncios, en Programación, pon la fecha y hora de inicio. Si la dejas como está, empieza en cuanto la publiques.",
+      "Si es para algo con fin (una promoción, tu inauguración), marca Definir una fecha de finalización. Si es tu anuncio de siempre, déjalo sin fin y lo apagas tú.",
+      "Si contestas mensajes solo en tu horario, empieza el anuncio un par de horas antes de abrir. Así hay gente escribiendo cuando ya estás listo.",
+      "Cuando no puedas contestar (un día de descanso, una fiesta), apaga el anuncio con el interruptor. No se pierde nada: lo prendes otra vez después."
+    ],
+    "e": "Dejar el anuncio prendido cuando nadie puede contestar. Pagas por mensajes que se enfrían y esa gente compra en otro lado.",
+    "d": [
+      "Tu campaña tiene fecha de inicio",
+      "Sabes cómo apagarla y prenderla con el interruptor",
+      "Decidiste si lleva fecha de fin"
+    ]
+  },
+  "Tu zona: tu dirección y un radio": {
+    "m": 20,
+    "img": "La sección de lugares con una dirección y un radio de 3 km",
+    "s": [
+      "En el conjunto de anuncios, en Audiencia, busca Lugares. Al principio dice México: eso es todo el país.",
+      "Toca Lugares y en el buscador escribe la dirección de tu negocio o un lugar muy conocido cerca. Escógelo de la lista.",
+      "Meta le pone un radio. Toca el número de kilómetros para cambiarlo: puedes poner desde 1 hasta 80 km.",
+      "Para comer en el local o para llevar, 2 a 3 km funciona bien. Si haces entregas a domicilio, usa el radio hasta donde llegas a entregar.",
+      "Revisa que ya no diga México solo. Si se quedó el país y tu dirección, quita el país con la X."
+    ],
+    "e": "Dejar la ubicación en México o en toda tu ciudad. El dinero se va en gente que vive a una hora de tu negocio.",
+    "d": [
+      "Tu ubicación es tu dirección con radio",
+      "Ya no aparece todo México",
+      "El radio va de acuerdo con hasta dónde llegan tus clientes"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/09.webp",
+        "pie": "La ubicación ya no es todo México: es un lugar con un radio de 3 km."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Edad, sexo e idioma: límite o sugerencia": {
+    "m": 15,
+    "img": "La sección de controles de audiencia con edad mínima e idiomas",
+    "s": [
+      "En Audiencia hay dos partes. Controles: Meta nunca le enseña tu anuncio a alguien fuera de esto. Sugerencias: son pistas, Meta puede salirse de ahí si cree que funciona mejor.",
+      "En Controles están los Lugares, la Edad mínima, los Idiomas y las audiencias que quieras excluir. Toca Mostrar más controles para verlos todos.",
+      "Si vendes cerveza o cualquier bebida con alcohol, pon la edad mínima en 18. Es tu responsabilidad.",
+      "En Sugerencias están la edad (por ejemplo 25 a 45), el género y la segmentación detallada. Ponlas si sabes quién es tu cliente, pero recuerda que solo son pistas.",
+      "Si no sabes, no pongas sugerencias: deja que Meta busque. Con unos días de datos vas a ver quién responde."
+    ],
+    "e": "Creer que si pones \"mujeres de 25 a 35\" Meta solo se lo enseñará a ellas. Si lo pusiste como sugerencia, puede enseñárselo a otras personas.",
+    "d": [
+      "Sabes qué está en Controles y qué en Sugerencias",
+      "Si vendes alcohol, la edad mínima es 18"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/08.webp",
+        "pie": "Controles: lugares, edad mínima, audiencias excluidas e idiomas. Meta nunca se sale de esto."
+      },
+      {
+        "src": "/metaads/10.webp",
+        "pie": "Sugerencias: edad, género y segmentación detallada. Meta puede llegar a gente fuera de aquí."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Público Advantage+ o público original": {
+    "m": 15,
+    "img": "La sección de audiencia con la etiqueta Advantage+ activado",
+    "s": [
+      "En la sección Audiencia verás una etiqueta verde que dice Advantage+ activado. Significa que Meta usa tus datos como punto de partida y puede buscar a más gente.",
+      "Para un restaurante, lo que más importa es la zona, y esa sí la respeta siempre porque está en Controles. Por eso Advantage+ suele funcionar bien.",
+      "Si quieres que Meta se quede solo con el público que tú pones, toca Limitar más tu audiencia. Así cambias al público original.",
+      "Para empezar, deja Advantage+ con tu zona bien puesta. Si después de una semana ves que te escribe gente que no es tu cliente, prueba el público original."
+    ],
+    "e": "Pelearte con Advantage+ desde el primer día. Primero dale una semana con tu zona bien puesta y mide.",
+    "d": [
+      "Sabes si tu público es Advantage+ u original",
+      "Tu zona está en Controles, así que Meta la respeta"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/07.webp",
+        "pie": "La etiqueta verde de Advantage+ activado. Abajo, el botón Limitar más tu audiencia."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Segmentación detallada: intereses que sí sirven": {
+    "m": 20,
+    "img": "El buscador de segmentación detallada mostrando intereses como Taquería y Gastronomía mexicana",
+    "s": [
+      "En Sugerencias toca Segmentación detallada. Escribe una palabra de lo que vendes: tacos, pizza, sushi, hamburguesas, café.",
+      "Meta te enseña intereses con su tamaño. Al pasar el mouse ves qué significa cada uno: gente a la que le gustan páginas de ese tema.",
+      "Agrega 2 o 3 que de verdad tengan que ver. No agregues 20: con tu zona de 3 km ya es poca gente.",
+      "Meta los usa como pista, no como regla. En 2026 Meta juntó o quitó muchos intereses y ya no deja excluir intereses: si no encuentras uno, usa el más parecido.",
+      "Mira el tamaño estimado de la audiencia a la derecha. Si baja demasiado, quita intereses."
+    ],
+    "e": "Agregar muchísimos intereses \"para que llegue a más\". Solo vuelves más confusa la pista.",
+    "d": [
+      "Agregaste 2 o 3 intereses de tu tipo de comida",
+      "Sabes que son sugerencias, no reglas"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/11.webp",
+        "pie": "Al buscar \"tacos\", Meta enseña intereses como Taquería o Gastronomía mexicana, con su tamaño y su descripción."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Públicos personalizados: tu gente": {
+    "m": 25,
+    "img": "La pantalla de Audiencias con la opción Crear público personalizado",
+    "s": [
+      "Entra a Audiencias (en el menú de la izquierda del Administrador de anuncios) y toca Crear audiencia, luego Público personalizado.",
+      "Escoge el origen: tu página de Facebook o tu Instagram. Puedes juntar a quien le escribió, a quien interactuó con tus publicaciones o a quien vio tus videos.",
+      "Escoge el periodo, por ejemplo los últimos 90 días, y ponle un nombre claro: \"Me escribieron - 90 días\".",
+      "También puedes subir una lista de tus clientes con su teléfono o correo, solo si ellos te dieron permiso para usar sus datos.",
+      "Úsalo en un conjunto de anuncios aparte para recordarles que existes o anunciarles algo nuevo. Necesita juntar suficiente gente para poder usarse."
+    ],
+    "e": "Subir la lista de teléfonos de clientes que nunca te dieron permiso. Además de que no es correcto, puede meterte en problemas.",
+    "d": [
+      "Tienes al menos un público personalizado creado",
+      "Le pusiste un nombre que entiendes",
+      "Si subiste una lista, tienes el permiso de tus clientes"
+    ]
+  },
+  "Públicos similares": {
+    "m": 15,
+    "img": "La pantalla para crear un público similar con el país y el tamaño",
+    "s": [
+      "En Audiencias toca Crear audiencia y luego Público similar.",
+      "Escoge como origen el público personalizado que hiciste en la lección anterior.",
+      "Escoge México y el tamaño más chico (1%): es el más parecido a tu gente.",
+      "Úsalo en tu conjunto de anuncios, pero conserva tu zona de 3 km en Lugares. El público similar busca dentro de tu zona, no fuera.",
+      "Si tu público de origen es muy chico, Meta no puede crearlo todavía. Vuelve a intentar cuando tengas más mensajes."
+    ],
+    "e": "Usar un público similar sin limitar la zona. Te llega gente parecida a tus clientes, pero en otro estado.",
+    "d": [
+      "Tienes un público similar creado",
+      "En el conjunto lo combinaste con tu zona"
+    ]
+  },
+  "Dónde aparece tu anuncio": {
+    "m": 25,
+    "img": "La lista de ubicaciones con Feed de Facebook, Historias y Reels marcados",
+    "s": [
+      "En el conjunto de anuncios baja hasta Ubicaciones. Meta trae prendidas las Ubicaciones de Advantage+: él escoge dónde.",
+      "Toca Mostrar más opciones de configuración y abre la lista. Verás grupos: Feeds, Historias y reels, In-stream, Resultados de la búsqueda, Aplicaciones y sitios web.",
+      "Nuestra recomendación para restaurantes: deja solo Feed de Facebook en el grupo Feeds, y en Historias y reels deja las Historias y los Reels de Facebook e Instagram. Quita In-stream, Búsqueda y Aplicaciones y sitios web.",
+      "Meta te va a bajar la puntuación de la campaña y te va a sugerir prender más ubicaciones. Es normal: él quiere más espacio para gastar. Tú quieres los lugares donde la gente ve comida y decide.",
+      "Si quieres comprobarlo, más adelante haz una prueba A/B: un conjunto con tus ubicaciones y otro con las de Meta. Gana el que te dé más mensajes por menos dinero.",
+      "No muevas los Controles de cuenta: esos cambian las ubicaciones de todas tus campañas."
+    ],
+    "e": "Dejar todas las ubicaciones sin revisarlas. Tu anuncio puede terminar en apps de juegos donde la gente toca por error.",
+    "d": [
+      "Tus ubicaciones son Feed de Facebook, Historias y Reels",
+      "Entiendes por qué Meta te baja la puntuación",
+      "No tocaste los Controles de cuenta"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/12.webp",
+        "pie": "En Feeds deja solo Feed de Facebook."
+      },
+      {
+        "src": "/metaads/14.webp",
+        "pie": "En Historias y reels deja las Historias y los Reels de Instagram y de Facebook."
+      },
+      {
+        "src": "/metaads/15.webp",
+        "pie": "Meta avisa que tu anuncio sale en pocas ubicaciones y te pide prender más. Es una sugerencia, no un error."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Formatos y medidas": {
+    "m": 20,
+    "img": "Un mismo platillo en foto cuadrada y en video vertical",
+    "s": [
+      "En el anuncio, en Configuración del anuncio, escoge Crear anuncio. Luego el formato: Un solo video o imagen, o Secuencia (varias fotos que se deslizan).",
+      "Para el Feed de Facebook usa imagen o video cuadrado (1:1) o vertical 4:5.",
+      "Para Historias y Reels usa video vertical de pantalla completa (9:16). Deja libre la parte de arriba y la de abajo: ahí van tu nombre y el botón.",
+      "Puedes subir las dos versiones en el mismo anuncio: Meta pone cada una donde va.",
+      "La Secuencia sirve para enseñar varios platillos o un combo paso a paso."
+    ],
+    "e": "Usar la misma foto horizontal para todo. En Historias y Reels queda una franja chiquita en medio de la pantalla.",
+    "d": [
+      "Tienes una foto cuadrada y un video vertical",
+      "Sabes qué formato va en Feed y cuál en Historias y Reels"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/17.webp",
+        "pie": "Crear anuncio y elegir el formato: un solo video o imagen, o secuencia."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Texto principal, título y botón": {
+    "m": 25,
+    "img": "Un anuncio con texto principal, título y el botón Enviar mensaje",
+    "s": [
+      "En Contenido del anuncio toca Configurar contenido para subir tu foto o video. Abajo aparecen los campos de texto.",
+      "Texto principal: tres líneas. Primera, el antojo (\"Tacos de suadero recién hechos\"). Segunda, la razón para venir hoy (\"Orden de 5 a $60\" o \"Entregamos en 30 minutos\"). Tercera, cómo pedir (\"Escríbenos y te lo tenemos listo\").",
+      "Título: muy corto, tu nombre y tu colonia, o tu oferta.",
+      "Botón: Enviar mensaje, para que abran WhatsApp o Messenger directo.",
+      "Revisa la vista previa en Feed y en Historias: si el texto se corta, recórtalo tú."
+    ],
+    "e": "Escribir un párrafo largo sobre la historia del negocio. Nadie lo lee en el celular.",
+    "d": [
+      "Tu texto tiene antojo, razón y cómo pedir",
+      "El botón es Enviar mensaje",
+      "Revisaste cómo se ve en Feed y en Historias"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/18.webp",
+        "pie": "En Contenido del anuncio subes tu foto o video y escribes tus textos."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Graba un video de 15 segundos con tu celular": {
+    "m": 40,
+    "img": "Tres tomas de un video vertical: preparación, platillo terminado y cliente comiendo",
+    "s": [
+      "Pon el celular vertical y graba con buena luz, de preferencia de día cerca de una ventana o con la luz de tu cocina prendida.",
+      "Toma 1, unos 5 segundos: las manos preparando (la tortilla en el comal, el queso que se derrite, la carne en la plancha).",
+      "Toma 2, unos 5 segundos: el platillo terminado, de cerca, que se vea el vapor o la salsa.",
+      "Toma 3, unos 5 segundos: alguien dándole la primera mordida o el plato llegando a la mesa.",
+      "Une las tres tomas en la app de tu celular o en CapCut. Escribe en la pantalla una sola frase: el nombre del platillo y el precio.",
+      "Los primeros 2 segundos son los más importantes: empieza con la toma más antojable."
+    ],
+    "e": "Empezar el video con tu logo o la fachada. La gente se va antes de ver la comida.",
+    "d": [
+      "Tienes un video vertical de unos 15 segundos",
+      "Los primeros segundos enseñan comida",
+      "Tiene una sola frase escrita"
+    ]
+  },
+  "A dónde llega el mensaje": {
+    "m": 20,
+    "img": "La sección de identidad con la página de Facebook y el aviso de a dónde llegan los mensajes",
+    "s": [
+      "En el conjunto de anuncios, en Conversión, escoge el destino de los mensajes. Destino automático deja que Meta escoja; Destino manual te deja escoger WhatsApp, Messenger o Instagram.",
+      "Si contestas por WhatsApp, escoge manual y deja solo WhatsApp. Antes tienes que conectar tu número en el portafolio.",
+      "En el anuncio, en Identidad, revisa que sea la página de tu negocio: ahí te avisa a dónde irán los mensajes.",
+      "Más abajo, en Conversaciones, puedes poner un saludo y preguntas rápidas como \"¿Cuál es su dirección?\" o \"¿Qué hay hoy?\". Escríbelas como hablas tú.",
+      "Deja listas tus respuestas guardadas en WhatsApp Business: menú, precios y ubicación."
+    ],
+    "e": "Mandar los mensajes a Messenger cuando tú solo revisas WhatsApp. La gente escribe, nadie contesta y se va.",
+    "d": [
+      "Los mensajes llegan a la app que tú revisas",
+      "La página del anuncio es la de tu negocio",
+      "Tu saludo y tus preguntas rápidas suenan como tú"
+    ],
+    "capturas": [
+      {
+        "src": "/metaads/16.webp",
+        "pie": "Identidad: la página que va a contestar los mensajes del anuncio."
+      },
+      {
+        "src": "/metaads/19.webp",
+        "pie": "Conversaciones: el saludo y las preguntas rápidas que ve la persona al escribirte. Puedes cambiarlas."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "Revisa antes de publicar y qué hacer si te lo rechazan": {
+    "m": 15,
+    "img": "La vista previa del anuncio en varias ubicaciones",
+    "s": [
+      "Antes de publicar, prende la Vista previa del anuncio y revisa cómo se ve en cada lugar: Feed, Historias y Reels.",
+      "Revisa la ortografía, el precio y el horario. Un precio equivocado en un anuncio genera enojos.",
+      "Cuando le das Publicar, Meta revisa el anuncio. Normalmente tarda poco, pero puede tardar más.",
+      "Si te lo rechazan, Meta te dice por qué. Los motivos más comunes: textos que prometen cosas exageradas, fotos con mucho texto encima o temas de alcohol sin edad mínima.",
+      "Corrige lo que te dice y vuelve a mandarlo. Si crees que es un error, puedes pedir otra revisión desde el aviso."
+    ],
+    "e": "Publicar sin ver la vista previa. Muchas veces el texto queda cortado o la foto mal recortada en Historias.",
+    "d": [
+      "Revisaste la vista previa en todas tus ubicaciones",
+      "Sabes dónde ver el motivo si te lo rechazan"
+    ]
+  },
+  "Lee tus resultados": {
+    "m": 20,
+    "img": "La tabla de resultados con las columnas de rendimiento",
+    "s": [
+      "En la tabla, toca el botón de Columnas y escoge Rendimiento. Es la vista más sencilla.",
+      "Resultados: cuántas veces pasó lo que pediste. Si tu objetivo son mensajes, son las conversaciones que empezaron.",
+      "Costo por resultado: cuánto te costó cada mensaje. Es el número más importante.",
+      "Alcance: cuántas personas distintas vieron el anuncio. Impresiones: cuántas veces se vio en total.",
+      "Frecuencia (impresiones entre alcance): cuántas veces lo vio cada persona. Si sube mucho, la gente ya se cansó de verlo.",
+      "CTR: de cada 100 personas que lo ven, cuántas le tocan. Si es bajo, cambia la foto o el video."
+    ],
+    "e": "Fijarte solo en cuánta gente lo vio. Lo que importa es cuánto te cuesta cada mensaje y cada cliente.",
+    "d": [
+      "Sabes dónde cambiar las columnas",
+      "Anotaste tu costo por resultado",
+      "Sabes qué significa frecuencia"
+    ],
+    "x": {
+      "t": "Ejemplo: cómo se calculan las columnas",
+      "r": [
+        [
+          "Importe gastado",
+          "$490"
+        ],
+        [
+          "Resultados (mensajes)",
+          "28"
+        ],
+        [
+          "Costo por resultado: $490 entre 28",
+          "$17.50"
+        ],
+        [
+          "Impresiones 6,000 entre alcance 2,500",
+          "Frecuencia 2.4"
+        ]
+      ],
+      "n": "Números de ejemplo para practicar la cuenta. Tu panel hace estas divisiones solo; lo importante es que sepas qué significan."
+    },
+    "capturas": [
+      {
+        "src": "/metaads/20.webp",
+        "pie": "El botón de Columnas: Rendimiento es la vista más sencilla para empezar."
+      },
+      {
+        "src": "/metaads/21.webp",
+        "pie": "Resultados, costo por resultado y presupuesto en la tabla."
+      }
+    ],
+    "capturadasEl": "17 dic 2026"
+  },
+  "La fase de aprendizaje": {
+    "m": 15,
+    "img": "La columna de entrega mostrando que el conjunto está en aprendizaje",
+    "s": [
+      "Cuando publicas, en la columna Entrega puede aparecer \"Aprendizaje\". Significa que Meta todavía está buscando a quién le funciona.",
+      "Durante esos días los resultados suben y bajan. Es normal.",
+      "Evita cambios grandes: cambiar el público, la ubicación, el objetivo o subir mucho el presupuesto lo hace empezar otra vez.",
+      "Sí puedes apagarlo si algo está mal (un precio equivocado) o si no hay quien conteste.",
+      "Si se queda en \"Aprendizaje limitado\", casi siempre es porque le falta presupuesto o la zona es muy chica para tu objetivo."
+    ],
+    "e": "Cambiar el anuncio al segundo día porque llegaron pocos mensajes. Le borras lo que ya había aprendido.",
+    "d": [
+      "Sabes qué significa Aprendizaje en la columna Entrega",
+      "Tienes marcado cuándo vas a revisar"
+    ]
+  },
+  "Prueba A/B: compara dos versiones": {
+    "m": 20,
+    "img": "Dos versiones de un anuncio lado a lado: misma foto, distinto texto",
+    "s": [
+      "Haz un segundo anuncio dentro del mismo conjunto, igual al primero, pero cambia una sola cosa: la foto, el video o el texto.",
+      "Si cambias varias cosas a la vez, no vas a saber cuál hizo la diferencia.",
+      "Déjalos correr juntos unos 5 a 7 días.",
+      "Compara el costo por resultado: gana el que te dé mensajes más baratos.",
+      "Apaga el que perdió y haz una nueva versión para competir contra el ganador. Así tu anuncio mejora cada semana.",
+      "Meta también tiene el botón Test A/B para pruebas más formales, por ejemplo para comparar ubicaciones o públicos."
+    ],
+    "e": "Comparar dos anuncios que son totalmente distintos. Uno gana, pero no aprendes por qué.",
+    "d": [
+      "Tienes dos versiones que cambian en una sola cosa",
+      "Sabes que gana el de menor costo por resultado"
+    ]
+  },
+  "Escala sin romper lo que funciona": {
+    "m": 15,
+    "img": "El campo de presupuesto diario subiendo poco a poco",
+    "s": [
+      "Antes de subir, revisa tu libreta: ¿cuánto te cuesta cada cliente que sí compra? Si te deja ganancia, ya puedes crecer.",
+      "Sube el presupuesto diario poco a poco, por ejemplo una quinta parte cada 3 o 4 días.",
+      "Si lo duplicas de un día para otro, Meta puede volver a aprender y el costo sube.",
+      "Otra forma de crecer: duplica el conjunto de anuncios y prueba otra zona cercana u otro horario.",
+      "Si al subir el costo por cliente se dispara, regresa al presupuesto anterior."
+    ],
+    "e": "Duplicar el presupuesto de golpe porque \"ya funciona\". Muchas veces deja de funcionar justo por eso.",
+    "d": [
+      "Sabes cuánto te cuesta cada cliente real",
+      "Subes el presupuesto poco a poco"
+    ],
+    "x": {
+      "t": "Ejemplo: subir una quinta parte cada pocos días",
+      "r": [
+        [
+          "Semana 1",
+          "$100 al día"
+        ],
+        [
+          "Subes una quinta parte: $100 + $20",
+          "$120 al día"
+        ],
+        [
+          "Otra quinta parte: $120 + $24",
+          "$144 al día"
+        ]
+      ],
+      "n": "Una forma ordenada de subir. Revisa el costo por cliente en cada escalón antes de subir otra vez."
+    }
+  },
+  "Vuelve a buscar a quien ya te escribió": {
+    "m": 20,
+    "img": "Un anuncio de recordatorio dirigido a personas que ya escribieron",
+    "s": [
+      "Retargeting quiere decir enseñarle anuncios a gente que ya tuvo contacto contigo: te escribió, vio tus videos o te sigue.",
+      "Usa el público personalizado que hiciste (\"Me escribieron - 90 días\") en un conjunto de anuncios aparte, con un presupuesto chico.",
+      "Ponle un mensaje distinto: \"¿Ya probaste nuestro nuevo platillo?\" o una oferta para la segunda visita.",
+      "Excluye este público de tu anuncio principal para no pagar dos veces por la misma gente.",
+      "Cuida la frecuencia: si la misma persona ve tu anuncio muchísimas veces, se cansa."
+    ],
+    "e": "Enseñarle el mismo anuncio a la misma gente una y otra vez. Ya lo vieron: cámbiales el mensaje.",
+    "d": [
+      "Tienes un conjunto de anuncios para gente que ya te escribió",
+      "Le pusiste un mensaje distinto al del anuncio principal"
+    ]
+  },
+  "Tu reporte del mes: cuánto te costó cada cliente": {
+    "m": 30,
+    "img": "Una hoja con el reporte mensual: gasto, mensajes, clientes, ventas y costo por cliente",
+    "s": [
+      "En el Administrador de anuncios cambia las fechas a \"Mes pasado\" y anota el importe gastado y los resultados.",
+      "En tu libreta suma cuántos de esos mensajes terminaron en venta y cuánto vendieron.",
+      "Divide el gasto entre los clientes: ese es tu costo por cliente real.",
+      "Compáralo con lo que te deja cada cliente. Si te deja más de lo que te cuesta, sigue y crece. Si te deja menos, cambia el anuncio o la oferta.",
+      "Escribe una sola decisión para el mes siguiente: qué apagas, qué subes y qué pruebas."
+    ],
+    "e": "Medir solo lo que dice Meta. Meta te dice mensajes; las ventas las sabes tú.",
+    "d": [
+      "Tienes el gasto y los resultados del mes",
+      "Calculaste tu costo por cliente real",
+      "Escribiste una decisión para el siguiente mes"
+    ],
+    "x": {
+      "t": "Ejemplo: tu reporte del mes",
+      "r": [
+        [
+          "Gasto en anuncios del mes",
+          "$3,000"
+        ],
+        [
+          "Mensajes recibidos (lo dice Meta)",
+          "150"
+        ],
+        [
+          "Clientes que compraron (tu libreta)",
+          "45"
+        ],
+        [
+          "Costo por cliente: $3,000 entre 45",
+          "$66.67"
+        ],
+        [
+          "Ticket promedio $180 × 45 clientes",
+          "$8,100 en ventas"
+        ]
+      ],
+      "n": "Números de ejemplo para que practiques la cuenta. Con tus datos reales sabrás si tus anuncios te dejan dinero."
+    }
   }
 };
 

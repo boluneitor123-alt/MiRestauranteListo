@@ -598,3 +598,11 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
   #certificado, #certificado * { visibility: visible !important; }
   #certificado { position: fixed; left: 50%; top: 40px; transform: translateX(-50%); width: 560px; box-shadow: none; }
 }
+
+/* Capturas reales de la herramienta dentro de una lección (certificación de Meta Ads). */
+.v3-capturas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.v3-capturas figure { margin: 0; display: grid; gap: 6px; }
+.v3-capturas a { display: block; border-radius: 14px; overflow: hidden; border: 1.5px solid #e7e7e4; background: #fff; }
+.v3-capturas img { display: block; width: 100%; height: auto; }
+.v3-capturas figcaption { font-size: 13px; line-height: 1.45; color: color-mix(in srgb, var(--color-text) 72%, transparent); }
+.v3-capturas-nota { margin: 0; font-size: 12px; line-height: 1.45; color: color-mix(in srgb, var(--color-text) 55%, transparent); }

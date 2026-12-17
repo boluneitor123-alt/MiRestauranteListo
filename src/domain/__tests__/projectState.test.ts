@@ -94,9 +94,9 @@ describe('importador del respaldo del prototipo (README § 13, paso 2)', () => {
     expect(state.skipped.permisos).toBe('No aplica a mi tipo de negocio');
     const p = projectProgress({ modules: ROUTE_MODULES, done: state.done, skipped: state.skipped, extraTasks: state.extraTasks });
     // Las 58 de la ruta, sin las 4 de Permisos, más la tarea propia del
-    // usuario. Las 47 de los cursos extendidos van aparte y no entran aquí.
+    // usuario. Las de los cursos extendidos van aparte y no entran aquí.
     expect(p.total).toBe(58 - 4 + 1);
-    expect(p.cursos.total).toBe(67);
+    expect(p.cursos.total).toBe(94);
   });
 
   it('traduce las tareas propias del usuario', () => {

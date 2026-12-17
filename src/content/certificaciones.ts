@@ -777,6 +777,339 @@ export const CASOS: Record<string, Caso[]> = {
       ],
     },
   ],
+  // ── Meta Ads para restaurantes ─────────────────────────────────────────
+  metaads: [
+    {
+      "titulo": "Don Beto y su lona nueva",
+      "historia": "Don Beto tiene una taquería y acaba de pagar una lona grande. Su sobrina le dice que mejor haga un anuncio en Facebook, pero él nunca ha anunciado.",
+      "d": [
+        {
+          "p": "¿Qué le dice a Don Beto para que entienda la diferencia?",
+          "o": [
+            {
+              "t": "Que con el anuncio puede escoger a quién llega y saber cuánto le costó cada cliente",
+              "bien": true,
+              "r": "Bien: eso es lo que la lona no puede hacer."
+            },
+            {
+              "t": "Que el anuncio sale más barato que cualquier lona, siempre",
+              "bien": false,
+              "r": "No siempre. La ventaja no es el precio: es que puedes medirlo y apuntarlo."
+            },
+            {
+              "t": "Que con un anuncio ya no necesita letrero",
+              "bien": false,
+              "r": "El letrero sigue sirviendo. El anuncio hace algo distinto: va a buscar a la gente."
+            }
+          ]
+        },
+        {
+          "p": "Don Beto quiere que le escriban por WhatsApp. ¿Qué objetivo escoge?",
+          "o": [
+            {
+              "t": "Interacción",
+              "bien": true,
+              "r": "Bien: es el objetivo para conseguir mensajes por WhatsApp, Messenger o Instagram."
+            },
+            {
+              "t": "Tráfico",
+              "bien": false,
+              "r": "Tráfico trae clics, y un clic no es un mensaje."
+            },
+            {
+              "t": "Promoción de aplicación",
+              "bien": false,
+              "r": "Ese es para apps, no para restaurantes."
+            }
+          ]
+        },
+        {
+          "p": "¿Dónde decide Don Beto su zona y su presupuesto?",
+          "o": [
+            {
+              "t": "En el conjunto de anuncios",
+              "bien": true,
+              "r": "Bien: ahí se pone a quién, dónde y cuánto."
+            },
+            {
+              "t": "En la campaña",
+              "bien": false,
+              "r": "En la campaña se escoge el objetivo."
+            },
+            {
+              "t": "En el anuncio",
+              "bien": false,
+              "r": "En el anuncio va la foto, el texto y el botón."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titulo": "La pizzería de Lupita",
+      "historia": "Lupita abrió una pizzería en su colonia. Hace entregas hasta unos 4 km. Va a hacer su primer anuncio en el Administrador de anuncios.",
+      "d": [
+        {
+          "p": "En Lugares dice México. ¿Qué hace?",
+          "o": [
+            {
+              "t": "Pone la dirección de su pizzería con un radio de unos 4 km",
+              "bien": true,
+              "r": "Bien: es hasta donde llega a entregar."
+            },
+            {
+              "t": "Lo deja en México para que llegue a más gente",
+              "bien": false,
+              "r": "Pagaría por gente que nunca podría pedirle."
+            },
+            {
+              "t": "Pone toda su ciudad",
+              "bien": false,
+              "r": "Mucha gente quedaría fuera de su zona de entrega."
+            }
+          ]
+        },
+        {
+          "p": "Lupita pone \"mujeres de 25 a 40\" en Sugerencias. ¿Qué pasa?",
+          "o": [
+            {
+              "t": "Meta lo toma como pista y puede enseñarlo a otras personas",
+              "bien": true,
+              "r": "Bien: lo que está en Sugerencias no es una regla."
+            },
+            {
+              "t": "Meta solo se lo enseña a mujeres de 25 a 40",
+              "bien": false,
+              "r": "Eso pasaría si fuera un control; la edad y el género en Sugerencias son pistas."
+            },
+            {
+              "t": "Meta rechaza el anuncio",
+              "bien": false,
+              "r": "No pasa nada malo, solo es una pista."
+            }
+          ]
+        },
+        {
+          "p": "¿Cuántos intereses agrega en Segmentación detallada?",
+          "o": [
+            {
+              "t": "2 o 3 que tengan que ver con pizza",
+              "bien": true,
+              "r": "Bien: una pista clara ayuda; muchas la vuelven confusa."
+            },
+            {
+              "t": "Todos los que encuentre",
+              "bien": false,
+              "r": "Con una zona chica, muchos intereses no ayudan."
+            },
+            {
+              "t": "Ninguno, porque está prohibido",
+              "bien": false,
+              "r": "No está prohibido; son sugerencias que sí puede usar."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titulo": "El presupuesto de Toño",
+      "historia": "Toño vende hamburguesas. Tiene $700 para su primera prueba de anuncios y quiere gastarlos bien.",
+      "d": [
+        {
+          "p": "¿Cómo los reparte?",
+          "o": [
+            {
+              "t": "$100 al día durante 7 días",
+              "bien": true,
+              "r": "Bien: el anuncio tiene días para aprender."
+            },
+            {
+              "t": "$700 en un solo día",
+              "bien": false,
+              "r": "El anuncio no alcanza a aprender y se gasta rápido."
+            },
+            {
+              "t": "$10 al día durante 70 días",
+              "bien": false,
+              "r": "Con tan poco, Meta casi no junta datos."
+            }
+          ]
+        },
+        {
+          "p": "Al segundo día le llegaron pocos mensajes. ¿Qué hace?",
+          "o": [
+            {
+              "t": "Espera: el anuncio está en aprendizaje",
+              "bien": true,
+              "r": "Bien: los primeros días los resultados suben y bajan."
+            },
+            {
+              "t": "Cambia el público y la foto de inmediato",
+              "bien": false,
+              "r": "Cada cambio grande lo hace empezar otra vez."
+            },
+            {
+              "t": "Lo borra y hace otro",
+              "bien": false,
+              "r": "Pierde lo que ya había aprendido."
+            }
+          ]
+        },
+        {
+          "p": "Pasó la semana. Gastó $700 y le escribieron 28 personas. ¿Cuánto le costó cada mensaje?",
+          "o": [
+            {
+              "t": "$25",
+              "bien": true,
+              "r": "Bien: $700 entre 28 mensajes."
+            },
+            {
+              "t": "$28",
+              "bien": false,
+              "r": "Revisa la cuenta: es el gasto entre los mensajes."
+            },
+            {
+              "t": "$7",
+              "bien": false,
+              "r": "Eso sería si hubiera gastado $196."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titulo": "Las ubicaciones de Carmen",
+      "historia": "Carmen tiene una cafetería. En Ubicaciones ve muchísimas opciones prendidas y Meta le dice que mientras más deje, mejor.",
+      "d": [
+        {
+          "p": "¿Qué ubicaciones deja para empezar?",
+          "o": [
+            {
+              "t": "Feed de Facebook, Historias y Reels",
+              "bien": true,
+              "r": "Bien: es donde la gente ve comida y decide."
+            },
+            {
+              "t": "Todas, como sugiere Meta",
+              "bien": false,
+              "r": "Su anuncio podría terminar en apps de juegos donde la gente toca por error."
+            },
+            {
+              "t": "Solo Aplicaciones y sitios web",
+              "bien": false,
+              "r": "Ahí la gente no está buscando dónde comer."
+            }
+          ]
+        },
+        {
+          "p": "Meta le baja la puntuación de la campaña. ¿Qué significa?",
+          "o": [
+            {
+              "t": "Que Meta sugiere más ubicaciones; no es un error",
+              "bien": true,
+              "r": "Bien: es una sugerencia. Puede comprobarlo con una prueba A/B."
+            },
+            {
+              "t": "Que el anuncio no se va a publicar",
+              "bien": false,
+              "r": "Sí se publica; la puntuación es solo una sugerencia."
+            },
+            {
+              "t": "Que tiene que pagar más",
+              "bien": false,
+              "r": "La puntuación no cambia lo que paga."
+            }
+          ]
+        },
+        {
+          "p": "¿Qué video usa para Historias y Reels?",
+          "o": [
+            {
+              "t": "Uno vertical de pantalla completa, con la comida desde el primer segundo",
+              "bien": true,
+              "r": "Bien: así llena la pantalla y detiene el dedo."
+            },
+            {
+              "t": "Uno horizontal con su logo al principio",
+              "bien": false,
+              "r": "Se ve chiquito y la gente se va antes de ver la comida."
+            },
+            {
+              "t": "Una foto con mucho texto encima",
+              "bien": false,
+              "r": "Se lee mal y puede tener problemas en la revisión."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titulo": "El reporte de Memo",
+      "historia": "Memo lleva un mes anunciando su taquería. En la tabla de resultados ve muchas columnas y no sabe cuáles mirar.",
+      "d": [
+        {
+          "p": "¿Cuál columna le dice cuánto le costó cada mensaje?",
+          "o": [
+            {
+              "t": "Costo por resultado",
+              "bien": true,
+              "r": "Bien: es el número más importante."
+            },
+            {
+              "t": "Alcance",
+              "bien": false,
+              "r": "El alcance dice cuántas personas lo vieron, no cuánto costó cada mensaje."
+            },
+            {
+              "t": "Impresiones",
+              "bien": false,
+              "r": "Las impresiones son cuántas veces se vio."
+            }
+          ]
+        },
+        {
+          "p": "Gastó $3,000 en el mes y su libreta dice que compraron 40 clientes. ¿Cuánto le costó cada cliente?",
+          "o": [
+            {
+              "t": "$75",
+              "bien": true,
+              "r": "Bien: $3,000 entre 40 clientes."
+            },
+            {
+              "t": "$40",
+              "bien": false,
+              "r": "Revisa la cuenta: el gasto entre los clientes."
+            },
+            {
+              "t": "No se puede saber",
+              "bien": false,
+              "r": "Sí se puede, porque Memo anotó cuántos compraron."
+            }
+          ]
+        },
+        {
+          "p": "Su anuncio ganador ya le deja ganancia. ¿Cómo crece?",
+          "o": [
+            {
+              "t": "Sube el presupuesto poco a poco y revisa el costo por cliente",
+              "bien": true,
+              "r": "Bien: así no rompe lo que ya funciona."
+            },
+            {
+              "t": "Triplica el presupuesto de golpe",
+              "bien": false,
+              "r": "Meta puede volver a aprender y el costo sube."
+            },
+            {
+              "t": "Lo deja igual para siempre",
+              "bien": false,
+              "r": "Si deja ganancia, vale la pena crecer con cuidado."
+            }
+          ]
+        }
+      ]
+    }
+  ],
 };
 
 /** Total de decisiones de una certificación. */

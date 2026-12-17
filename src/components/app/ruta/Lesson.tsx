@@ -351,7 +351,7 @@ export function Lesson({
           aria-label={lesson?.img ?? title}
           dangerouslySetInnerHTML={{ __html: art }}
         />
-      ) : lesson?.img ? (
+      ) : lesson?.img && !lesson.capturas?.length ? (
         <PhotoSlot hint={lesson.img} />
       ) : null}
 
@@ -365,6 +365,27 @@ export function Lesson({
           </p>
         </div>
       </section>
+
+      {lesson?.capturas?.length ? (
+        <section className="v3-capturas">
+          <Kicker>Así se ve en la pantalla</Kicker>
+          {lesson.capturas.map((c) => (
+            <figure key={c.src}>
+              <a href={c.src} target="_blank" rel="noreferrer" aria-label={`Ver en grande: ${c.pie}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.src} alt={c.pie} loading="lazy" />
+              </a>
+              <figcaption>{c.pie}</figcaption>
+            </figure>
+          ))}
+          {lesson.capturadasEl ? (
+            <p className="v3-capturas-nota">
+              Capturas del Administrador de anuncios tomadas el {lesson.capturadasEl}. Meta cambia sus pantallas
+              seguido: si algo se ve distinto, busca el mismo nombre.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       {lesson?.s.length ? (
         <Acordeon ico="pasos" titulo="Pasos" sub={`${lesson.s.length} pasos para hacerlo`}>
