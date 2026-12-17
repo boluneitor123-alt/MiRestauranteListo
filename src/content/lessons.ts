@@ -31,14 +31,14 @@ export const LESSONS: Record<string, Lesson> = {
     "m": 15,
     "img": "Foto de un negocio del formato que quieres: puesto, local para llevar o local con mesas",
     "s": [
-      "Elige el formato: puesto o food truck, local para llevar, o local con mesas. Cada uno cambia tu inversión de 3 a 10 veces.",
+      "Elige el formato: puesto o food truck, local para llevar, local con mesas o dark kitchen (cocina solo a domicilio, por apps o WhatsApp). Entre uno y otro, tu inversión puede cambiar de 3 a 10 veces.",
       "Escribe tu frase de negocio: qué vendes, a quién y en cuánto tiempo lo entregas. Si no cabe en una línea, todavía no está claro.",
       "Decide tu horario de operación y tus días de descanso. Eso define tu nómina y tus gastos fijos."
     ],
     "e": "Abrir con desayunos, comidas, cenas y eventos a la vez. Empezar por un solo momento del día hace la cocina mucho más manejable.",
     "d": [
       "Puedes explicar tu negocio en una sola frase sin dudar",
-      "Sabes si abres con mesas o solo para llevar"
+      "Sabes si abres con mesas, para llevar o solo a domicilio"
     ]
   },
   "Identifica a tu cliente ideal": {

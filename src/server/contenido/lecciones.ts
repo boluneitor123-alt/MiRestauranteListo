@@ -21,6 +21,7 @@
 import { ROUTE_MODULES } from '@/content/route';
 import { getLesson, type Lesson } from '@/content/lessons';
 import { lessonArt } from '@/content/illustrations';
+import { VIDEOS, type VideoDeLeccion } from '@/content/videos';
 import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
 
 export interface LeccionServida {
@@ -29,6 +30,8 @@ export interface LeccionServida {
   leccion: Lesson;
   /** El SVG de la ilustración, o `null` si esa lección todavía no tiene. */
   arte: string | null;
+  /** El video con voz de la lección, o `null` si todavía no tiene. */
+  video: VideoDeLeccion | null;
 }
 
 /**
@@ -73,5 +76,5 @@ export function leerLeccion(level: AccessLevel, moduleId: string, titulo: string
 
   if (!esDeEsteModulo || !abierto) return NO_ENCONTRADA;
 
-  return { ok: true, leccion: { titulo, leccion: getLesson(titulo), arte: lessonArt(titulo) } };
+  return { ok: true, leccion: { titulo, leccion: getLesson(titulo), arte: lessonArt(titulo), video: VIDEOS[titulo] ?? null } };
 }

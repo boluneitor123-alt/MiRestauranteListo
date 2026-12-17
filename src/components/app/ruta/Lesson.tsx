@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { Camera, Check } from 'lucide-react';
 import { minutosDeLeccion } from '@/content/leccionesMeta';
 import { useLeccion } from './useLeccion';
@@ -122,6 +123,8 @@ export function Lesson({
   moduleId,
   esPropia = false,
   done,
+  respuesta = '',
+  onRespuesta,
   onToggle,
   onOpenPaywall,
   onDelete,
@@ -148,6 +151,9 @@ export function Lesson({
    */
   esPropia?: boolean;
   done: boolean;
+  /** Lo que escribió en "Tu tarea de hoy" (se guarda en el proyecto). */
+  respuesta?: string;
+  onRespuesta?: (texto: string) => void;
   onToggle: () => void;
   onOpenPaywall: () => void;
   onDelete?: () => void;
@@ -161,6 +167,25 @@ export function Lesson({
   const contenido = useLeccion(moduleId, title, alcance !== 'cerrado' && !esPropia);
   const lesson = contenido.estado === 'lista' ? contenido.contenido.leccion : null;
   const art = contenido.estado === 'lista' ? contenido.contenido.arte : null;
+  const video = contenido.estado === 'lista' ? contenido.contenido.video : null;
+
+  // La respuesta se escribe en local y se guarda sola al dejar de teclear o al salir del campo.
+  const [borrador, setBorrador] = useState(respuesta);
+  const ultimo = useRef(respuesta);
+  useEffect(() => {
+    if (borrador === ultimo.current || !onRespuesta) return;
+    const id = setTimeout(() => {
+      ultimo.current = borrador;
+      onRespuesta(borrador);
+    }, 700);
+    return () => clearTimeout(id);
+  }, [borrador, onRespuesta]);
+  const guardarYa = () => {
+    if (onRespuesta && borrador !== ultimo.current) {
+      ultimo.current = borrador;
+      onRespuesta(borrador);
+    }
+  };
 
   /*
     Cerrada: no se abre el contenido. Se ve el título y el resumen en la lista,
@@ -203,7 +228,17 @@ export function Lesson({
         </p>
       ) : null}
 
-      {lesson && art ? (
+      {video ? (
+        <video
+          src={video.src}
+          poster={video.poster}
+          controls
+          playsInline
+          preload="metadata"
+          aria-label={`Video de la lección: ${title}`}
+          style={{ width: '100%', maxHeight: '78vh', borderRadius: RADIUS.small, background: '#1a1815', display: 'block' }}
+        />
+      ) : lesson && art ? (
         <div
           className="mrl-illo"
           role="img"
@@ -338,6 +373,35 @@ export function Lesson({
         <p className="mrl-prose" style={{ margin: '5px 0 0', fontSize: 13.2, lineHeight: 1.5 }}>
           {next}
         </p>
+        {onRespuesta && !esPropia ? (
+          <label style={{ display: 'block', marginTop: 10 }}>
+            <span style={{ display: 'block', fontSize: 12, fontWeight: 700, color: text(60), marginBottom: 6 }}>
+              Escribe aquí tu respuesta. Se guarda en tu Resumen de mi avance.
+            </span>
+            <textarea
+              value={borrador}
+              onChange={(e) => setBorrador(e.target.value)}
+              onBlur={guardarYa}
+              readOnly={alcance !== 'abierto'}
+              rows={3}
+              maxLength={2000}
+              placeholder="Escribe lo que decidiste o lo que hiciste…"
+              style={{
+                width: '100%',
+                minHeight: 88,
+                resize: 'vertical',
+                borderRadius: RADIUS.small,
+                border: '1px solid var(--color-border)',
+                background: 'var(--color-surface)',
+                color: 'var(--color-text)',
+                padding: '10px 12px',
+                fontSize: 16,
+                lineHeight: 1.45,
+                fontFamily: 'var(--font-body)',
+              }}
+            />
+          </label>
+        ) : null}
       </section>
 
       {alcance === 'abierto' ? (

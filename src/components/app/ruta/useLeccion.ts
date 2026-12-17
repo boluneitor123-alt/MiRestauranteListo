@@ -15,6 +15,7 @@ import { getDeviceId } from '@/lib/device';
 export interface LeccionCargada {
   leccion: Lesson;
   arte: string | null;
+  video: { src: string; poster: string } | null;
 }
 
 export type EstadoDeLeccion =
@@ -40,9 +41,9 @@ async function pedir(moduleId: string, titulo: string): Promise<LeccionCargada |
   const params = new URLSearchParams({ modulo: moduleId, titulo, equipo: getDeviceId() });
   const respuesta = await fetch(`/api/lecciones?${params}`);
   if (!respuesta.ok) return null;
-  const datos = (await respuesta.json()) as { ok?: boolean; leccion?: Lesson; arte?: string | null };
+  const datos = (await respuesta.json()) as { ok?: boolean; leccion?: Lesson; arte?: string | null; video?: { src: string; poster: string } | null };
   if (!datos.ok || !datos.leccion) return null;
-  return { leccion: datos.leccion, arte: datos.arte ?? null };
+  return { leccion: datos.leccion, arte: datos.arte ?? null, video: datos.video ?? null };
 }
 
 /** Pide la lección una sola vez, aunque la llamen varias a la vez. */

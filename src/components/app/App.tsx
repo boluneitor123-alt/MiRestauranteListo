@@ -541,6 +541,14 @@ export function App() {
               update((s) => ({ ...s, done: { ...s.done, [key]: !s.done[key] } }));
               if (marcando) celebrateTask(key);
             }}
+            onAnswer={(key, texto) =>
+              update((s) => {
+                const respuestas = { ...s.respuestas };
+                if (texto.trim()) respuestas[key] = texto;
+                else delete respuestas[key];
+                return { ...s, respuestas };
+              })
+            }
             onSkipModule={(id, reason) => {
               update((s) => ({ ...s, skipped: { ...s.skipped, [id]: reason } }));
               flash('Módulo omitido');

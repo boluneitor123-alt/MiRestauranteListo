@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowLeft, Bike, Check, ChevronDown, ChevronRight, Lock, Megaphone, Star } from 'lucide-react';
+import { ArrowLeft, Bike, Check, ChevronDown, ChevronRight, ClipboardList, Lock, Megaphone, Star } from 'lucide-react';
 import { ETAPAS, ROUTE_MODULES, SKIP_REASONS } from '@/content/route';
 import {
   projectProgress,
@@ -24,6 +24,7 @@ import { Lesson } from '../ruta/Lesson';
 import { precargarLeccion } from '../ruta/useLeccion';
 import { Etapas } from '../ruta/Etapas';
 import { ListaModulos } from '../ruta/ListaModulos';
+import { ResumenDeAvance } from '../ruta/ResumenDeAvance';
 import { moduleIcon } from '../ruta/moduleIcons';
 import { Chrome } from '../inicio/Chrome';
 import { Encabezado } from '../inicio/Encabezado';
@@ -55,6 +56,7 @@ export function Ruta({
   onOpenAlerts,
   hasAlerts,
   onToggleTask,
+  onAnswer,
   onSkipModule,
   onRestoreModule,
   onAddTask,
@@ -78,6 +80,8 @@ export function Ruta({
   /** Hay una alerta que merece el punto naranja de la campana. */
   hasAlerts: boolean;
   onToggleTask: (key: string) => void;
+  /** Guarda lo que escribió en "Tu tarea de hoy". */
+  onAnswer: (key: string, texto: string) => void;
   onSkipModule: (id: string, reason: string) => void;
   onRestoreModule: (id: string) => void;
   onAddTask: (moduleId: string, title: string, hint: string) => void;
@@ -95,6 +99,7 @@ export function Ruta({
   // Vista de lista completa; con moduleId en null la alterna con las etapas.
   const [lista, setLista] = useState(false);
   const [stageOpen, setStageOpen] = useState<string | null>(null);
+  const [resumen, setResumen] = useState(false);
 
   const progress = projectProgress({
     modules: ROUTE_MODULES,
@@ -127,6 +132,15 @@ export function Ruta({
           proyecto={state.project.name}
           onOpenProject={onOpenProject}
         />
+        <div style={{ marginTop: 14 }}>
+          <Button variant="secondary" height={48} onClick={() => setResumen(true)}>
+            <ClipboardList size={18} strokeWidth={2.4} aria-hidden />
+            Resumen de mi avance
+          </Button>
+        </div>
+        {resumen ? (
+          <ResumenDeAvance progress={progress} done={state.done} respuestas={state.respuestas} onClose={() => setResumen(false)} />
+        ) : null}
         <div style={{ marginTop: 18 }}>
           {lista ? (
             <ListaModulos
@@ -215,6 +229,8 @@ export function Ruta({
               alcance={alcance}
               moduleId={current.id}
               done={!!state.done[task.key]}
+              respuesta={state.respuestas[task.key] ?? ''}
+              onRespuesta={(texto) => onAnswer(task.key, texto)}
               open={openTaskKey === task.key}
               onOpen={() => onOpenTask(openTaskKey === task.key ? null : task.key)}
               onToggle={() => onToggleTask(task.key)}
@@ -470,6 +486,8 @@ function TaskCard({
   alcance,
   moduleId,
   done,
+  respuesta,
+  onRespuesta,
   open,
   onOpen,
   onToggle,
@@ -483,6 +501,8 @@ function TaskCard({
   alcance: Alcance;
   moduleId: string;
   done: boolean;
+  respuesta: string;
+  onRespuesta: (texto: string) => void;
   open: boolean;
   onOpen: () => void;
   onToggle: () => void;
@@ -582,6 +602,8 @@ function TaskCard({
           moduleId={moduleId}
           esPropia={!!task.customId}
           done={done}
+          respuesta={respuesta}
+          onRespuesta={onRespuesta}
           onToggle={onToggle}
           onOpenPaywall={onOpenPaywall}
           onDelete={onDelete}

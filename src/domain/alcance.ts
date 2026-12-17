@@ -185,6 +185,8 @@ export function aplicarAlcance(
   */
   if (alcanceDe(level, 'ruta:define') !== 'abierto') {
     congelados = { ...congelados, ...congelar(entrante, previo, ['answers'], 'diagnostico', recortado) };
+    // Las respuestas de las lecciones también se quedan como estaban al vencer.
+    congelados = { ...congelados, ...congelar(entrante, previo, ['respuestas'], 'tareas', recortado) };
   }
 
   return {

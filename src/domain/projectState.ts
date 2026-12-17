@@ -139,6 +139,8 @@ export interface ProjectState {
   answers: Record<string, string>;
   /** Tareas completadas, por clave del dominio. */
   done: Record<string, boolean>;
+  /** Lo que la persona escribió en "Tu tarea de hoy" de cada lección, por clave de tarea. Alimenta "Resumen de mi avance". */
+  respuestas: Record<string, string>;
   /** Módulos omitidos → motivo. */
   skipped: Record<string, string>;
   extraTasks: ExtraTask[];
@@ -274,6 +276,7 @@ export function emptyProjectState(overrides: Partial<ProjectState> = {}): Projec
     project: { name: 'Mi negocio', giro: 'Otro', budgetCap: 250000, openDate: '', people: '' },
     answers: {},
     done: {},
+    respuestas: {},
     skipped: {},
     extraTasks: [],
     dishes: [],
@@ -470,6 +473,11 @@ export function importBackup(input: unknown): ProjectState {
     },
     answers: Object.fromEntries(
       Object.entries(asRecord(raw.answers)).filter(([, v]) => typeof v === 'string'),
+    ) as Record<string, string>,
+    respuestas: Object.fromEntries(
+      Object.entries(asRecord(raw.respuestas))
+        .filter(([, v]) => typeof v === 'string' && v.trim() !== '')
+        .map(([k, v]) => [k, (v as string).slice(0, 2000)]),
     ) as Record<string, string>,
     done: Object.fromEntries(
       Object.entries(asRecord(raw.done)).map(([k, v]) => [k, !!v]),
