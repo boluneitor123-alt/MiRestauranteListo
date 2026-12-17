@@ -27,7 +27,7 @@ import { ListaModulos } from '../ruta/ListaModulos';
 import { ResumenDeAvance } from '../ruta/ResumenDeAvance';
 import { moduleIcon } from '../ruta/moduleIcons';
 import { Chrome } from '../inicio/Chrome';
-import { Encabezado } from '../inicio/Encabezado';
+import { Escena, ColinasPie } from '../ruta/Escena';
 
 type SkipFlow = { moduleId: string; step: 'motivo' | 'confirmar'; reason: string } | null;
 
@@ -174,33 +174,56 @@ export function Ruta({
   }
 
   // ── Un módulo abierto: sus lecciones ───────────────────────────────────
+  // ── Una lección abierta: su propia pantalla, como en el rediseño ────────
+  const iLeccion = current.tasks.findIndex((t) => t.key === openTaskKey);
+  const leccion = iLeccion >= 0 ? current.tasks[iLeccion] : null;
+  if (leccion) {
+    const alcance = alcanceDeModulo(level, current.id);
+    return (
+      <div className="mrl-measure v3-pantalla" style={{ padding: '0 20px 22px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
+        <Escena tipo="leccion" moduloId={current.id} atras={current.name} onAtras={() => onOpenTask(null)} />
+        <Lesson
+          key={leccion.key}
+          pantalla
+          moduleName={current.name}
+          title={leccion.title}
+          why={leccion.why}
+          next={leccion.next}
+          index={iLeccion}
+          total={current.tasks.length}
+          level={level}
+          alcance={alcance}
+          moduleId={current.id}
+          esPropia={!!leccion.customId}
+          done={!!state.done[leccion.key]}
+          respuesta={state.respuestas[leccion.key] ?? ''}
+          onRespuesta={(texto) => onAnswer(leccion.key, texto)}
+          tool={leccion.tool}
+          formato={state.settings.formato}
+          onFormato={onFormato}
+          onOpenNumeros={onOpenNumeros}
+          onToggle={() => onToggleTask(leccion.key)}
+          onOpenPaywall={onOpenPaywall}
+          onDelete={leccion.customId ? () => { onDeleteTask(leccion.customId as string); onOpenTask(null); } : undefined}
+        />
+      </div>
+    );
+  }
+
+  // La lección que sigue en este módulo: la fila que se resalta con el play.
+  const siguienteAqui = current.tasks.find((t) => !t.fueraDeFormato && !state.done[t.key])?.key;
+
   return (
-    <div className="mrl-measure" style={{ padding: '18px 20px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-      <button
-        type="button"
-        onClick={() => {
+    <div className="mrl-measure v3-pantalla" style={{ padding: '0 20px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
+      <Escena
+        tipo="modulo"
+        moduloId={current.id}
+        atras="Mi ruta"
+        onAtras={() => {
           onSelectModule(null);
           onOpenTask(null);
         }}
-        className="mrl-hit"
-        style={{
-          justifySelf: 'start',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 7,
-          padding: '10px 4px',
-          border: 'none',
-          background: 'none',
-          color: 'var(--color-accent-800)',
-          fontFamily: 'var(--font-body)',
-          fontSize: 13.5,
-          fontWeight: 700,
-          cursor: 'pointer',
-        }}
-      >
-        <ArrowLeft size={15} strokeWidth={3} />
-        Mi ruta
-      </button>
+      />
 
       <ModuleCard
         module={current}
@@ -235,8 +258,8 @@ export function Ruta({
               onFormato={onFormato}
               onOpenNumeros={onOpenNumeros}
               onRespuesta={(texto) => onAnswer(task.key, texto)}
-              open={openTaskKey === task.key}
-              onOpen={() => onOpenTask(openTaskKey === task.key ? null : task.key)}
+              actual={task.key === siguienteAqui}
+              onOpen={() => onOpenTask(task.key)}
               onToggle={() => onToggleTask(task.key)}
               onOpenPaywall={onOpenPaywall}
               onDelete={task.customId ? () => onDeleteTask(task.customId as string) : undefined}
@@ -268,10 +291,13 @@ export function Ruta({
           </Row>
         </Card>
       ) : (
-        <Button variant="secondary" onClick={() => setShowForm(true)}>
+        <button type="button" className="v3-agregar" onClick={() => setShowForm(true)}>
+          <span aria-hidden>+</span>
           Agregar tarea a este módulo
-        </Button>
+        </button>
       )}
+
+      <ColinasPie />
 
       {skipFlow ? (
         <SkipDialog
@@ -289,7 +315,7 @@ export function Ruta({
   );
 }
 
-/** Tarjeta del módulo activo: nombre, descripción, avance y el botón de omitir. */
+/** Tarjeta del módulo activo: icono, nombre, descripción, avance y el botón de omitir. */
 function ModuleCard({
   module,
   onSkip,
@@ -300,57 +326,37 @@ function ModuleCard({
   onRestore: () => void;
 }) {
   return (
-    <Card style={module.course ? { borderColor: 'var(--color-accent-2-300)' } : undefined}>
+    <section className="v3-modcard">
       {module.course ? (
         <Row gap={7} style={{ marginBottom: 8 }}>
-          <Star size={13} fill="currentColor" strokeWidth={2.6} color="var(--color-accent-2-600)" />
-          <span
-            style={{
-              fontSize: 10.5,
-              letterSpacing: '.09em',
-              textTransform: 'uppercase',
-              fontWeight: 800,
-              color: 'var(--color-accent-2-700)',
-            }}
-          >
+          <Star size={13} fill="currentColor" strokeWidth={2.6} color="#b7860b" />
+          <span style={{ fontSize: 10.5, letterSpacing: '.09em', textTransform: 'uppercase', fontWeight: 800, color: '#8a6508' }}>
             Punto extra · Curso extendido
           </span>
         </Row>
       ) : null}
-
-      <Row gap={12} align="flex-start">
-        <span
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: '50%',
-            background: module.course ? 'var(--color-accent-2-100)' : 'var(--color-accent-100)',
-            color: module.course ? 'var(--color-accent-2-700)' : 'var(--color-accent-600)',
-            display: 'grid',
-            placeItems: 'center',
-            flexShrink: 0,
-          }}
-        >
-          <IconoModulo id={module.id} />
+      <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+        <span className="v3-modcard-ico" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/ruta/${module.course ? 'curso' : 'mod'}-${module.id}.webp`}
+            alt=""
+          />
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <H size={19}>{module.name}</H>
-          <Muted size={12.5} style={{ marginTop: 3 }}>
-            {module.desc}
-          </Muted>
-          <Row gap={10} style={{ marginTop: 12 }}>
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <ProgressBar pct={module.skipped ? 0 : module.pct} />
-            </span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-accent-800)' }}>
-              {module.skipped ? 'omitido' : `${module.pct}%`}
-            </span>
-          </Row>
+          <h1 className="v3-modcard-h">{module.name}</h1>
+          <p className="v3-modcard-p">{module.desc}</p>
         </div>
-      </Row>
+      </div>
+      <div className="v3-modcard-av">
+        <span className="v3-progreso" aria-hidden>
+          <span style={{ width: `${module.skipped ? 0 : module.pct}%` }} />
+        </span>
+        <b>{module.skipped ? 'omitido' : `${module.pct}%`}</b>
+      </div>
 
       {module.skipped ? (
-        <div style={{ marginTop: 14 }}>
+        <div style={{ marginTop: 12 }}>
           <Muted size={12.5}>Motivo: {module.reason}</Muted>
           <div style={{ marginTop: 10 }}>
             <Button variant="secondary" onClick={onRestore}>
@@ -359,25 +365,11 @@ function ModuleCard({
           </div>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={onSkip}
-          style={{
-            marginTop: 12,
-            border: 'none',
-            background: 'transparent',
-            padding: 0,
-            color: text(55),
-            fontSize: 12.5,
-            fontWeight: 700,
-            cursor: 'pointer',
-            fontFamily: 'var(--font-body)',
-          }}
-        >
+        <button type="button" className="v3-modcard-omitir" onClick={onSkip}>
           No usaré este módulo
         </button>
       )}
-    </Card>
+    </section>
   );
 }
 
@@ -484,22 +476,12 @@ function AvisoDelModulo({
 
 function TaskCard({
   task,
-  index,
-  total,
-  level,
   alcance,
   moduleId,
   done,
-  respuesta,
-  onRespuesta,
-  formato,
-  onFormato,
-  onOpenNumeros,
-  open,
+  actual,
   onOpen,
   onToggle,
-  onOpenPaywall,
-  onDelete,
 }: {
   task: RouteTask;
   index: number;
@@ -513,7 +495,8 @@ function TaskCard({
   formato: string;
   onFormato: (formato: string) => void;
   onOpenNumeros: (view: 'presupuesto' | 'fijos' | 'equilibrio') => void;
-  open: boolean;
+  /** La lección que sigue en el módulo: se resalta con el play. */
+  actual: boolean;
   onOpen: () => void;
   onToggle: () => void;
   onOpenPaywall: () => void;
@@ -524,111 +507,47 @@ function TaskCard({
   const locked = alcance === 'cerrado';
 
   return (
-    <Card radius={RADIUS.block} style={{ padding: 14 }}>
-      <Row gap={12} align="flex-start">
+    <div className="v3-fila" data-actual={actual ? 'si' : undefined} data-hecha={done ? 'si' : undefined}>
+      {actual && !done ? (
+        <button type="button" className="v3-fila-play" onClick={onOpen} aria-label={`Abrir la lección: ${task.title}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/ruta/lec-play.webp" alt="" />
+        </button>
+      ) : (
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggle();
-          }}
+          onClick={onToggle}
           aria-label={done ? 'Marcar como pendiente' : 'Marcar como completada'}
-          className="mrl-inline mrl-hit"
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: RADIUS.pill,
-            border: `2px solid ${done ? 'var(--color-accent-2-600)' : 'var(--color-neutral-400)'}`,
-            background: done ? 'var(--color-accent-2-600)' : 'transparent',
-            display: 'grid',
-            placeItems: 'center',
-            cursor: 'pointer',
-            flexShrink: 0,
-            animation: done ? 'mrlPop .2s ease' : undefined,
-          }}
+          className="v3-fila-check"
+          data-hecha={done ? 'si' : undefined}
         >
           {done ? <Check size={16} color="#fff" strokeWidth={3} /> : null}
         </button>
+      )}
 
-        <button
-          type="button"
-          onClick={onOpen}
-          /*
-            Se pide la lección en cuanto el dedo toca, antes de que el acordeón
-            termine de abrir. Para cuando la pantalla la necesita, la respuesta
-            casi siempre ya llegó y el esqueleto no alcanza a verse.
-          */
-          onPointerDown={() => {
-            if (alcance !== 'cerrado' && !task.customId) precargarLeccion(moduleId, task.title);
-          }}
-          aria-expanded={open}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            textAlign: 'left',
-            border: 'none',
-            background: 'transparent',
-            padding: 0,
-            cursor: 'pointer',
-            fontFamily: 'var(--font-body)',
-            color: 'var(--color-text)',
-          }}
-        >
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span
-              style={{
-                fontSize: 14.5,
-                fontWeight: 700,
-                textDecoration: done ? 'line-through' : 'none',
-                opacity: done ? 0.55 : 1,
-              }}
-            >
-              {task.title}
-            </span>
-            {locked ? <Lock size={13} strokeWidth={2.8} color={text(45)} /> : null}
-          </span>
-          <Muted size={12.5} style={{ marginTop: 2 }}>
-            {task.hint}
-          </Muted>
-          {task.fueraDeFormato ? (
-            <span style={{ display: 'inline-block', marginTop: 5, fontSize: 11.5, fontWeight: 800, padding: '3px 8px', borderRadius: 99, background: 'var(--color-neutral-200)', color: text(60) }}>
-              No aplica a tu formato · no cuenta para tu avance
-            </span>
-          ) : null}
-        </button>
+      <button
+        type="button"
+        onClick={onOpen}
+        /*
+          Se pide la lección en cuanto el dedo toca, antes de que cambie la
+          pantalla. Para cuando la lección se muestra, la respuesta casi
+          siempre ya llegó y el esqueleto no alcanza a verse.
+        */
+        onPointerDown={() => {
+          if (alcance !== 'cerrado' && !task.customId) precargarLeccion(moduleId, task.title);
+        }}
+        className="v3-fila-txt"
+      >
+        <span className="v3-fila-t">
+          {task.title}
+          {locked ? <Lock size={13} strokeWidth={2.8} color={text(45)} style={{ marginLeft: 6, verticalAlign: '-1px' }} /> : null}
+        </span>
+        <span className="v3-fila-h">{task.hint}</span>
+        {task.fueraDeFormato ? <span className="v3-fila-na">No aplica a tu formato · no cuenta para tu avance</span> : null}
+      </button>
 
-        <ChevronDown
-          size={18}
-          strokeWidth={2.6}
-          color={text(45)}
-          style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s ease', flexShrink: 0 }}
-        />
-      </Row>
-
-      {open ? (
-        <Lesson
-          title={task.title}
-          why={task.why}
-          next={task.next}
-          index={index}
-          total={total}
-          level={level}
-          alcance={alcance}
-          moduleId={moduleId}
-          esPropia={!!task.customId}
-          done={done}
-          respuesta={respuesta}
-          onRespuesta={onRespuesta}
-          tool={task.tool}
-          formato={formato}
-          onFormato={onFormato}
-          onOpenNumeros={onOpenNumeros}
-          onToggle={onToggle}
-          onOpenPaywall={onOpenPaywall}
-          onDelete={onDelete}
-        />
-      ) : null}
-    </Card>
+      <ChevronDown size={20} strokeWidth={2.6} className="v3-fila-flecha" aria-hidden />
+    </div>
   );
 }
 

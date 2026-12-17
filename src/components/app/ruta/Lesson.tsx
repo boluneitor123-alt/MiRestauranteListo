@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check, ChevronDown } from 'lucide-react';
+import { Camera, Check, ChevronDown, Clock } from 'lucide-react';
 import { Icono } from '../Icono';
 import { minutosDeLeccion } from '@/content/leccionesMeta';
 import { useLeccion } from './useLeccion';
@@ -153,7 +153,22 @@ function PhotoSlot({ hint }: { hint: string }) {
  * La ilustración y la tabla de ejemplo son condicionales: no todas las
  * lecciones las traen y no se inventa ninguna.
  */
+/** El título con su última palabra subrayada en amarillo, como en el rediseño. */
+function TituloResaltado({ texto }: { texto: string }) {
+  const m = texto.match(/^(.*?)(\S+?)([?!.]*)$/);
+  if (!m) return <>{texto}</>;
+  return (
+    <>
+      {m[1]}
+      <span className="v3-resalta">{m[2]}</span>
+      {m[3]}
+    </>
+  );
+}
+
 export function Lesson({
+  pantalla = false,
+  moduleName = '',
   title,
   why,
   next,
@@ -174,6 +189,9 @@ export function Lesson({
   onOpenPaywall,
   onDelete,
 }: {
+  /** Se muestra como pantalla propia (rediseño): con su encabezado y su título. */
+  pantalla?: boolean;
+  moduleName?: string;
   title: string;
   /** Por qué importa: vive en la tarea (CATS), no en la lección. */
   why: string;
@@ -265,15 +283,49 @@ export function Lesson({
         gap: 12,
       }}
     >
-      <div className="v3-lec-meta">
-        <span style={{ fontSize: 14, fontWeight: 800 }}>
-          Lección {index + 1} de {total}
-        </span>
-        <span style={{ fontSize: 13, fontWeight: 700, color: text(55) }}>{minutos} min</span>
-      </div>
-      <div className="v3-progreso" aria-hidden>
-        <span style={{ width: `${Math.round(((index + 1) / Math.max(total, 1)) * 100)}%` }} />
-      </div>
+      {pantalla ? (
+        <>
+          <div className="v3-lec-pill">
+            Lección {index + 1} de {total} · {moduleName}
+          </div>
+          <div className="v3-lec-avance">
+            <div className="v3-progreso" aria-hidden>
+              <span style={{ width: `${Math.round(((index + 1) / Math.max(total, 1)) * 100)}%` }} />
+            </div>
+            <span>
+              <Clock size={15} strokeWidth={2.4} aria-hidden /> {minutos} min
+            </span>
+          </div>
+          <div className="v3-lec-cab">
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <span className="v3-lec-chip">
+                Lección {index + 1} · {moduleName}
+              </span>
+              <h1 className="v3-lec-h1">
+                <TituloResaltado texto={title} />
+              </h1>
+            </div>
+            <span className="v3-lec-ilustra" aria-hidden>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="v3-lec-destellos" src="/ruta/lec-destellos.webp" alt="" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/ruta/mod-${moduleId}.webp`} alt="" onError={(e) => { e.currentTarget.src = `/ruta/curso-${moduleId}.webp`; }} />
+            </span>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="v3-lec-meta">
+            <span style={{ fontSize: 14, fontWeight: 800 }}>
+              Lección {index + 1} de {total}
+            </span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: text(55) }}>{minutos} min</span>
+          </div>
+          <div className="v3-progreso" aria-hidden>
+            <span style={{ width: `${Math.round(((index + 1) / Math.max(total, 1)) * 100)}%` }} />
+          </div>
+        </>
+      )}
 
       {!esPropia && contenido.estado === 'cargando' ? <Esqueleto /> : null}
       {!esPropia && contenido.estado === 'sin-contenido' ? (
@@ -290,7 +342,7 @@ export function Lesson({
           playsInline
           preload="metadata"
           aria-label={`Video de la lección: ${title}`}
-          style={{ width: '100%', maxHeight: '78vh', borderRadius: RADIUS.small, background: '#1a1815', display: 'block' }}
+          style={{ width: '100%', maxHeight: '78vh', borderRadius: 18, background: '#1a1815', display: 'block', border: '1.5px solid #e7e7e4' }}
         />
       ) : lesson && art ? (
         <div
@@ -303,11 +355,15 @@ export function Lesson({
         <PhotoSlot hint={lesson.img} />
       ) : null}
 
-      <section style={{ background: 'var(--color-neutral-200)', borderRadius: RADIUS.small, padding: 13 }}>
-        <Kicker>Por qué importa</Kicker>
-        <p className="mrl-prose" style={{ margin: '5px 0 0', fontSize: 13.2, lineHeight: 1.5 }}>
-          {why}
-        </p>
+      <section className="v3-porque">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/ruta/lec-foco.webp" alt="" aria-hidden />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <Kicker>Por qué importa</Kicker>
+          <p className="mrl-prose" style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5 }}>
+            {why}
+          </p>
+        </div>
       </section>
 
       {lesson?.s.length ? (
@@ -456,6 +512,8 @@ export function Lesson({
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Icono n="tarea" size={26} />
           <b style={{ fontFamily: 'var(--font-heading)', fontSize: 17 }}>Tu tarea de hoy</b>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/ruta/lec-destellos.webp" alt="" aria-hidden style={{ width: 26, height: 'auto' }} />
         </div>
         <p className="mrl-prose" style={{ margin: '8px 0 0', fontSize: 14.5, lineHeight: 1.5 }}>
           {next}
