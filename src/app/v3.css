@@ -983,7 +983,7 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 
 /* La barra de abajo con cinco pestañas: etiquetas más chicas para que quepan. */
 [data-identidad='mrl'] .mrl-nav button { min-width: 0; }
-[data-identidad='mrl'] .mrl-nav button > span:last-child { font-size: clamp(9px, 2.85vw, 10.5px) !important; white-space: nowrap; letter-spacing: -0.02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+[data-identidad='mrl'] .mrl-nav button > span:last-child { font-size: clamp(8.5px, 2.55vw, 10.5px) !important; white-space: nowrap; letter-spacing: -0.03em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 /* El plan dentro de la app: la misma hoja que se imprime, a tamaño de pantalla. */
 .mi-plan { padding: 0 12px 20px; }
