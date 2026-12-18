@@ -24,6 +24,10 @@ type Estado = 'hecho' | 'actual' | 'cerrado' | 'pendiente';
 const POR_PARADA = 116;
 /** Alto que ocupan los botones flotantes de arriba (avance y sonido) sobre el mapa. */
 const RESERVA_FLOTANTES = 112;
+/** Cuánto más alto va la pintura del primer mundo (medido contra la propuesta de ChatGPT). */
+const ALTO_PRIMER_MUNDO = 1.6;
+/** Distancia mínima, a lo alto, entre dos paradas puestas en vueltas del camino. */
+const SEPARACION_MINIMA = 104;
 
 type Punto = [number, number];
 
@@ -119,7 +123,8 @@ export function MapaDeRuta({
     // mundo ya no es parada: su cartel va fuera del camino.
     const n = (ei === 0 ? 2 + RESERVA_FLOTANTES / POR_PARADA : 0) + mods.length + (esUltima ? 2.6 : 0) + 0.4;
     // Una sola pintura por mundo: si en el celular no caben sus paradas, se estira un poco a lo alto.
-    const altoImg = Math.max(anchoImg * mapa.proporcion, n * POR_PARADA);
+    // El primer mundo va más alto, como en el diseño: las paradas respiran y caben los botones flotantes.
+    const altoImg = Math.max(anchoImg * mapa.proporcion * (ei === 0 ? ALTO_PRIMER_MUNDO : 1), n * POR_PARADA);
     const copias = 1;
     const pts: Punto[] = [];
     for (let c = 0; c < copias; c += 1) {
@@ -161,6 +166,34 @@ export function MapaDeRuta({
     const total = pesos.reduce((a, b) => a + b, 0);
     let k0 = 0;
     let acumPeso = 0;
+    /*
+      Las vueltas del camino (donde cambia de dirección) son el mejor lugar para
+      una parada: ahí se ve el camino llegar y salir, como en el diseño. Si el
+      mundo tiene a lo más tantas paradas como vueltas, cada una va en su vuelta
+      (y en los cruces entre vueltas si hacen falta más). El último mundo, con la
+      tienda al final, sigue el reparto por altura.
+    */
+    const vueltas: number[] = [];
+    for (let k = 1; k < pts.length - 1; k += 1) {
+      if ((pts[k][0] - pts[k - 1][0]) * (pts[k + 1][0] - pts[k][0]) < 0) vueltas.push(acum[k]);
+    }
+    const anclas: number[] = [];
+    vueltas.forEach((v, i) => {
+      anclas.push(v);
+      if (i < vueltas.length - 1) anclas.push((v + vueltas[i + 1]) / 2);
+    });
+    // Sólo si quedan con aire entre una y otra; si no, se reparten por altura.
+    const conAire = (ds: number[]) =>
+      ds.every((d, i) => i === 0 || puntoEn(pts, acum, d)[1] - puntoEn(pts, acum, ds[i - 1])[1] >= SEPARACION_MINIMA);
+    const elegidas = (lista: number[]) =>
+      orden.map((_, i) => lista[Math.round((i * (lista.length - 1)) / Math.max(1, orden.length - 1))]);
+    const porVueltas = !esUltima && orden.length <= vueltas.length && conAire(vueltas.slice(0, orden.length));
+    const porAnclas = !esUltima && !porVueltas && orden.length <= anclas.length && conAire(elegidas(anclas));
+    const fija = (i: number): number | null => {
+      if (porVueltas) return vueltas[i];
+      if (porAnclas) return elegidas(anclas)[i];
+      return null;
+    };
     orden.forEach((o, i) => {
       const centroPeso = acumPeso + pesos[i] / 2;
       acumPeso += pesos[i];
@@ -169,7 +202,7 @@ export function MapaDeRuta({
       const meta = y0 - altoImg + reserva + (altoImg - reserva) * (0.02 + 0.96 * (centroPeso / total));
       let k = k0;
       while (k < pts.length - 1 && pts[k][1] < meta) k += 1;
-      const base = acum[k];
+      const base = fija(i) ?? acum[k];
       let d = base;
       for (let j = 1; j <= 40 && !enPantalla(d); j += 1) {
         const paso = j * 0.006 * L;
