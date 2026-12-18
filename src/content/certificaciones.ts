@@ -1110,6 +1110,129 @@ export const CASOS: Record<string, Caso[]> = {
       ]
     }
   ],
+  // ── ¿Cómo diseñar tu cocina? ─────────────────────────────────────────────
+  diseno: [
+    {
+      titulo: 'La cocina nueva de Rosa',
+      historia: 'Rosa va a abrir una fonda en un local de 4 × 3 m. Ya le ofrecieron equipos usados y quiere comprarlos esta semana.',
+      d: [
+        {
+          p: '¿Qué hace antes de comprar?',
+          o: [
+            { t: 'Los compra y luego ve dónde caben', bien: false, r: 'Siempre falta un pasillo o sobra un equipo, y ya están pagados.' },
+            { t: 'Dibuja su plano a escala con las medidas reales de cada equipo', bien: true, r: 'Bien: en papel un error se borra; en la cocina se paga.' },
+            { t: 'Compra los más grandes por si acaso', bien: false, r: 'Le comen el pasillo y nadie usa el fondo de atrás.' },
+          ],
+        },
+        {
+          p: '¿Cómo acomoda las estaciones?',
+          o: [
+            { t: 'Donde vaya cabiendo cada equipo', bien: false, r: 'El cocinero termina cruzando la cocina varias veces en cada orden.' },
+            { t: 'En orden: recibo, almacén, preparación, cocción, armado y pase', bien: true, r: 'Bien: la comida avanza siempre hacia adelante, sin regresarse.' },
+            { t: 'La tarja de loza junto al pase, que ahí hay toma de agua', bien: false, r: 'Lo sucio cruza con lo que sale al cliente.' },
+          ],
+        },
+        {
+          p: 'Ya tiene el plano. ¿Qué hace antes de pagar?',
+          o: [
+            { t: 'Marca los equipos con cinta en el piso y camina su platillo más vendido', bien: true, r: 'Bien: ahí se ve lo que el papel no enseña.' },
+            { t: 'Nada, el plano ya está', bien: false, r: 'El plano no le dice si la puerta del refrigerador estorba al pasar.' },
+            { t: 'Le pregunta al vendedor si cabe', bien: false, r: 'El vendedor quiere vender: la medida la revisa ella.' },
+          ],
+        },
+      ],
+    },
+    {
+      titulo: 'El pasillo de Toño',
+      historia: 'Toño tiene una taquería. Entre la línea y la mesa de enfrente le quedan 100 cm, y en la hora pico trabajan dos personas ahí.',
+      d: [
+        {
+          p: '¿Le alcanza el pasillo?',
+          o: [
+            { t: 'Sí, cabe una persona', bien: false, r: 'Pero son dos que se cruzan con platos: necesitan unos 120 cm.' },
+            { t: 'No: donde se cruzan dos personas se necesitan unos 120 cm', bien: true, r: 'Bien: con 100 cm chocan, se queman y tiran platos.' },
+            { t: 'Sobra: 60 cm bastan', bien: false, r: '60 cm no alcanzan ni para una persona trabajando cómoda.' },
+          ],
+        },
+        {
+          p: 'Su refrigerador vertical abre hacia ese pasillo. ¿Qué revisa?',
+          o: [
+            { t: 'Nada, casi no lo abre', bien: false, r: 'En servicio se abre a cada rato y una puerta abierta se come unos 60 cm.' },
+            { t: 'Mide el pasillo con la puerta abierta', bien: true, r: 'Bien: así ve que con la puerta abierta el paso queda tapado.' },
+            { t: 'Lo deja y que se esperen', bien: false, r: 'Cada espera en hora pico es un cliente más tardado.' },
+          ],
+        },
+        {
+          p: '¿Cómo lo resuelve sin ampliar el local?',
+          o: [
+            { t: 'Cambia el refrigerador y la mesa por una mesa fría con cajones', bien: true, r: 'Bien: mesa y frío en el mismo lugar, y un cajón estorba menos que una puerta.' },
+            { t: 'Pone otra mesa más para tener más superficie', bien: false, r: 'Le quita todavía más pasillo.' },
+            { t: 'Le pide a los cocineros que tengan cuidado', bien: false, r: 'El cuidado no agranda el pasillo: el problema es el acomodo.' },
+          ],
+        },
+      ],
+    },
+    {
+      titulo: 'La freidora de Lupita',
+      historia: 'Lupita va a vender papas y alitas. El único lugar con toma de gas libre está junto a la tarja.',
+      d: [
+        {
+          p: '¿Pone ahí la freidora?',
+          o: [
+            { t: 'Sí, es donde está la toma', bien: false, r: 'El agua que salpica al aceite caliente lo hace saltar: es el accidente más grave de una cocina.' },
+            { t: 'No: mueve la toma y pone la freidora lejos del agua', bien: true, r: 'Bien: mover una toma cuesta mucho menos que una quemadura.' },
+            { t: 'Sí, pero con cuidado', bien: false, r: 'Una gota basta. El acomodo tiene que evitarlo, no el cuidado.' },
+          ],
+        },
+        {
+          p: 'Junto a la freidora queda la estufa de flama abierta. ¿Qué hace?',
+          o: [
+            { t: 'Las junta para ahorrar espacio', bien: false, r: 'Una flama junto al aceite lo puede encender.' },
+            { t: 'Deja 40 cm entre las dos o pone una mampara de acero de al menos 20 cm de alto', bien: true, r: 'Bien: así la flama no alcanza el aceite.' },
+            { t: 'Pone la freidora debajo de la estufa', bien: false, r: 'Eso no existe en ninguna cocina segura.' },
+          ],
+        },
+        {
+          p: '¿Cuánto debe medir la campana para plancha de 90, freidora de 40 y estufa de 60 cm?',
+          o: [
+            { t: '190 cm, lo mismo que los equipos', bien: false, r: 'El humo de las orillas se escapa: debe sobresalir 15 cm por lado.' },
+            { t: 'Al menos 220 cm: 190 de equipos más 15 cm de cada lado', bien: true, r: 'Bien: y se redondea hacia arriba a la medida comercial.' },
+            { t: '90 cm, solo sobre la plancha', bien: false, r: 'La freidora y la estufa también sacan grasa y humo.' },
+          ],
+        },
+      ],
+    },
+    {
+      titulo: 'La visita de salud de Martín',
+      historia: 'A Martín le avisan que viene la verificación sanitaria. Su cocina tiene muros pintados, cajas en el piso y un refrigerador sin termómetro.',
+      d: [
+        {
+          p: '¿Qué le pone a los muros de la cocina?',
+          o: [
+            { t: 'Otra mano de pintura', bien: false, r: 'La grasa se pega y la pintura se descarapela sobre la comida.' },
+            { t: 'Azulejo blanco brillante, por lo menos donde salpica y completo detrás de la línea y la tarja', bien: true, r: 'Bien: se lava fácil y la mancha se ve el mismo día.' },
+            { t: 'Madera para que se vea rústico', bien: false, r: 'La madera absorbe grasa y humedad: es lo contrario a lavable.' },
+          ],
+        },
+        {
+          p: '¿Qué hace con las cajas en el piso?',
+          o: [
+            { t: 'Las deja, así llegaron', bien: false, r: 'Traen tierra y plagas, y el piso no se puede lavar.' },
+            { t: 'Pone estantes de metal con el primer nivel separado del piso y todo etiquetado con fecha', bien: true, r: 'Bien: se barre debajo y se usa primero lo más viejo.' },
+            { t: 'Las sube encima del refrigerador', bien: false, r: 'Tapa la ventilación del equipo y no resuelve el orden.' },
+          ],
+        },
+        {
+          p: '¿A qué temperatura debe estar su refrigerador?',
+          o: [
+            { t: 'A 4 °C o menos, con termómetro (la norma marca máximo 7 °C)', bien: true, r: 'Bien: y el congelador a -18 °C.' },
+            { t: 'A 10 °C, para que no se congele nada', bien: false, r: 'A 10 °C las bacterias crecen: está fuera de la norma.' },
+            { t: 'Da igual mientras enfríe', bien: false, r: 'Sin termómetro no sabe si enfría: hay que medirlo.' },
+          ],
+        },
+      ],
+    },
+  ],
 };
 
 /** Total de decisiones de una certificación. */

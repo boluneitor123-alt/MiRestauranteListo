@@ -1221,6 +1221,87 @@ export const CATS: RouteModule[] = [
         "n": "Elige un día al mes y revisa ventas, food cost, gastos fijos y caja."
       }
     ]
+  },
+  {
+    "id": "diseno",
+    "col": "accent-800",
+    "name": "¿Cómo diseñar tu cocina?",
+    "desc": "Tu certificación de cocina: recorrido, pasillos, mesas, campana, freidoras, refrigeración, mesas frías, estantes, piso, azulejo y tu plano a escala.",
+    "course": true,
+    "tasks": [
+      {
+        "t": "Dibuja el recorrido de la comida",
+        "h": "Siempre hacia adelante, nunca de regreso.",
+        "why": "Cuando la comida cruda y la lista se cruzan, o la loza sucia pasa por donde sale la comida, llegan los accidentes, los retrasos y las multas de salud.",
+        "n": "Dibuja tu cocina en una hoja y traza con flechas el camino de la comida, de la entrada al pase."
+      },
+      {
+        "t": "Mide tus pasillos",
+        "h": "Con las puertas abiertas, no cerradas.",
+        "why": "Un pasillo angosto hace choques, quemaduras y platos tirados. Uno demasiado ancho te hace caminar de más. La medida correcta se planea antes de comprar.",
+        "n": "Mide cada pasillo de tu cocina con la puerta del refrigerador y del horno abiertas."
+      },
+      {
+        "t": "Elige tus mesas de trabajo",
+        "h": "Acero inoxidable, a la altura correcta.",
+        "why": "La mesa es donde se hace casi todo. Si es de material que se pudre o está muy baja, te cuesta higiene y espaldas lastimadas.",
+        "n": "Haz la lista de tus mesas con medida, altura y lo que se va a hacer en cada una."
+      },
+      {
+        "t": "Planea tu campana",
+        "h": "Más ancha que los equipos que cubre.",
+        "why": "Sin buena extracción, la grasa se pega en techos y muros, la cocina se vuelve un horno y el riesgo de incendio sube. Protección civil la revisa.",
+        "n": "Suma el ancho de tus equipos de fuego y calcula cuánto debe medir tu campana."
+      },
+      {
+        "t": "Acomoda freidoras y fuego sin accidentes",
+        "h": "Aceite lejos del agua y de la flama.",
+        "why": "El aceite caliente es lo más peligroso de una cocina: una gota de agua lo hace saltar y una flama cerca lo puede encender.",
+        "n": "Revisa dónde va tu freidora y qué tiene a cada lado."
+      },
+      {
+        "t": "Conoce los equipos de refrigeración",
+        "h": "Cada uno para un trabajo distinto.",
+        "why": "Comprar el refrigerador equivocado te cuesta espacio, luz y comida echada a perder. Cada tipo sirve para algo distinto.",
+        "n": "Haz la lista de lo que necesitas mantener frío y congelado, y escoge un equipo para cada cosa."
+      },
+      {
+        "t": "Ahorra espacio con mesas frías",
+        "h": "Mesa y refrigerador en el mismo lugar.",
+        "why": "Una mesa fría te da superficie de trabajo y refrigeración en el mismo metro. En un local chico es el equipo que más espacio ahorra.",
+        "n": "Decide qué ingredientes van arriba en los recipientes y qué va abajo en las puertas."
+      },
+      {
+        "t": "Arma tus estantes y tu almacén",
+        "h": "Nada en el piso, todo con etiqueta.",
+        "why": "Las cajas en el piso juntan humedad y plagas, y la autoridad sanitaria lo revisa. Un almacén ordenado también te dice qué comprar.",
+        "n": "Pon estantes en tu almacén y acomoda todo con lo más viejo adelante."
+      },
+      {
+        "t": "Elige el piso correcto",
+        "h": "Que no resbale y que se pueda lavar.",
+        "why": "En una cocina el piso se moja y se engrasa todos los días. Uno resbaloso o con juntas abiertas causa caídas y guarda suciedad.",
+        "n": "Revisa tu piso: si resbala, si tiene juntas abiertas y hacia dónde escurre el agua."
+      },
+      {
+        "t": "Muros y techo: azulejo blanco brillante",
+        "h": "Si se ensucia, que se vea.",
+        "why": "Un muro que se puede lavar es higiene; uno blanco además te enseña la suciedad para que la limpies antes de que la vea el inspector.",
+        "n": "Revisa tus muros y techo: material, color, juntas y lámparas."
+      },
+      {
+        "t": "Planea tarjas, lavado y lavamanos",
+        "h": "Lavar loza y lavarse las manos no es lo mismo.",
+        "why": "La zona de lavado es la que más agua, grasa y suciedad mueve. Si queda mal, ensucia todo lo demás.",
+        "n": "Ubica en tu plano la tarja de loza, el lavamanos y la basura."
+      },
+      {
+        "t": "Arma tu plano a escala",
+        "h": "Primero en papel y en el piso, luego compras.",
+        "why": "Un error de 20 cm en el plano es un equipo que no cabe y que ya pagaste. Dibujarlo a escala cuesta una tarde.",
+        "n": "Dibuja tu cocina a escala con todos tus equipos y márcala en el piso con cinta antes de comprar."
+      }
+    ]
   }
 ];
 

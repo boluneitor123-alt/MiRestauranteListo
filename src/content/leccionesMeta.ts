@@ -161,7 +161,19 @@ export const MINUTOS_DE_LECCION: Record<string, number> = {
   "Prueba A/B: compara dos versiones": 20,
   "Escala sin romper lo que funciona": 15,
   "Vuelve a buscar a quien ya te escribió": 20,
-  "Tu reporte del mes: cuánto te costó cada cliente": 30
+  "Tu reporte del mes: cuánto te costó cada cliente": 30,
+  "Dibuja el recorrido de la comida": 30,
+  "Mide tus pasillos": 20,
+  "Elige tus mesas de trabajo": 25,
+  "Planea tu campana": 30,
+  "Acomoda freidoras y fuego sin accidentes": 25,
+  "Conoce los equipos de refrigeración": 30,
+  "Ahorra espacio con mesas frías": 25,
+  "Arma tus estantes y tu almacén": 25,
+  "Elige el piso correcto": 25,
+  "Muros y techo: azulejo blanco brillante": 25,
+  "Planea tarjas, lavado y lavamanos": 25,
+  "Arma tu plano a escala": 40
 };
 
 /** Minutos de una lección. El de reserva es el mismo de `FALLBACK_LESSON`. */

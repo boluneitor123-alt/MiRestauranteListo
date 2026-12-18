@@ -3753,6 +3753,409 @@ export const LESSONS: Record<string, Lesson> = {
       ],
       "n": "Números de ejemplo para que practiques la cuenta. Con tus datos reales sabrás si tus anuncios te dejan dinero."
     }
+  },
+  "Dibuja el recorrido de la comida": {
+    "m": 30,
+    "img": "Plano de una cocina con flechas que van de la entrada de mercancía al pase",
+    "s": [
+      "Anota las seis estaciones en orden: recibo, almacén (seco y frío), preparación, cocción, armado o emplatado, y pase al cliente.",
+      "Acomódalas para que la comida avance siempre hacia adelante: lo crudo entra por un lado y lo listo sale por el otro, sin regresarse.",
+      "La loza sucia y la basura hacen su propio camino: que no pasen por la preparación ni por el pase. La tarja de lavado va del lado contrario a donde sale la comida.",
+      "Junta lo que se usa junto: la plancha cerca de la mesa fría donde están sus ingredientes, la freidora cerca del armado.",
+      "Camina el recorrido con un pedido de tu platillo más vendido y cuenta los pasos. Cada paso que sobra se repite cientos de veces al día."
+    ],
+    "e": "Acomodar los equipos donde \"caben\" y no donde los pide el recorrido. Luego el cocinero cruza la cocina diez veces por pedido.",
+    "d": [
+      "La comida va de recibo a pase sin regresarse",
+      "Lo sucio tiene su propio camino",
+      "Contaste los pasos de tu platillo estrella"
+    ],
+    "x": {
+      "t": "Ejemplo: los pasos de una orden de tacos",
+      "r": [
+        [
+          "Cocina acomodada donde cupo",
+          "22 pasos"
+        ],
+        [
+          "Cocina con recorrido hacia adelante",
+          "8 pasos"
+        ],
+        [
+          "Órdenes en un servicio de 3 horas",
+          "150"
+        ],
+        [
+          "Pasos ahorrados en ese servicio",
+          "2,100"
+        ]
+      ],
+      "n": "Son pasos que tu cocinero ya no camina y minutos que tu cliente ya no espera."
+    }
+  },
+  "Mide tus pasillos": {
+    "m": 20,
+    "img": "Dos cocineros cruzándose en un pasillo de cocina con la medida marcada en el piso",
+    "s": [
+      "Donde trabaja una sola persona, deja al menos 90 cm libres.",
+      "Donde dos personas se cruzan con platos o charolas, deja 120 cm.",
+      "Donde pasa un carrito, o se abren puertas de horno o de refrigerador hacia el pasillo, deja 150 cm.",
+      "Mide con las puertas abiertas: una puerta de refrigerador puede comerse 60 cm del pasillo. Si al abrirla tapa el paso, cámbiala a cajones o muévela.",
+      "Tampoco te pases: más de 150 cm entre la línea y la mesa de enfrente te obliga a dar pasos de más en cada plato."
+    ],
+    "e": "Medir el pasillo con todo cerrado y descubrir el día de la apertura que el refrigerador abierto bloquea la salida de la comida.",
+    "d": [
+      "Ningún pasillo de trabajo mide menos de 90 cm",
+      "Donde se cruzan dos personas hay 120 cm",
+      "Mediste con las puertas abiertas"
+    ],
+    "x": {
+      "t": "Ejemplo: cuánto pasillo necesitas",
+      "r": [
+        [
+          "Una persona trabajando",
+          "90 cm"
+        ],
+        [
+          "Dos personas que se cruzan",
+          "120 cm"
+        ],
+        [
+          "Carrito o puertas que abren al pasillo",
+          "150 cm"
+        ],
+        [
+          "Puerta de refrigerador abierta",
+          "≈ 60 cm menos"
+        ]
+      ],
+      "n": "Son medidas de trabajo cómodo y seguro. Si tu local no da, mejor una mesa menos que un pasillo donde chocan."
+    }
+  },
+  "Elige tus mesas de trabajo": {
+    "m": 25,
+    "img": "Mesa de trabajo de acero inoxidable con entrepaño abajo y salpicadero en la pared",
+    "s": [
+      "Pide mesas de acero inoxidable: no se pudren, no guardan bacterias y se lavan con agua y jabón. Nada de madera ni de formaica en la cocina.",
+      "La altura cómoda para trabajar de pie está entre 85 y 95 cm. Si tu equipo es alto, sube las mesas con patas ajustables.",
+      "El fondo más común es de 60 a 76 cm: más fondo no sirve, porque no alcanzas lo de atrás.",
+      "Si la mesa va contra la pared, pídela con salpicadero (la pestaña de atrás) para que no se meta agua ni comida entre la mesa y el muro.",
+      "Aprovecha abajo: un entrepaño para charolas y ollas, o una mesa fría o refrigerador bajo barra en vez de una mesa normal."
+    ],
+    "e": "Comprar la mesa más grande que cabe \"para que sobre\". Te come el pasillo y nadie usa el fondo de atrás.",
+    "d": [
+      "Todas tus mesas son de acero inoxidable",
+      "Están entre 85 y 95 cm de alto",
+      "Las que van contra el muro tienen salpicadero"
+    ],
+    "x": {
+      "t": "Ejemplo: tus mesas",
+      "r": [
+        [
+          "Mesa de preparación",
+          "120 × 70 cm, con entrepaño"
+        ],
+        [
+          "Mesa de armado junto al pase",
+          "90 × 70 cm"
+        ],
+        [
+          "Altura de trabajo",
+          "90 cm"
+        ],
+        [
+          "Material",
+          "Acero inoxidable"
+        ]
+      ],
+      "n": "Escribe para qué es cada mesa antes de comprarla: así no te sobran ni te faltan."
+    }
+  },
+  "Planea tu campana": {
+    "m": 30,
+    "img": "Campana de acero inoxidable sobre una plancha, una estufa y una freidora",
+    "s": [
+      "Pon campana sobre todo equipo que saque grasa, humo o vapor: plancha, estufa, freidora, asador y horno.",
+      "La campana debe sobresalir al menos 15 cm por cada lado abierto de los equipos. Suma el ancho de tus equipos y agrégale 30 cm.",
+      "Pide filtros de grasa de laminillas de acero (de bafle) que se sacan para lavar. Lávalos cada semana: la grasa acumulada es la que se incendia.",
+      "El ducto tiene que llevar el aire directo al exterior, por la ruta más corta y con el menor número de curvas.",
+      "Pide al instalador que considere la entrada de aire de reposición: si sacas aire y no entra otro, la campana no jala y las puertas chiflan.",
+      "Antes de instalar, pregunta en protección civil de tu municipio qué te van a revisar de la campana y del sistema contra incendio."
+    ],
+    "e": "Comprar la campana del tamaño exacto de la plancha. El humo de las orillas se escapa y la cocina se llena de grasa.",
+    "d": [
+      "Todos tus equipos de fuego quedan bajo la campana",
+      "La campana sobresale 15 cm por lado",
+      "Tienes día fijo para lavar filtros"
+    ],
+    "x": {
+      "t": "Ejemplo: el ancho de tu campana",
+      "r": [
+        [
+          "Plancha",
+          "90 cm"
+        ],
+        [
+          "Freidora",
+          "40 cm"
+        ],
+        [
+          "Estufa de 2 quemadores",
+          "60 cm"
+        ],
+        [
+          "Suma de equipos",
+          "190 cm"
+        ],
+        [
+          "Más 15 cm de cada lado",
+          "+30 cm"
+        ],
+        [
+          "Campana mínima",
+          "220 cm"
+        ]
+      ],
+      "n": "Redondea hacia arriba a la medida comercial más cercana: es mejor que sobre a que falte."
+    }
+  },
+  "Acomoda freidoras y fuego sin accidentes": {
+    "m": 25,
+    "img": "Freidora separada de una estufa por una mampara de acero",
+    "s": [
+      "Nunca pongas la freidora junto a la tarja ni bajo una llave de agua: el agua que salpica al aceite lo hace explotar.",
+      "Sepárala al menos 40 cm de cualquier quemador de flama abierta. Si no te cabe, pon entre las dos una mampara de acero de al menos 20 cm de alto.",
+      "Deja unos 15 cm entre los equipos de fuego y el muro, para que no se caliente la pared y puedas limpiar detrás.",
+      "Usa conexiones de gas flexibles y con llave de paso por equipo, para poder moverlos al limpiar sin desconectar todo.",
+      "Ten cerca un extintor para fuego de aceite (clase K) y una tapa metálica para la freidora. Nunca se apaga aceite con agua."
+    ],
+    "e": "Poner la freidora junto a la tarja porque \"ahí estaba la toma\". Es el accidente de cocina más grave y el más fácil de evitar.",
+    "d": [
+      "Tu freidora no tiene agua ni flama a un lado",
+      "Tus equipos de fuego tienen espacio para limpiar atrás",
+      "Tienes extintor para aceite cerca"
+    ],
+    "x": {
+      "t": "Ejemplo: tu línea caliente de izquierda a derecha",
+      "r": [
+        [
+          "Mesa fría",
+          "ingredientes a la mano"
+        ],
+        [
+          "Plancha",
+          "90 cm"
+        ],
+        [
+          "Mampara de acero",
+          "20 cm de alto"
+        ],
+        [
+          "Estufa",
+          "flama abierta"
+        ],
+        [
+          "Separación a la freidora",
+          "40 cm o mampara"
+        ],
+        [
+          "Freidora",
+          "lejos de la tarja"
+        ]
+      ],
+      "n": "El orden cambia según tu menú, pero el aceite siempre va lejos del agua y de la flama."
+    }
+  },
+  "Conoce los equipos de refrigeración": {
+    "m": 30,
+    "img": "Refrigerador vertical, refrigerador bajo barra, mesa fría y congelador horizontal lado a lado",
+    "s": [
+      "Refrigerador vertical de una o dos puertas: para el reabasto del día. Va fuera de la línea caliente, porque el calor lo hace trabajar de más.",
+      "Refrigerador bajo barra: cabe debajo de una mesa y te da frío donde trabajas sin quitar espacio de mesa.",
+      "Mesa fría o mesa de preparación refrigerada: arriba lleva recipientes con los ingredientes de la línea y abajo puertas o cajones fríos.",
+      "Base refrigerada bajo plancha: un cajón frío que va debajo de la plancha o el asador, con la carne cruda justo donde se cocina.",
+      "Congelador horizontal (de cofre): guarda más y gasta menos que uno vertical, pero ocupa piso y hay que agacharse.",
+      "Cámara de refrigeración: solo si mueves mucho volumen. Para un local chico casi siempre conviene más un buen vertical y una mesa fría.",
+      "Mantén lo refrigerado a 4 °C o menos (la NOM-251 pone el máximo en 7 °C) y lo congelado a -18 °C. Pon termómetro en cada equipo."
+    ],
+    "e": "Comprar un solo refrigerador enorme lejos de la línea. El cocinero camina a él en cada orden y la puerta pasa todo el día abierta.",
+    "d": [
+      "Cada cosa fría tiene su equipo",
+      "Ningún refrigerador vertical está junto a la plancha",
+      "Cada equipo tiene su termómetro"
+    ],
+    "x": {
+      "t": "Ejemplo: el frío de una taquería chica",
+      "r": [
+        [
+          "Mesa fría de la línea",
+          "verdura, salsas, carnes del turno"
+        ],
+        [
+          "Base refrigerada bajo plancha",
+          "carne cruda del turno"
+        ],
+        [
+          "Refrigerador vertical",
+          "reabasto del día"
+        ],
+        [
+          "Congelador horizontal",
+          "compras de la semana"
+        ]
+      ],
+      "n": "Así el cocinero no sale de la línea durante el servicio: el reabasto se hace una o dos veces por turno."
+    }
+  },
+  "Ahorra espacio con mesas frías": {
+    "m": 25,
+    "img": "Mesa fría con recipientes de ingredientes arriba y puertas refrigeradas abajo",
+    "s": [
+      "Arriba van los recipientes con lo que se usa en cada orden: verdura picada, salsas, quesos, proteína ya porcionada.",
+      "Abajo va el respaldo del turno: lo mismo de arriba, listo para rellenar sin salir de la línea.",
+      "Escoge el largo por el número de recipientes que usas, no por el espacio libre: cuenta tus ingredientes antes de comprar.",
+      "Si el pasillo es angosto, pídela con cajones en vez de puertas: un cajón abierto estorba menos que una puerta.",
+      "Tápala cuando no estés usando los recipientes y no la pongas pegada a la plancha: el calor la hace trabajar de más.",
+      "Deja libre la rejilla del compresor: si se tapa con cajas o trapos, la mesa deja de enfriar."
+    ],
+    "e": "Seguir usando un refrigerador de casa al otro lado de la cocina y una mesa normal en la línea. Pierdes el espacio de los dos y caminas en cada orden.",
+    "d": [
+      "Sabes qué va arriba y qué va abajo",
+      "La rejilla del compresor está libre",
+      "Tu mesa fría no está pegada al fuego"
+    ],
+    "x": {
+      "t": "Ejemplo: mesa fría contra mesa más refrigerador",
+      "r": [
+        [
+          "Mesa normal + refrigerador vertical",
+          "2 equipos, 2 lugares"
+        ],
+        [
+          "Mesa fría",
+          "1 equipo, 1 lugar"
+        ],
+        [
+          "Viajes al refrigerador por turno",
+          "de decenas a 1 o 2"
+        ],
+        [
+          "Espacio que liberas",
+          "el de un refrigerador"
+        ]
+      ],
+      "n": "Ese espacio que liberas es el que tu pasillo necesitaba."
+    }
+  },
+  "Arma tus estantes y tu almacén": {
+    "m": 25,
+    "img": "Estantes metálicos con cajas etiquetadas separadas del piso y de la pared",
+    "s": [
+      "Usa estantes de acero inoxidable o de metal con recubrimiento que no se oxide. Nada de madera.",
+      "Nada en el piso: deja el primer entrepaño a unos 15 cm del suelo y separa los estantes de la pared para poder barrer y revisar plagas.",
+      "Acomoda con primeras entradas, primeras salidas: lo nuevo atrás, lo viejo adelante, con etiqueta de fecha.",
+      "En el refrigerador, lo crudo va abajo y lo listo para comer arriba, para que nada gotee sobre comida lista.",
+      "Los químicos de limpieza van en un estante aparte, lejos de la comida y nunca arriba de ella.",
+      "Deja en la línea un estante sobre la mesa o en la pared para lo que se usa a cada rato: platos, charolas, recipientes."
+    ],
+    "e": "Guardar las cajas de proveedor tal como llegan, en el piso. Traen tierra y plagas a tu cocina.",
+    "d": [
+      "No tienes nada en el piso",
+      "Todo está etiquetado con fecha",
+      "Los químicos están separados de la comida"
+    ]
+  },
+  "Elige el piso correcto": {
+    "m": 25,
+    "img": "Piso de loseta antiderrapante con coladera y media caña en la unión con el muro",
+    "s": [
+      "Pide piso antiderrapante y de alto tráfico: loseta o porcelanato con acabado antiderrapante, o concreto con recubrimiento epóxico. Nada de piso pulido brillante.",
+      "Que sea impermeable y liso al tacto, sin poros donde se meta grasa.",
+      "Pide al albañil que le dé pendiente hacia las coladeras, para que el agua no se quede encharcada.",
+      "Pon coladeras con rejilla en la zona de lavado y en la línea, y trampa de grasa antes de que el agua salga al drenaje.",
+      "Pide curva sanitaria (media caña) en la unión del piso con el muro: es una esquina redondeada donde no se junta mugre."
+    ],
+    "e": "Poner el mismo piso brillante del comedor en la cocina \"para que se vea bonito\". Con agua y grasa se vuelve pista de patinaje.",
+    "d": [
+      "Tu piso es antiderrapante",
+      "El agua escurre hacia una coladera",
+      "Tienes trampa de grasa"
+    ]
+  },
+  "Muros y techo: azulejo blanco brillante": {
+    "m": 25,
+    "img": "Muro de cocina con azulejo blanco brillante del piso al techo",
+    "s": [
+      "Recubre los muros de la cocina con azulejo blanco brillante: es liso, no absorbe grasa y se lava con agua y jabón.",
+      "Ponlo del piso al techo, o por lo menos hasta donde salpica (unos 2 m). Detrás de la línea caliente y la tarja, siempre completo.",
+      "Pide junta delgada y boquilla epóxica o resistente a la grasa: la boquilla común se mancha y se abre.",
+      "Blanco y brillante no es por gusto: la mancha se ve el mismo día y se limpia el mismo día.",
+      "El techo debe ser liso, lavable y sin partes que se desprendan sobre la comida.",
+      "Las lámparas llevan cubierta o protección, para que si un foco se rompe no caiga vidrio en la comida. Buena luz blanca sobre cada mesa."
+    ],
+    "e": "Pintar los muros con pintura de casa. La grasa se pega, la pintura se descarapela y cae en la comida.",
+    "d": [
+      "Tus muros son de azulejo lavable",
+      "Detrás de la línea y la tarja está completo",
+      "Tus lámparas tienen protección"
+    ]
+  },
+  "Planea tarjas, lavado y lavamanos": {
+    "m": 25,
+    "img": "Tarja de tres tinas con escurridor y lavamanos aparte con jabón",
+    "s": [
+      "Pon una tarja de tres tinas para la loza: lavar, enjuagar y desinfectar, con escurridor a un lado.",
+      "Pon un lavamanos solo para manos, cerca de la línea, con jabón y toallas desechables. Si está lejos, nadie se va a lavar.",
+      "La zona de lavado va del lado contrario al pase, para que lo sucio no cruce con lo que sale.",
+      "Deja espacio para la loza sucia que llega y otro para la limpia que sale: que no se junten.",
+      "Pon bote de basura con tapa de pedal en cada estación, para tirar sin tocar con las manos."
+    ],
+    "e": "Lavarse las manos en la tarja de la loza. Ahí hay restos de comida y grasa: las manos salen más sucias.",
+    "d": [
+      "Tienes tarja de tres tinas",
+      "Tienes lavamanos aparte cerca de la línea",
+      "Lo sucio no cruza con lo limpio"
+    ]
+  },
+  "Arma tu plano a escala": {
+    "m": 40,
+    "img": "Plano de cocina a escala en papel cuadriculado con equipos y medidas",
+    "s": [
+      "Mide tu local: largo, ancho, alto, puertas, ventanas, columnas, y dónde están el gas, el agua, el drenaje y los contactos.",
+      "Dibuja en papel cuadriculado: cada cuadro es 25 cm. Un local de 4 × 3 m queda en 16 × 12 cuadros.",
+      "Pide a cada proveedor la medida real de cada equipo: ancho, fondo, alto y cuánto mide con la puerta abierta.",
+      "Acomoda los equipos siguiendo tu recorrido y revisa todos tus pasillos con las puertas abiertas.",
+      "Marca dónde lleva gas, agua, drenaje y contacto cada equipo, y si el contacto es de 127 o 220 volts.",
+      "Antes de comprar, pinta los equipos en el piso con cinta y camina tu platillo más vendido. Ahí se ve lo que el papel no enseña."
+    ],
+    "e": "Comprar los equipos y luego ver dónde caben. Siempre falta un pasillo o sobra un equipo.",
+    "d": [
+      "Tienes tu plano a escala",
+      "Cada equipo tiene sus medidas reales",
+      "Caminaste el recorrido marcado en el piso"
+    ],
+    "x": {
+      "t": "Ejemplo: tu plano en papel cuadriculado",
+      "r": [
+        [
+          "Escala",
+          "1 cuadro = 25 cm"
+        ],
+        [
+          "Cocina de 4 × 3 m",
+          "16 × 12 cuadros"
+        ],
+        [
+          "Plancha de 90 × 70 cm",
+          "3.6 × 2.8 cuadros"
+        ],
+        [
+          "Pasillo de 120 cm",
+          "4.8 cuadros"
+        ]
+      ],
+      "n": "Con la escala fija, cualquier cosa que dibujes te dice si cabe o no."
+    }
   }
 };
 

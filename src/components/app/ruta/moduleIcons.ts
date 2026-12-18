@@ -49,6 +49,7 @@ export const MODULE_ICONS: Record<string, [string, string, string]> = {
   contratar: ['M9 11.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4', 'M2.5 20a6.5 6.5 0 0 1 13 0', 'M17 11.5h5M19.5 9v5'],
   regla: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z', 'M14 2v6h6', 'M9 15l2 2 4-4'],
   finanzas: ['M12 2v20', 'M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', ''],
+  diseno: ['M3 3h18v18H3z', 'M3 9h8v12', 'M15 3v6h6'],
 };
 
 /** Los tres trazos de un módulo; vacíos si el módulo no tiene icono propio. */

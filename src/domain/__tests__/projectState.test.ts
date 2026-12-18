@@ -96,7 +96,7 @@ describe('importador del respaldo del prototipo (README § 13, paso 2)', () => {
     // Las 58 de la ruta, sin las 4 de Permisos, más la tarea propia del
     // usuario. Las de los cursos extendidos van aparte y no entran aquí.
     expect(p.total).toBe(58 - 4 + 1);
-    expect(p.cursos.total).toBe(94);
+    expect(p.cursos.total).toBe(106);
   });
 
   it('traduce las tareas propias del usuario', () => {
