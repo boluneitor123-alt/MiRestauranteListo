@@ -5,6 +5,7 @@ import { Check, Lock, Star } from 'lucide-react';
 import { ETAPAS } from '@/content/route';
 import type { ModuleProgress, ProjectProgress, RouteTask } from '@/domain/progress';
 import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
+import { NOMBRES_CORTOS } from '@/content/nombresCortos';
 
 /**
  * Mi ruta en tres mundos, al estilo de Duolingo, sin scroll.
@@ -38,14 +39,12 @@ export function MundosDeRuta({
   progress,
   level,
   done,
-  onSelectModule,
   onOpenLesson,
   }: {
   progress: ProjectProgress;
   level: AccessLevel;
   /** Lecciones hechas, por clave. */
   done: Readonly<Record<string, boolean>>;
-  onSelectModule: (id: string) => void;
   onOpenLesson: (moduleId: string, key: string) => void;
 }) {
   const porId = new Map(progress.modules.map((m) => [m.id, m]));
@@ -178,21 +177,17 @@ export function MundosDeRuta({
                   <b>{mod.skipped ? 'omitido' : `${mod.done}/${mod.total}`}</b>
                 </div>
                 <div className="mu-fila">
-                <button
-                  type="button"
-                  className="mu-zona-ico"
-                  onClick={() => onSelectModule(mod.id)}
-                  aria-label={`Ver las lecciones de ${mod.name}`}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/ruta/mod-${mod.id}.webp`} alt="" aria-hidden />
-                </button>
-                <div className="mu-niveles">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/ruta/mod-${mod.id}.webp`} alt="" aria-hidden className="mu-zona-ico" />
+                <div className="mu-niveles" data-nombres={mod.tasks.some((t) => !mod.skipped && ['hecho', 'actual'].includes(estadoDe(t))) ? 'si' : undefined}>
                   {mod.tasks.map((t, ti) => {
                     const e = mod.skipped ? 'na' : estadoDe(t);
+                    const abierto = e === 'hecho' || e === 'actual';
                     return (
+                      <span key={t.key} className="mu-nivel">
+                        {/* El nombre sólo se ve en las lecciones ya desbloqueadas. */}
+                        {abierto ? <span className="mu-nivel-nom" aria-hidden>{NOMBRES_CORTOS[t.title] ?? t.title}</span> : null}
                       <button
-                        key={t.key}
                         type="button"
                         className="mu-nodo"
                         data-estado={e}
@@ -209,6 +204,7 @@ export function MundosDeRuta({
                           <Lock size={15} strokeWidth={3} aria-hidden />
                         )}
                       </button>
+                      </span>
                     );
                   })}
                 </div>

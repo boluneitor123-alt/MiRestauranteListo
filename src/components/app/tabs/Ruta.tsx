@@ -147,7 +147,14 @@ export function Ruta({
     skipped: state.skipped, formato: state.settings.formato,
     extraTasks: state.extraTasks,
   });
-  const current = progress.modules.find((m) => m.id === moduleId);
+  const elegido = progress.modules.find((m) => m.id === moduleId);
+  /*
+    Los mundos son el temario: una lección de la ruta se abre directo desde su
+    círculo y al salir se vuelve a los mundos. La página del módulo sólo queda
+    para las certificaciones.
+  */
+  const current =
+    elegido && (elegido.course || elegido.tasks.some((t) => t.key === openTaskKey)) ? elegido : undefined;
 
   const abrirModulo = (id: string) => {
     onSelectModule(id);
@@ -183,7 +190,6 @@ export function Ruta({
               progress={progress}
               level={level}
               done={state.done}
-              onSelectModule={abrirModulo}
               onOpenLesson={(moduleId, key) => {
                 onSelectModule(moduleId);
                 onOpenTask(key);
@@ -194,9 +200,7 @@ export function Ruta({
               <button type="button" className="v3-link" onClick={() => setResumen(true)}>
                 Resumen de mi avance
               </button>
-              <button type="button" className="v3-link" onClick={() => setLista(true)}>
-                Ver todos los módulos
-              </button>
+
             </div>
           </>
         )}
@@ -229,7 +233,15 @@ export function Ruta({
     const alcance = alcanceDeModulo(level, current.id);
     return (
       <div className="mrl-measure v3-pantalla v3-hoja" data-sonidos key={leccion.key} style={{ padding: '0 20px 22px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
-        <Escena tipo="leccion" moduloId={current.id} atras={current.name} onAtras={() => onOpenTask(null)} />
+        <Escena
+          tipo="leccion"
+          moduloId={current.id}
+          atras={current.course ? current.name : 'Mi ruta'}
+          onAtras={() => {
+            onOpenTask(null);
+            if (!current.course) onSelectModule(null);
+          }}
+        />
         <Lesson
           key={leccion.key}
           pantalla
