@@ -105,8 +105,12 @@ export function Cursos({
   const estadoDe = (m: ModuleProgress): Estado =>
     certificados[m.id] ? 'certificado' : alcanceDeModulo(level, m.id) === 'cerrado' ? 'cerrado' : m.done > 0 ? 'curso' : 'nuevo';
   // El que conviene seguir: el que va a medias; si no hay, el primero sin certificar.
+  // Primero lo que ya empezó; luego lo que puede abrir (en la prueba, la certificación de muestra).
+  const abre = (m: (typeof cursos)[number]) => alcanceDeModulo(level, m.id) !== 'cerrado';
   const siguiente =
-    cursos.find((m) => m.done > 0 && !certificados[m.id]) ?? cursos.find((m) => !certificados[m.id]);
+    cursos.find((m) => m.done > 0 && !certificados[m.id]) ??
+    cursos.find((m) => !certificados[m.id] && abre(m)) ??
+    cursos.find((m) => !certificados[m.id]);
   const elegido = cursos.find((m) => m.id === abierto);
 
   return (

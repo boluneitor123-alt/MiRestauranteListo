@@ -213,11 +213,10 @@ export function alcanceDeModulo(level: AccessLevel, moduleId: string): Alcance {
 }
 
 /**
- * La certificación que se abre completa en la prueba de 7 días: "¿Cómo lo
- * venderás?". Conseguir clientes es el miedo número uno de quien va a abrir,
- * aplica a los cuatro formatos y sus 9 lecciones caben en la prueba.
+ * La certificación que se abre completa en la prueba de 7 días: Google Maps.
+ * Decidido por el dueño el 18 dic 2026: es la que más se percibe su valor.
  */
-export const CERTIFICACION_DE_PRUEBA = 'ventas';
+export const CERTIFICACION_DE_PRUEBA = 'maps';
 
 /** Igual que `alcanceDeModulo`: la tarea hereda el alcance de su módulo. */
 export const alcanceDeTarea = (level: AccessLevel, moduleId: string): Alcance =>
