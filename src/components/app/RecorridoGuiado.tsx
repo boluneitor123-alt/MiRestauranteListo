@@ -13,7 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
 export const RECORRIDO_VISTO = 'mrl.recorrido.v1';
 
-type Pose = 'saluda' | 'abajo' | 'estrella' | 'festeja';
+type Pose = 'saluda' | 'abajo' | 'estrella' | 'festeja' | 'birrete' | 'dinero';
 
 interface Paso {
   /** Lo que se ilumina; sin él, la tarjeta va al centro. */
@@ -49,13 +49,13 @@ const PASOS: Paso[] = [
   },
   {
     objetivo: '.mrl-nav [data-herramienta="cursos"]',
-    pose: 'abajo',
+    pose: 'birrete',
     titulo: 'Certificaciones',
     texto: 'Cursos para dominar temas clave de tu restaurante. Al terminar cada uno te llevas tu constancia.',
   },
   {
     objetivo: '.mrl-nav [data-herramienta="numeros"]',
-    pose: 'abajo',
+    pose: 'dinero',
     titulo: 'Mis números',
     texto: 'Tu inversión, tus gastos y el precio de tus platillos, con calculadoras hechas para restaurantes.',
   },
