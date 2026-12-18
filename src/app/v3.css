@@ -1195,10 +1195,10 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .lg-xp span { display: block; height: 100%; background: #7DD3FF; border-radius: 99px; }
 .lg-panel-datos small { font-size: 13px; font-weight: 800; }
 .lg-panel-abajo { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1.5px solid rgba(255,255,255,.3); }
-.lg-panel-abajo > span { flex: 1; min-width: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 8px; align-items: center; }
-.lg-panel-abajo img { grid-row: span 2; width: 40px; height: 40px; object-fit: contain; }
-.lg-panel-abajo b { font-size: 15px; font-weight: 900; line-height: 1.1; }
-.lg-panel-abajo small { font-size: 12px; font-weight: 700; opacity: .92; }
+.lg-panel-abajo > span { flex: 1; min-width: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 6px; align-items: center; }
+.lg-panel-abajo img { grid-row: span 2; width: 36px; height: 36px; object-fit: contain; }
+.lg-panel-abajo b { font-size: 14px; font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg-panel-abajo small { font-size: 11px; font-weight: 700; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lg-panel-abajo i { width: 1.5px; align-self: stretch; background: rgba(255,255,255,.3); }
 .lg-retos-t { margin: 4px 0 0; font-family: var(--font-heading); font-size: 24px; font-weight: 900; letter-spacing: -.01em; }
 .lg-retos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -1221,10 +1221,10 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .lg-ilus { position: relative; aspect-ratio: 4 / 3; overflow: hidden; flex: none; background-image: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%); }
 .lg-piso { position: absolute; left: 8%; right: 8%; bottom: -14%; height: 34%; border-radius: 50%; background: rgba(255,255,255,.45); }
 .lg-per, .lg-obj { position: absolute; bottom: 0; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0,0,0,.12)); }
-.lg-per { left: 1%; height: 88%; max-width: 50%; object-position: left bottom; animation: lgDesdeIzq .65s cubic-bezier(.18,.9,.32,1.22) .1s both; }
-.lg-obj { right: 2%; bottom: 5%; height: 78%; max-width: 58%; object-position: right bottom; animation: lgDesdeDer .65s cubic-bezier(.18,.9,.32,1.22) .24s both, lgFlota 3.2s ease-in-out 1s infinite; }
+.lg-per { left: 2%; height: 80%; max-width: 44%; object-position: left bottom; animation: lgDesdeIzq .65s cubic-bezier(.18,.9,.32,1.22) .1s both; }
+.lg-obj { right: 3%; bottom: 6%; height: 72%; max-width: 54%; object-position: right bottom; animation: lgDesdeDer .65s cubic-bezier(.18,.9,.32,1.22) .24s both, lgFlota 3.2s ease-in-out 1s infinite; }
 /* El empleado nuevo de Contratar se para en el piso, como el emprendedor. */
-.lg-obj[data-persona='si'] { bottom: 0; height: 88%; animation: lgDesdeDer .65s cubic-bezier(.18,.9,.32,1.22) .24s both; }
+.lg-obj[data-persona='si'] { bottom: 0; height: 80%; animation: lgDesdeDer .65s cubic-bezier(.18,.9,.32,1.22) .24s both; }
 @keyframes lgDesdeIzq { from { opacity: 0; transform: translateX(-115%) rotate(-8deg); } 60% { opacity: 1; } }
 @keyframes lgDesdeDer { from { opacity: 0; transform: translateX(115%) rotate(8deg); } 60% { opacity: 1; } }
 @keyframes lgFlota { 50% { translate: 0 -5px; } }
