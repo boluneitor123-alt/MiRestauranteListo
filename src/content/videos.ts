@@ -228,6 +228,114 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/ventas-09-repite-lo-que-funciono.mp4',
     portadaPrivada: 'lecciones/ventas-09-repite-lo-que-funciono.jpg',
   },
+  'Por qué un anuncio le gana a la lona': {
+    privado: 'lecciones/metaads-01-por-que-un-anuncio-le-gana-a-la-lona.mp4',
+    portadaPrivada: 'lecciones/metaads-01-por-que-un-anuncio-le-gana-a-la-lona.jpg',
+  },
+  'Cómo decide Meta a quién enseñar tu anuncio': {
+    privado: 'lecciones/metaads-02-como-decide-meta-a-quien-ensenar-tu-anuncio.mp4',
+    portadaPrivada: 'lecciones/metaads-02-como-decide-meta-a-quien-ensenar-tu-anuncio.jpg',
+  },
+  'Prepara tu portafolio comercial': {
+    privado: 'lecciones/metaads-03-prepara-tu-portafolio-comercial.mp4',
+    portadaPrivada: 'lecciones/metaads-03-prepara-tu-portafolio-comercial.jpg',
+  },
+  'Abre tu cuenta publicitaria bien desde el principio': {
+    privado: 'lecciones/metaads-04-abre-tu-cuenta-publicitaria-bien-desde-el-principio.mp4',
+    portadaPrivada: 'lecciones/metaads-04-abre-tu-cuenta-publicitaria-bien-desde-el-principio.jpg',
+  },
+  'Decide qué vas a medir': {
+    privado: 'lecciones/metaads-05-decide-que-vas-a-medir.mp4',
+    portadaPrivada: 'lecciones/metaads-05-decide-que-vas-a-medir.jpg',
+  },
+  'Los 3 niveles de un anuncio': {
+    privado: 'lecciones/metaads-06-los-3-niveles-de-un-anuncio.mp4',
+    portadaPrivada: 'lecciones/metaads-06-los-3-niveles-de-un-anuncio.jpg',
+  },
+  'Elige el objetivo correcto': {
+    privado: 'lecciones/metaads-07-elige-el-objetivo-correcto.mp4',
+    portadaPrivada: 'lecciones/metaads-07-elige-el-objetivo-correcto.jpg',
+  },
+  'Cuánto gastar y cómo se reparte': {
+    privado: 'lecciones/metaads-08-cuanto-gastar-y-como-se-reparte.mp4',
+    portadaPrivada: 'lecciones/metaads-08-cuanto-gastar-y-como-se-reparte.jpg',
+  },
+  'Prográmalo para cuando la gente tiene hambre': {
+    privado: 'lecciones/metaads-09-programalo-para-cuando-la-gente-tiene-hambre.mp4',
+    portadaPrivada: 'lecciones/metaads-09-programalo-para-cuando-la-gente-tiene-hambre.jpg',
+  },
+  'Tu zona: tu dirección y un radio': {
+    privado: 'lecciones/metaads-10-tu-zona-tu-direccion-y-un-radio.mp4',
+    portadaPrivada: 'lecciones/metaads-10-tu-zona-tu-direccion-y-un-radio.jpg',
+  },
+  'Edad, sexo e idioma: límite o sugerencia': {
+    privado: 'lecciones/metaads-11-edad-sexo-e-idioma-limite-o-sugerencia.mp4',
+    portadaPrivada: 'lecciones/metaads-11-edad-sexo-e-idioma-limite-o-sugerencia.jpg',
+  },
+  'Público Advantage+ o público original': {
+    privado: 'lecciones/metaads-12-publico-advantage-o-publico-original.mp4',
+    portadaPrivada: 'lecciones/metaads-12-publico-advantage-o-publico-original.jpg',
+  },
+  'Segmentación detallada: intereses que sí sirven': {
+    privado: 'lecciones/metaads-13-segmentacion-detallada-intereses-que-si-sirven.mp4',
+    portadaPrivada: 'lecciones/metaads-13-segmentacion-detallada-intereses-que-si-sirven.jpg',
+  },
+  'Públicos personalizados: tu gente': {
+    privado: 'lecciones/metaads-14-publicos-personalizados-tu-gente.mp4',
+    portadaPrivada: 'lecciones/metaads-14-publicos-personalizados-tu-gente.jpg',
+  },
+  'Públicos similares': {
+    privado: 'lecciones/metaads-15-publicos-similares.mp4',
+    portadaPrivada: 'lecciones/metaads-15-publicos-similares.jpg',
+  },
+  'Dónde aparece tu anuncio': {
+    privado: 'lecciones/metaads-16-donde-aparece-tu-anuncio.mp4',
+    portadaPrivada: 'lecciones/metaads-16-donde-aparece-tu-anuncio.jpg',
+  },
+  'Formatos y medidas': {
+    privado: 'lecciones/metaads-17-formatos-y-medidas.mp4',
+    portadaPrivada: 'lecciones/metaads-17-formatos-y-medidas.jpg',
+  },
+  'Texto principal, título y botón': {
+    privado: 'lecciones/metaads-18-texto-principal-titulo-y-boton.mp4',
+    portadaPrivada: 'lecciones/metaads-18-texto-principal-titulo-y-boton.jpg',
+  },
+  'Graba un video de 15 segundos con tu celular': {
+    privado: 'lecciones/metaads-19-graba-un-video-de-15-segundos-con-tu-celular.mp4',
+    portadaPrivada: 'lecciones/metaads-19-graba-un-video-de-15-segundos-con-tu-celular.jpg',
+  },
+  'A dónde llega el mensaje': {
+    privado: 'lecciones/metaads-20-a-donde-llega-el-mensaje.mp4',
+    portadaPrivada: 'lecciones/metaads-20-a-donde-llega-el-mensaje.jpg',
+  },
+  'Revisa antes de publicar y qué hacer si te lo rechazan': {
+    privado: 'lecciones/metaads-21-revisa-antes-de-publicar-y-que-hacer-si-te-lo-rechazan.mp4',
+    portadaPrivada: 'lecciones/metaads-21-revisa-antes-de-publicar-y-que-hacer-si-te-lo-rechazan.jpg',
+  },
+  'Lee tus resultados': {
+    privado: 'lecciones/metaads-22-lee-tus-resultados.mp4',
+    portadaPrivada: 'lecciones/metaads-22-lee-tus-resultados.jpg',
+  },
+  'La fase de aprendizaje': {
+    privado: 'lecciones/metaads-23-la-fase-de-aprendizaje.mp4',
+    portadaPrivada: 'lecciones/metaads-23-la-fase-de-aprendizaje.jpg',
+  },
+  'Prueba A/B: compara dos versiones': {
+    privado: 'lecciones/metaads-24-prueba-a-b-compara-dos-versiones.mp4',
+    portadaPrivada: 'lecciones/metaads-24-prueba-a-b-compara-dos-versiones.jpg',
+  },
+  'Escala sin romper lo que funciona': {
+    privado: 'lecciones/metaads-25-escala-sin-romper-lo-que-funciona.mp4',
+    portadaPrivada: 'lecciones/metaads-25-escala-sin-romper-lo-que-funciona.jpg',
+  },
+  'Vuelve a buscar a quien ya te escribió': {
+    privado: 'lecciones/metaads-26-vuelve-a-buscar-a-quien-ya-te-escribio.mp4',
+    portadaPrivada: 'lecciones/metaads-26-vuelve-a-buscar-a-quien-ya-te-escribio.jpg',
+  },
+  'Tu reporte del mes: cuánto te costó cada cliente': {
+    privado: 'lecciones/metaads-27-tu-reporte-del-mes-cuanto-te-costo-cada-cliente.mp4',
+    portadaPrivada: 'lecciones/metaads-27-tu-reporte-del-mes-cuanto-te-costo-cada-cliente.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
