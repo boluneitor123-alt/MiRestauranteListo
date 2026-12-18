@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Check, Lock, Star } from 'lucide-react';
+import { Check, Clock, Lock, Star } from 'lucide-react';
 import { ETAPAS } from '@/content/route';
 import type { ModuleProgress, ProjectProgress, RouteTask } from '@/domain/progress';
 import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
@@ -33,18 +33,21 @@ const BANDAS: Array<[string, string]> = [
   ['#F08A3C', '#C2631C'],
 ];
 
-type EstadoNivel = 'hecho' | 'actual' | 'pendiente' | 'na';
+type EstadoNivel = 'hecho' | 'actual' | 'pausa' | 'pendiente' | 'na';
 
 export function MundosDeRuta({
   progress,
   level,
   done,
+  pendientes,
   onOpenLesson,
-  }: {
+}: {
   progress: ProjectProgress;
   level: AccessLevel;
   /** Lecciones hechas, por clave. */
   done: Readonly<Record<string, boolean>>;
+  /** Lecciones que dejó pendientes a propósito: van en naranja. */
+  pendientes: readonly string[];
   onOpenLesson: (moduleId: string, key: string) => void;
 }) {
   const porId = new Map(progress.modules.map((m) => [m.id, m]));
@@ -96,11 +99,18 @@ export function MundosDeRuta({
 
   const total = mundo.modulos.reduce((a, m) => a + (m.skipped ? 0 : m.total), 0);
   const hechos = mundo.modulos.reduce((a, m) => a + (m.skipped ? 0 : m.done), 0);
-  const siguiente = progress.nextTask?.key;
+  const enPausa = new Set(pendientes);
+  // La estrella va en la primera lección sin hacer que no se dejó pendiente a propósito.
+  const siguiente =
+    progress.modules
+      .filter((m) => !m.course && !m.skipped)
+      .flatMap((m) => m.tasks)
+      .find((t) => !t.fueraDeFormato && !done[t.key] && !enPausa.has(t.key))?.key ?? progress.nextTask?.key;
 
   const estadoDe = (t: RouteTask): EstadoNivel => {
     if (t.fueraDeFormato) return 'na';
     if (done[t.key]) return 'hecho';
+    if (enPausa.has(t.key)) return 'pausa';
     if (t.key === siguiente) return 'actual';
     return 'pendiente';
   };
@@ -179,10 +189,10 @@ export function MundosDeRuta({
                 <div className="mu-fila">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/ruta/mod-${mod.id}.webp`} alt="" aria-hidden className="mu-zona-ico" />
-                <div className="mu-niveles" data-nombres={mod.tasks.some((t) => !mod.skipped && ['hecho', 'actual'].includes(estadoDe(t))) ? 'si' : undefined}>
+                <div className="mu-niveles" data-nombres={mod.tasks.some((t) => !mod.skipped && ['hecho', 'actual', 'pausa'].includes(estadoDe(t))) ? 'si' : undefined}>
                   {mod.tasks.map((t, ti) => {
                     const e = mod.skipped ? 'na' : estadoDe(t);
-                    const abierto = e === 'hecho' || e === 'actual';
+                    const abierto = e === 'hecho' || e === 'actual' || e === 'pausa';
                     return (
                       <span key={t.key} className="mu-nivel" data-estado={e}>
                         {/* El nombre sólo se ve en las lecciones ya desbloqueadas. */}
@@ -194,10 +204,12 @@ export function MundosDeRuta({
                         data-alto={ti % 2 ? 'si' : undefined}
                         title={t.title}
                         onClick={() => onOpenLesson(mod.id, t.key)}
-                        aria-label={`${t.title}${e === 'hecho' ? ', hecha' : e === 'actual' ? ', la que sigue' : ''}${cerrado ? ', se abre con el pago único' : ''}`}
+                        aria-label={`${t.title}${e === 'hecho' ? ', hecha' : e === 'actual' ? ', la que sigue' : e === 'pausa' ? ', pendiente' : ''}${cerrado ? ', se abre con el pago único' : ''}`}
                       >
                         {e === 'hecho' ? (
                           <Check size={20} strokeWidth={3.6} aria-hidden />
+                        ) : e === 'pausa' ? (
+                          <Clock size={19} strokeWidth={3} aria-hidden />
                         ) : e === 'actual' ? (
                           <Star size={20} fill="currentColor" strokeWidth={0} aria-hidden />
                         ) : (

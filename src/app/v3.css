@@ -1093,7 +1093,12 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .mu-nodo[data-alto='si'] { transform: translateY(-2px); }
 /* Lección terminada: verde de "lo lograste", igual en todas las zonas. */
 .mu-nodo[data-estado='hecho'] { background: #3CC46B; box-shadow: 0 4px 0 #23964B; color: #fff; }
-.mu-nodo[data-estado='actual'] { background: var(--cara); box-shadow: 0 4px 0 var(--sombra), 0 0 0 3px #fff, 0 0 0 6px var(--cara); color: #fff; animation: muLate 1.6s ease-in-out infinite; }
+/* Vas aquí: dorado, en todas las zonas. */
+.mu-nodo[data-estado='actual'] { background: #F7C232; box-shadow: 0 4px 0 #C9950A, 0 0 0 3px #fff, 0 0 0 6px #F7C232; color: #fff; animation: muLate 1.6s ease-in-out infinite; }
+/* Dejada pendiente a propósito: naranja. */
+.mu-nodo[data-estado='pausa'] { background: #F5A623; box-shadow: 0 4px 0 #C97F0A; color: #fff; }
+.mu-nivel[data-estado='pausa'] .mu-nivel-nom { color: #C97F0A; }
+.mu-nivel[data-estado='actual'] .mu-nivel-nom { color: #A87A05; }
 .mu-nodo[data-estado='na'] { opacity: .45; }
 .mu-nodo:active { transform: translateY(3px); box-shadow: none; }
 @keyframes muLate { 50% { scale: 1.08; } }

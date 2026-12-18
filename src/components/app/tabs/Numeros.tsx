@@ -130,7 +130,7 @@ export function Numeros({
         persona se quedaba sin poder volver más que con el botón del sistema.
       */}
       <div className="mrl-measure" style={{ padding: '0 20px' }}>
-        <Portada titulo="Lo que pagas cada mes" dibujo="mes" onBack={volver} />
+        <Portada titulo="Gastos fijos" dibujo="mes" onBack={volver} />
       </div>
       <SoloLectura
         activo={alcanceDe(level, 'numeros:fijos') !== 'abierto'}
@@ -214,20 +214,20 @@ export function Numeros({
       */}
       <FilaHerramienta
         sticker="arrancar"
-        titulo="Lo que necesitas para arrancar"
-        bajada={can.muestraCifrasDeInversion && invest.total > 0 ? `Llevas ${money(invest.total)} · ${state.budget.length} conceptos` : 'Calcula tu inversión inicial.'}
+        titulo="Presupuesto"
+        bajada={can.muestraCifrasDeInversion && invest.total > 0 ? `Llevas ${money(invest.total)} · ${state.budget.length} conceptos` : 'Lo que necesitas para arrancar.'}
         onClick={() => onChangeView('presupuesto')}
       />
       <FilaHerramienta
         sticker="mes"
-        titulo="Lo que pagas cada mes"
-        bajada={fixed > 0 ? `${money(fixed)} al mes` : 'Registra tus gastos del negocio.'}
+        titulo="Gastos fijos"
+        bajada={fixed > 0 ? `${money(fixed)} al mes` : 'Lo que pagas cada mes.'}
         onClick={() => onChangeView('fijos')}
       />
       <FilaHerramienta
         sticker="clientes"
-        titulo="Cuántos clientes necesitas al día"
-        bajada="Descubre tu meta de ventas diaria."
+        titulo="Punto de equilibrio"
+        bajada="Cuántos clientes necesitas al día."
         onClick={() => onChangeView('equilibrio')}
       />
       {/* El resumen se genera con los datos reales: es de lo que se abre con el pago. */}
@@ -315,7 +315,7 @@ function Budget({
 
   return (
     <div className="mrl-measure hz-pagina" style={{ paddingTop: 0 }}>
-      <Portada titulo="Lo que necesitas para arrancar" dibujo="puesto" onBack={onBack} />
+      <Portada titulo="Presupuesto" dibujo="puesto" onBack={onBack} />
       <p className="hz-intro">Calcula toda la inversión inicial de tu negocio.</p>
 
       <div className="hz-total">
@@ -579,7 +579,7 @@ function Breakeven({
     <div className="mrl-measure hz-pagina" style={{ paddingTop: 4 }}>
       <Cabecera
         sticker="clientes"
-        titulo="Cuántos clientes necesitas al día"
+        titulo="Punto de equilibrio"
         bajada="Te ayuda a saber cuántos clientes necesitas para cubrir tus gastos y cuánto vender para llegar a tu meta."
         adorno="pl-taco"
       />

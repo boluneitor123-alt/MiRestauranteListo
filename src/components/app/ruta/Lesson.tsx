@@ -186,6 +186,7 @@ export function Lesson({
   formato = '',
   onFormato,
   onToggle,
+  onDejarPendiente,
   onOpenPaywall,
   onDelete,
 }: {
@@ -224,6 +225,8 @@ export function Lesson({
   formato?: string;
   onFormato?: (formato: string) => void;
   onToggle: () => void;
+  /** Deja la lección pendiente a propósito (círculo naranja en los mundos). Sólo en la ruta. */
+  onDejarPendiente?: () => void;
   onOpenPaywall: () => void;
   onDelete?: () => void;
 }) {
@@ -585,7 +588,20 @@ export function Lesson({
             </>
           )}
         </button>
-      ) : (
+      ) : null}
+      {alcance === 'abierto' && !done && onDejarPendiente ? (
+        <button
+          type="button"
+          className="v3-btn v3-btn-ghost v3-btn-pendiente"
+          onClick={() => {
+            guardarYa();
+            onDejarPendiente();
+          }}
+        >
+          Dejar pendiente
+        </button>
+      ) : null}
+      {alcance === 'abierto' ? null : (
         /* Sólo lectura: la lección se lee completa y lo marcado se conserva.
            Lo único que se apaga es el botón. */
         <Candado level={level} motivo="edicion" onOpenPaywall={onOpenPaywall} />

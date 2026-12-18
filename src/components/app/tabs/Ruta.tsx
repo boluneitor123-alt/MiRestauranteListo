@@ -73,6 +73,7 @@ export function Ruta({
   onFormato,
   onCertificar,
   onRecorrido,
+  onDejarPendiente,
 }: {
   state: ProjectState;
   level: AccessLevel;
@@ -107,6 +108,8 @@ export function Ruta({
   onCertificar: (cursoId: string, cert: Certificado) => void;
   /** Vuelve a mostrar el recorrido guiado. */
   onRecorrido: () => void;
+  /** Deja una lección de la ruta pendiente a propósito. */
+  onDejarPendiente: (key: string) => void;
 }) {
   const [skipFlow, setSkipFlow] = useState<SkipFlow>(null);
   const [showForm, setShowForm] = useState(formOpen);
@@ -193,6 +196,7 @@ export function Ruta({
               progress={progress}
               level={level}
               done={state.done}
+              pendientes={state.settings.pendientes}
               onOpenLesson={(moduleId, key) => {
                 onSelectModule(moduleId);
                 onOpenTask(key);
@@ -269,6 +273,15 @@ export function Ruta({
           onFormato={onFormato}
           onOpenNumeros={onOpenNumeros}
           onToggle={() => marcar(leccion.key)}
+          onDejarPendiente={
+            current.course
+              ? undefined
+              : () => {
+                  onDejarPendiente(leccion.key);
+                  onOpenTask(null);
+                  onSelectModule(null);
+                }
+          }
           onOpenPaywall={onOpenPaywall}
           onDelete={leccion.customId ? () => { onDeleteTask(leccion.customId as string); onOpenTask(null); } : undefined}
         />

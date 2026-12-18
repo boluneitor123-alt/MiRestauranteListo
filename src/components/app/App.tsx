@@ -579,7 +579,17 @@ export function App() {
             }}
             onToggleTask={(key) => {
               const marcando = !state.done[key];
-              update((s) => ({ ...s, done: { ...s.done, [key]: !s.done[key] } }));
+              // Hecha sale de pendientes; desmarcada queda pendiente (naranja) en los mundos.
+              update((s) => ({
+                ...s,
+                done: { ...s.done, [key]: !s.done[key] },
+                settings: {
+                  ...s.settings,
+                  pendientes: marcando
+                    ? s.settings.pendientes.filter((k) => k !== key)
+                    : [...new Set([...s.settings.pendientes, key])],
+                },
+              }));
               if (marcando) celebrateTask(key);
             }}
             onAnswer={(key, texto) =>
@@ -642,6 +652,12 @@ export function App() {
             onOpenNumeros={(view) => go({ tab: 'numeros', view })}
             onFormato={(formato) => update((s) => ({ ...s, settings: { ...s.settings, formato } }))}
             onRecorrido={abrirRecorrido}
+            onDejarPendiente={(key) =>
+              update((s) => ({
+                ...s,
+                settings: { ...s.settings, pendientes: [...new Set([...s.settings.pendientes, key])] },
+              }))
+            }
             onCertificar={(id, cert) => update((s) => ({ ...s, certificados: { ...s.certificados, [id]: cert } }))}
           />
         );

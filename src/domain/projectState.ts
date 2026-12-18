@@ -132,6 +132,8 @@ export interface AppSettings {
    * entre el celular y la laptop.
    */
   diagnosticoMedido: boolean;
+  /** Lecciones de la ruta que la persona dejó pendientes a propósito (círculo naranja). */
+  pendientes: string[];
 }
 
 /** Una Certificación para Restauranteros aprobada. */
@@ -284,6 +286,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   exampleHidden: false,
   formato: '',
   diagnosticoMedido: false,
+  pendientes: [],
 };
 
 /** Estado inicial de un proyecto nuevo: sin tareas hechas y sin platillos. */
@@ -636,6 +639,9 @@ export function importBackup(input: unknown): ProjectState {
       // vuelve a dispararse en cada recarga, sin que nada falle.
       diagnosticoMedido: asBoolean(settings.diagnosticoMedido, DEFAULT_SETTINGS.diagnosticoMedido),
       formato: ['puesto', 'llevar', 'mesas', 'domicilio'].includes(settings.formato as string) ? (settings.formato as string) : '',
+      pendientes: Array.isArray(settings.pendientes)
+        ? [...new Set((settings.pendientes as unknown[]).filter((x): x is string => typeof x === 'string'))]
+        : [],
     },
   };
 

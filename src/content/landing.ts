@@ -53,7 +53,7 @@ export interface Herramienta {
 
 /** Las seis herramientas: la lista que aparece dos veces en la página. */
 export const TOOL_LIST: readonly Herramienta[] = [
-  { name: 'Mis números', desc: 'Lo que necesitas para arrancar, lo que pagas cada mes y cuántos clientes necesitas al día.', tone: 'amber' },
+  { name: 'Mis números', desc: 'Presupuesto, Gastos fijos y Punto de equilibrio: lo que necesitas para arrancar, lo que pagas cada mes y cuántos clientes necesitas al día.', tone: 'amber' },
   { name: 'Pon precio a tus platillos', desc: 'Cuánto te cuesta cada platillo y en cuánto te conviene venderlo.', tone: 'rose' },
   { name: 'Permisos y trámites', desc: 'Checklist completo según ubicación y tipo de negocio.', tone: 'sky' },
   { name: 'Marketing y ventas', desc: 'Estrategias prácticas para conseguir clientes.', tone: 'sage' },

@@ -251,3 +251,12 @@ describe('estructura 2: el avance guardado sigue a su lección', () => {
     expect(normalizeProjectState(s).done).toEqual(s.done);
   });
 });
+
+describe('lecciones dejadas pendientes', () => {
+  it('se conservan al respaldar y restaurar, sin repetidas ni basura', () => {
+    const base = emptyProjectState();
+    const conPendientes = { ...base, settings: { ...base.settings, pendientes: ['concepto:0', 'concepto:0', 7 as unknown as string] } };
+    const restaurado = importBackup(exportBackup(conPendientes));
+    expect(restaurado.settings.pendientes).toEqual(['concepto:0']);
+  });
+});
