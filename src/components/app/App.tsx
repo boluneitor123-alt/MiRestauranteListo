@@ -740,7 +740,13 @@ export function App() {
               setSubScreen(null);
               setTourStep(0);
             }}
-            onActivate={activate}
+            onActivate={async () => {
+              // El acceso va con la cuenta: basta con volver a preguntarle al servidor.
+              const ent = await refreshEntitlement();
+              return ent?.licensed
+                ? { ok: true }
+                : { ok: false, message: 'No encontramos una compra con el correo de esta cuenta.' };
+            }}
             onLogout={async () => {
               await logout();
               // Cerrar sesión saca de la app: el proyecto se queda en el

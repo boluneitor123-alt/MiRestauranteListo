@@ -353,7 +353,6 @@ describe('acceso resuelto en el servidor', () => {
     const entitlement = await service.entitlement({ deviceId: 'eq-1' });
     expect(entitlement.level).toBe('licencia');
     expect(entitlement.capabilities.topes.platillos).toBeNull();
-    expect(entitlement.devices).toEqual({ used: 1, max: 3 });
   });
 
   it('un código ajeno no abre la app en otro equipo', async () => {
@@ -609,12 +608,10 @@ describe('borrar los datos del navegador no le quema un lugar a quien pagó', ()
 
     expect(niveles).toEqual(['licencia', 'licencia', 'licencia', 'licencia', 'licencia']);
 
+    // El acceso va con la cuenta: ningún navegador se registra en la licencia.
     const license = (await store.listLicenses({}))[0];
-    expect(license.devices).toHaveLength(3);
-    // Los tres que quedan son los tres últimos: los viejos ya no existen.
-    expect(license.devices).toEqual(
-      expect.arrayContaining(['navegador-limpio-3', 'navegador-limpio-4', 'navegador-limpio-5']),
-    );
+    expect(license.devices).toHaveLength(0);
+    expect(license.status).toBe('activada');
   });
 
   it('la secuencia completa del reporte, día por día', async () => {
@@ -684,13 +681,45 @@ describe('los equipos de una licencia, desde el panel', () => {
     expect(await service.equiposDe('MRL-AAAA-BBBB')).toBeUndefined();
   });
 
-  it('el equipo liberado vuelve a entrar solo si la persona abre la app', async () => {
-    // Es lo que desatasca a quien llamó porque cambió de teléfono: se le
-    // libera el viejo y el nuevo se registra en su siguiente arranque.
-    const { service, store, code } = await conTresEquipos();
+  it('el equipo liberado sigue entrando con su cuenta: el acceso no depende del aparato', async () => {
+    const { service, code } = await conTresEquipos();
     await service.freeDevice(code, 'eq-1');
 
-    await service.entitlement({ deviceId: 'eq-1', email: 'ana@correo.com' });
-    expect((await store.findLicense(code))!.devices).toContain('eq-1');
+    const ent = await service.entitlement({ deviceId: 'eq-1', email: 'ana@correo.com' });
+    expect(ent.level).toBe('licencia');
+  });
+});
+
+describe('acceso por cuenta, sin códigos ni tope de equipos', () => {
+  it('quien compró entra en diez aparatos distintos con su cuenta', async () => {
+    const { service } = setup();
+    await service.issue({ email: 'Ana@Correo.com' });
+    for (let i = 1; i <= 10; i++) {
+      const ent = await service.entitlement({ deviceId: `aparato-${i}`, email: 'ana@correo.com' });
+      expect(ent.level).toBe('licencia');
+    }
+  });
+
+  it('el primer acceso marca la compra como activada y la amarra a la cuenta', async () => {
+    const { service, store } = setup();
+    const { code } = await service.issue({ email: 'ana@correo.com' });
+    await service.entitlement({ deviceId: 'x', userId: 'u-ana', email: 'ana@correo.com' });
+    const l = (await store.findLicense(code))!;
+    expect(l.status).toBe('activada');
+    expect(l.userId).toBe('u-ana');
+  });
+
+  it('una compra reembolsada o revocada ya no abre en ningún aparato', async () => {
+    const { service } = setup();
+    const { code } = await service.issue({ email: 'ana@correo.com' });
+    await service.entitlement({ deviceId: 'a', email: 'ana@correo.com' });
+    await service.refund(code);
+    expect((await service.entitlement({ deviceId: 'b', email: 'ana@correo.com' })).licensed).toBe(false);
+  });
+
+  it('una cuenta sin compra sigue en prueba', async () => {
+    const { service } = setup();
+    await service.issue({ email: 'otra@correo.com' });
+    expect((await service.entitlement({ deviceId: 'a', email: 'ana@correo.com' })).level).toBe('prueba');
   });
 });

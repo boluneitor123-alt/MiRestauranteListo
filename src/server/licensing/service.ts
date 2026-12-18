@@ -472,23 +472,25 @@ export class LicenseService {
     if (sealed.expiredAt !== trialRecord.expiredAt) await this.store.saveTrial(sealed);
 
     /*
-      Si este equipo todavía no tiene licencia pero la persona sí compró, se
-      activa aquí mismo. Es lo que hace que el acceso siga a la cuenta: pagas
-      en el celular y la laptop entra sola, sin teclear el código. El tope de
-      equipos lo sigue poniendo `canActivate`.
+      El acceso va con la cuenta, no con el equipo: si la persona que pregunta
+      (por su sesión) tiene una compra vigente a su nombre o a su correo, entra
+      en cualquier aparato, sin códigos ni tope de equipos.
+
+      Sin sesión queda el camino viejo por equipo, sólo para licencias que se
+      activaron así antes del cambio y siguen sin dueño registrado.
     */
-    if (!(await this.store.findLicenseByDevice(input.deviceId)) && (input.userId || input.email)) {
-      await this.claim({ deviceId: input.deviceId, userId: input.userId, email: input.email });
+    let own = await this.licenciaDeLaCuenta({ userId: input.userId, email: input.email });
+    if (own) {
+      await this.markConverted(input.deviceId);
+    } else {
+      const license =
+        (await this.store.findLicenseByDevice(input.deviceId)) ??
+        (input.code ? await this.store.findLicense(normalizeLicenseCode(input.code) ?? '') : undefined);
+      // Una licencia de otro equipo no da acceso a este…
+      const enEsteEquipo = license && license.devices.includes(input.deviceId) ? license : undefined;
+      // …y una de otra persona tampoco, aunque el equipo sea el mismo.
+      own = enEsteEquipo ? await this.siEsDeQuienPregunta(enEsteEquipo, input) : undefined;
     }
-
-    const license =
-      (await this.store.findLicenseByDevice(input.deviceId)) ??
-      (input.code ? await this.store.findLicense(normalizeLicenseCode(input.code) ?? '') : undefined);
-
-    // Una licencia de otro equipo no da acceso a este…
-    const enEsteEquipo = license && license.devices.includes(input.deviceId) ? license : undefined;
-    // …y una de otra persona tampoco, aunque el equipo sea el mismo.
-    const own = enEsteEquipo ? await this.siEsDeQuienPregunta(enEsteEquipo, input) : undefined;
     const access = resolveAccess({
       license: own,
       trialStart: sealed.startedAt,
@@ -512,7 +514,7 @@ export class LicenseService {
       level: access.level,
       licensed: access.licensed,
       code: own?.code,
-      status: own?.status ?? license?.status,
+      status: own?.status,
       trial: {
         startedAt: trial.startedAt,
         expiresAt: trial.expiresAt,
@@ -521,7 +523,6 @@ export class LicenseService {
         label: etiquetaDeAcceso(access.level, trial.label),
       },
       capabilities: capabilities(access.level),
-      devices: own ? { used: own.devices.length, max: settings.maxDevices } : undefined,
     };
   }
 
@@ -537,13 +538,43 @@ export class LicenseService {
   async nivelParaGuardar(input: { deviceId?: string; userId?: string; email?: string }): Promise<AccessLevel> {
     if (input.deviceId) return (await this.entitlement({ ...input, deviceId: input.deviceId })).level;
 
-    const correo = input.email?.trim().toLowerCase();
-    const suya = (await this.store.listLicenses({})).find(
-      (l) =>
-        l.status === 'activada' &&
-        ((!!input.userId && l.userId === input.userId) || (!!correo && l.email?.trim().toLowerCase() === correo)),
-    );
+    const suya = await this.licenciaDeLaCuenta({ userId: input.userId, email: input.email });
     return suya ? 'licencia' : 'prueba';
+  }
+
+  /**
+   * La compra vigente de una cuenta, por su id o por su correo.
+   *
+   * Una compra recién emitida (`nueva`) ya da acceso: no hay paso de
+   * activación. La primera vez que su dueño entra se marca `activada` y se
+   * amarra a su cuenta, para que el panel sepa que ya la usó.
+   */
+  private async licenciaDeLaCuenta(quien: { userId?: string; email?: string }): Promise<License | undefined> {
+    const correo = quien.email?.trim().toLowerCase();
+    if (!quien.userId && !correo) return undefined;
+    const suyas = (await this.store.listLicenses({})).filter(
+      (l) =>
+        (!!quien.userId && l.userId === quien.userId) ||
+        (!!correo && !!l.email && l.email.trim().toLowerCase() === correo),
+    );
+    const vigente = suyas.find((l) => l.status === 'activada') ?? suyas.find((l) => l.status === 'nueva');
+    if (!vigente) return undefined;
+    if (vigente.status === 'activada' && (vigente.userId || !quien.userId)) return vigente;
+
+    const guardada = await this.store.saveLicense({
+      ...vigente,
+      status: 'activada',
+      activatedAt: vigente.activatedAt ?? this.now(),
+      userId: vigente.userId ?? quien.userId,
+    });
+    if (vigente.status === 'nueva') {
+      await this.store.appendEvent({
+        kind: 'licencia-activada',
+        message: `Acceso activado en la cuenta ${vigente.email ?? quien.email ?? ''}`.trim(),
+        code: vigente.code,
+      });
+    }
+    return guardada;
   }
 
   private async transition(

@@ -18,22 +18,22 @@ export const TEMPLATES: Record<MailTemplate, Template> = {
   'compra-confirmada': {
     subject: 'Tu compra de MiRestauranteListo está confirmada',
     body: (d) =>
-      `Gracias por tu compra. Tu acceso ya está desbloqueado en el equipo donde pagaste.\n\n` +
-      `Guarda este código como comprobante: ${d.code}\n\n` +
-      `Sólo lo vas a necesitar si cambias de teléfono o computadora: en la app, ` +
-      `entra a Más › Recuperar acceso.`,
+      `Gracias por tu compra. Tu acceso de por vida ya está desbloqueado en tu cuenta.\n\n` +
+      `Entra con este mismo correo en cualquier teléfono o computadora y todo se abre solo: ` +
+      `no hay códigos que escribir ni límite de equipos.\n\n` +
+      `Número de compra, por si lo necesitas: ${d.code}`,
   },
   'acceso-activado': {
     subject: 'Tu acceso quedó activado',
-    body: (d) =>
-      `Listo: tu acceso a MiRestauranteListo quedó activado en este equipo con el código ${d.code}.\n\n` +
+    body: () =>
+      `Listo: tu acceso a MiRestauranteListo quedó activado en tu cuenta.\n\n` +
       `Si no fuiste tú, escríbenos y lo revisamos.`,
   },
   'recuperar-acceso': {
-    subject: 'Tu código de MiRestauranteListo',
-    body: (d) =>
-      `Aquí está tu código: ${d.code}\n\n` +
-      `Entra a la app, ve a Más › Recuperar acceso y escríbelo para desbloquear este equipo.`,
+    subject: 'Cómo entrar a MiRestauranteListo',
+    body: () =>
+      `Tu acceso va con tu cuenta. Entra a la app con este mismo correo, en el equipo que quieras, ` +
+      `y todo se abre solo.`,
   },
   'recordatorio-dia-6': {
     subject: 'Mañana termina tu prueba',

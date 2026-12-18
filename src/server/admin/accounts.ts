@@ -22,6 +22,39 @@ export const ESTADO_LABELS: Record<EstadoCuenta, string> = {
   'sin-actividad': 'Sin actividad',
 };
 
+/**
+ * Qué acceso tiene la persona hoy, como lo lee el dueño en Clientes.
+ * Distingue lo que `EstadoCuenta` junta: quien pagó de quien recibió cortesía,
+ * y a quien se le reembolsó de a quien se le quitó el acceso.
+ */
+export type AccesoCuenta =
+  | 'pagado'
+  | 'cortesia'
+  | 'reembolsado'
+  | 'quitado'
+  | 'en-prueba'
+  | 'prueba-vencida'
+  | 'sin-actividad';
+
+export const ACCESO_LABELS: Record<AccesoCuenta, string> = {
+  pagado: 'Pagado',
+  cortesia: 'Cortesía',
+  reembolsado: 'Reembolsado',
+  quitado: 'Acceso quitado',
+  'en-prueba': 'En prueba',
+  'prueba-vencida': 'Prueba vencida',
+  'sin-actividad': 'Sin actividad',
+};
+
+export interface CompraDeCuenta {
+  code: string;
+  status: string;
+  source?: string;
+  amount?: number;
+  refundedAmount?: number;
+  createdAt?: number;
+}
+
 export interface AccountRow {
   userId: string;
   email: string;
@@ -42,6 +75,11 @@ export interface AccountRow {
   lastLoginAt?: number;
   /** Se le acabó la prueba sin pagar y sin terminar la ruta. */
   abandonada: boolean;
+  acceso: AccesoCuenta;
+  /** La compra que decide su acceso (la vigente, o la última si ninguna lo está). */
+  compra?: CompraDeCuenta;
+  /** Días que le quedan de prueba. Sólo mientras está en prueba. */
+  diasDePrueba?: number;
 }
 
 export interface AccountInput {
@@ -51,7 +89,7 @@ export interface AccountInput {
   createdAt: number;
   lastLoginAt?: number;
   /** Licencia viva de esta persona, si compró. */
-  license?: { code: string; status: string };
+  license?: CompraDeCuenta;
   /** Llaves de tarea completadas, tal como las guarda el proyecto. */
   doneKeys: readonly string[];
   giro?: string;
@@ -81,6 +119,19 @@ export function estadoDe(input: {
   return input.now - input.trialStartedAt < input.trialDays * DAY_MS ? 'en-prueba' : 'prueba-vencida';
 }
 
+/** Sin monto cobrado, o emitida como cortesía: no es una venta. */
+export const esCortesia = (c: { source?: string; amount?: number }): boolean =>
+  c.source === 'cortesia' || !c.amount;
+
+export function accesoDe(estado: EstadoCuenta, compra?: CompraDeCuenta): AccesoCuenta {
+  if (compra && daAcceso(compra.status)) return esCortesia(compra) ? 'cortesia' : 'pagado';
+  if (estado === 'en-prueba' || estado === 'prueba-vencida' || estado === 'sin-actividad') {
+    if (compra?.status === 'reembolsada') return 'reembolsado';
+    if (compra?.status === 'revocada') return 'quitado';
+  }
+  return estado === 'pago' ? 'pagado' : estado;
+}
+
 export function buildAccount(input: AccountInput, opts: { now: number; trialDays: number }): AccountRow {
   const hechas = new Set(input.doneKeys);
   const hechos = ORDEN.filter(([key]) => hechas.has(key)).length;
@@ -101,6 +152,12 @@ export function buildAccount(input: AccountInput, opts: { now: number; trialDays
     presupuesto: input.presupuesto,
     lastLoginAt: input.lastLoginAt,
     abandonada: estado === 'prueba-vencida' && hechos < TOTAL_TASKS,
+    acceso: accesoDe(estado, input.license),
+    compra: input.license,
+    diasDePrueba:
+      estado === 'en-prueba' && input.trialStartedAt !== undefined
+        ? Math.max(0, Math.ceil((input.trialStartedAt + opts.trialDays * DAY_MS - opts.now) / DAY_MS))
+        : undefined,
   };
 }
 

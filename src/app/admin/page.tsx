@@ -1,46 +1,83 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+/**
+ * Panel del dueño del curso, con el mismo orden que el panel del Club:
+ * barra oscura arriba, menú con íconos a la izquierda, tarjetas de cifras y
+ * secciones blancas. El acceso va por cuenta: aquí no hay códigos ni equipos
+ * que administrar, sólo personas y lo que pagaron.
+ *
+ * Regla de la casa: ninguna cifra escrita a mano. Todo sale del servidor.
+ */
+
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  CalendarClock,
+  CreditCard,
+  LayoutDashboard,
+  Mail,
+  Search,
+  Settings2,
+  ShieldCheck,
+  TrendingUp,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import { money } from '@/domain/format';
-import { LICENSE_STATUS_LABELS, type License, type LicenseStatus } from '@/domain/license';
+import type { License } from '@/domain/license';
 import { PERIODS, PERIOD_LABELS, type PeriodId } from '@/domain/period';
 import type { AdminSummary } from '@/server/admin/metrics';
-import { ESTADO_LABELS, type AccountRow, type EstadoCuenta } from '@/server/admin/accounts';
-import type { LicenciaHuerfana, ResumenDeDuenos } from '@/server/admin/licenciasHuerfanas';
+import { ACCESO_LABELS, type AccesoCuenta, type AccountRow } from '@/server/admin/accounts';
 import type { AdminEvent, AdminSettings } from '@/server/licensing/store';
 
-type Page = 'resumen' | 'cuentas' | 'licencias' | 'huerfanas' | 'clientes' | 'ajustes' | 'registro';
+type Page = 'resumen' | 'clientes' | 'pagos' | 'precio' | 'bitacora';
 
-const NAV: Array<{ id: Page; label: string }> = [
-  { id: 'resumen', label: 'Resumen' },
-  { id: 'cuentas', label: 'Cuentas' },
-  { id: 'licencias', label: 'Licencias' },
-  { id: 'huerfanas', label: 'Sin dueño' },
-  { id: 'clientes', label: 'Clientes' },
-  { id: 'ajustes', label: 'Ajustes' },
-  { id: 'registro', label: 'Registro' },
+const NAV: Array<{ id: Page; label: string; icon: LucideIcon; subtitle: string }> = [
+  { id: 'resumen', label: 'Resumen', icon: LayoutDashboard, subtitle: 'Cómo va el curso: ventas, pruebas por vencer y clientes nuevos.' },
+  { id: 'clientes', label: 'Clientes', icon: Users, subtitle: 'Una fila por persona registrada. Su acceso va con su cuenta, en cualquier equipo.' },
+  { id: 'pagos', label: 'Pagos', icon: CreditCard, subtitle: 'Cada cobro recibido y cada reembolso.' },
+  { id: 'precio', label: 'Precio y prueba', icon: Settings2, subtitle: 'Precio del pago único, días de prueba y garantía.' },
+  { id: 'bitacora', label: 'Bitácora', icon: Activity, subtitle: 'Todo lo que pasó, en orden.' },
 ];
 
-const STATUS_COLOR: Record<LicenseStatus, string> = {
-  activada: '#1f8a5a',
-  nueva: '#e8a317',
-  revocada: '#d63a26',
-  reembolsada: '#7b756e',
+const ACCESO_TONO: Record<AccesoCuenta, { bg: string; fg: string }> = {
+  pagado: { bg: '#e3f3ea', fg: '#17633f' },
+  cortesia: { bg: '#ece6fb', fg: '#4b2d9a' },
+  reembolsado: { bg: '#eeebe6', fg: '#5c564e' },
+  quitado: { bg: '#fbe4df', fg: '#9a2706' },
+  'en-prueba': { bg: '#fdf0d6', fg: '#8a5a00' },
+  'prueba-vencida': { bg: '#fbe4df', fg: '#9a2706' },
+  'sin-actividad': { bg: '#eeebe6', fg: '#5c564e' },
 };
 
-const ESTADO_COLOR: Record<EstadoCuenta, string> = {
-  pago: '#1f8a5a',
-  'en-prueba': '#e8a317',
-  'prueba-vencida': '#d63a26',
-  'sin-actividad': '#7b756e',
-};
+const FILTROS: Array<AccesoCuenta | 'todos'> = [
+  'todos',
+  'pagado',
+  'cortesia',
+  'en-prueba',
+  'prueba-vencida',
+  'reembolsado',
+  'quitado',
+  'sin-actividad',
+];
 
 const TOKEN_KEY = 'mrl.admin.token';
 
-/** Panel del dueño (README § 2). Desktop 1440×900. */
+const fecha = (ms?: number): string =>
+  ms ? new Date(ms).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+const fechaHora = (ms: number): string =>
+  new Date(ms).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+/** Da acceso hoy: pagada o regalada, sin reembolso ni retiro. */
+const vigente = (status?: string) => status === 'activada' || status === 'nueva';
+const esCobro = (l: License) => l.source !== 'cortesia' && (l.amount ?? 0) > 0;
+
 export default function AdminPage() {
   const [token, setToken] = useState('');
   const [authed, setAuthed] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [page, setPage] = useState<Page>('resumen');
   const [period, setPeriod] = useState<PeriodId>('mes');
   const [range, setRange] = useState({ from: '', to: '' });
@@ -48,35 +85,20 @@ export default function AdminPage() {
   const [licenses, setLicenses] = useState<License[]>([]);
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [settings, setSettings] = useState<AdminSettings | null>(null);
-  const [query, setQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<LicenseStatus | 'todas'>('todas');
-  const [issuing, setIssuing] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', source: 'manual', amount: '' });
-  const [message, setMessage] = useState<string | null>(null);
   const [accounts, setAccounts] = useState<AccountRow[]>([]);
-  const [accountsTotal, setAccountsTotal] = useState(0);
-  const [accountQuery, setAccountQuery] = useState('');
-  const [estadoFilter, setEstadoFilter] = useState<EstadoCuenta | 'todas'>('todas');
-  const [soloAbandonadas, setSoloAbandonadas] = useState(false);
-  const [huerfanas, setHuerfanas] = useState<LicenciaHuerfana[]>([]);
-  /** La licencia cuyos equipos están abiertos, con lo que se leyó de ellos. */
-  const [equiposAbiertos, setEquiposAbiertos] = useState<string | null>(null);
-  const [equipos, setEquipos] = useState<EquipoDeLicencia[]>([]);
-  const [duenos, setDuenos] = useState<ResumenDeDuenos | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [me, setMe] = useState<string>('');
 
-  /**
-   * El acceso al panel lo decide el servidor con el `role` de la cuenta.
-   * El token sólo queda como respaldo de operación, para automatizar sin
-   * abrir sesión.
-   */
   useEffect(() => {
     let vivo = true;
     (async () => {
       try {
         const r = await fetch('/api/auth/me');
-        const data = (await r.json()) as { user?: { role?: string } | null };
+        const data = (await r.json()) as { user?: { role?: string; name?: string; email?: string } | null };
         if (vivo && data.user?.role === 'admin') {
+          setMe(data.user.name || data.user.email || '');
           setAuthed(true);
+          setChecking(false);
           return;
         }
       } catch {
@@ -87,6 +109,7 @@ export default function AdminPage() {
         setToken(stored);
         setAuthed(true);
       }
+      if (vivo) setChecking(false);
     })();
     return () => {
       vivo = false;
@@ -100,7 +123,6 @@ export default function AdminPage() {
         headers: {
           ...(init.headers ?? {}),
           'Content-Type': 'application/json',
-          // Va vacío cuando la sesión ya es de admin: el servidor la lee de la cookie.
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
@@ -114,1331 +136,811 @@ export default function AdminPage() {
     [token],
   );
 
-  const loadAccounts = useCallback(async () => {
-    if (!authed) return;
-    try {
-      const params = new URLSearchParams();
-      if (accountQuery.trim()) params.set('q', accountQuery.trim());
-      if (estadoFilter !== 'todas') params.set('estado', estadoFilter);
-      if (soloAbandonadas) params.set('abandonadas', '1');
-      const data = await call(`/api/admin/accounts?${params}`);
-      setAccounts(data.accounts ?? []);
-      setAccountsTotal(data.total ?? 0);
-    } catch {
-      // El 401 ya devolvió al formulario de acceso.
-    }
-  }, [authed, call, accountQuery, estadoFilter, soloAbandonadas]);
-
-  useEffect(() => {
-    const t = setTimeout(loadAccounts, 200);
-    return () => clearTimeout(t);
-  }, [loadAccounts]);
-
-  const loadHuerfanas = useCallback(async () => {
-    if (!authed) return;
-    try {
-      const data = await call('/api/admin/licencias-huerfanas');
-      setHuerfanas(data.huerfanas ?? []);
-      setDuenos(data.resumen ?? null);
-    } catch {
-      // El 401 ya devolvió al formulario de acceso.
-    }
-  }, [authed, call]);
-
-  useEffect(() => {
-    void loadHuerfanas();
-  }, [loadHuerfanas]);
-
-  /** Le pone dueño a una licencia huérfana: deja de abrir para cualquiera. */
-  const asignarDueno = useCallback(
-    async (code: string, email: string) => {
-      try {
-        const data = await call('/api/admin/licencias-huerfanas', {
-          method: 'POST',
-          body: JSON.stringify({ code, email }),
-        });
-        setMessage(data.ok ? `Listo: ${code} queda a nombre de ${email}.` : (data.message ?? 'No se pudo.'));
-        await loadHuerfanas();
-        await loadAccounts();
-      } catch {
-        setMessage('No se pudo asignar el dueño.');
-      }
-    },
-    [call, loadHuerfanas, loadAccounts],
-  );
-
-  /** Revoca todas las licencias vigentes de un correo. */
-  const revocarPorCorreo = useCallback(
-    async (email: string) => {
-      const ok = window.confirm(
-        `¿Revocar todas las licencias de ${email}? Esa persona pierde el acceso en todos sus equipos.`,
-      );
-      if (!ok) return;
-      try {
-        const data = await call('/api/admin/licencias-huerfanas', {
-          method: 'POST',
-          body: JSON.stringify({ revocarCorreo: email }),
-        });
-        const revocadas: string[] = data.revocadas ?? [];
-        setMessage(
-          revocadas.length
-            ? `Revocadas ${revocadas.length}: ${revocadas.join(', ')}.`
-            : `${email} no tenía licencias vigentes.`,
-        );
-        await loadHuerfanas();
-        await loadAccounts();
-      } catch {
-        setMessage('No se pudo revocar.');
-      }
-    },
-    [call, loadHuerfanas, loadAccounts],
-  );
-
-  /** Desbloquea a mano: emite una licencia atada a esa cuenta. */
-  const desbloquear = useCallback(
-    async (fila: AccountRow) => {
-      const ok = window.confirm(
-        `¿Desbloquear el acceso de ${fila.email}? Se le emite una licencia atada a su cuenta, ` +
-          'como si hubiera pagado. Queda registrada con origen "manual".',
-      );
-      if (!ok) return;
-      try {
-        const data = await call('/api/licenses', {
-          method: 'POST',
-          body: JSON.stringify({ email: fila.email, name: fila.name, userId: fila.userId, source: 'manual' }),
-        });
-        setMessage(
-          data.alreadyIssued
-            ? `${fila.email} ya tenía la licencia ${data.code}.`
-            : `Listo: ${fila.email} queda con la licencia ${data.code}.`,
-        );
-        await loadAccounts();
-      } catch {
-        setMessage('No se pudo desbloquear. Vuelve a intentar.');
-      }
-    },
-    [call, loadAccounts],
-  );
-
   const load = useCallback(async () => {
     if (!authed) return;
     try {
       const params = new URLSearchParams({ period, ...(period === 'personalizado' ? range : {}) });
-      const [summaryData, licenseData, eventData] = await Promise.all([
+      const [summaryData, licenseData, eventData, accountData] = await Promise.all([
         call(`/api/admin/summary?${params}`),
-        call(`/api/licenses?q=${encodeURIComponent(query)}&status=${statusFilter}`),
-        call('/api/admin/events?limit=60'),
+        call('/api/licenses'),
+        call('/api/admin/events?limit=80'),
+        call('/api/admin/accounts'),
       ]);
       setSummary(summaryData.summary);
       setLicenses(licenseData.licenses ?? []);
       setSettings(licenseData.settings ?? null);
       setEvents(eventData.events ?? []);
+      setAccounts(accountData.accounts ?? []);
     } catch {
-      // El 401 ya devolvió al formulario de acceso.
+      // El 401 ya devolvió al acceso.
     }
-  }, [authed, call, period, range, query, statusFilter]);
+  }, [authed, call, period, range]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const customers = useMemo(() => {
-    const map = new Map<string, { email: string; name?: string; licenses: License[]; paid: number }>();
-    for (const license of licenses) {
-      const key = license.email ?? 'sin correo';
-      const entry = map.get(key) ?? { email: key, name: license.name, licenses: [], paid: 0 };
-      entry.licenses.push(license);
-      entry.paid += license.status === 'reembolsada' ? 0 : (license.amount ?? 0);
-      map.set(key, entry);
-    }
-    return [...map.values()].sort((a, b) => b.paid - a.paid);
-  }, [licenses]);
+  useEffect(() => {
+    if (!message) return;
+    const t = setTimeout(() => setMessage(null), 5000);
+    return () => clearTimeout(t);
+  }, [message]);
 
-  const act = async (code: string, action: string) => {
-    await call(`/api/licenses/${code}/${action}`, { method: 'POST' });
-    setMessage(`Licencia ${code}: ${action}`);
-    await load();
-  };
+  /** Acciones por persona. Todas piden confirmación y recargan al terminar. */
+  const acciones = useMemo(
+    () => ({
+      darAcceso: async (fila: AccountRow) => {
+        if (!window.confirm(`¿Darle acceso de por vida a ${fila.email} como cortesía? No se le cobra nada.`)) return;
+        try {
+          const data = await call('/api/licenses', {
+            method: 'POST',
+            body: JSON.stringify({ email: fila.email, name: fila.name, userId: fila.userId, source: 'cortesia', amount: 0 }),
+          });
+          setMessage(data.ok ? `Listo: ${fila.email} ya tiene acceso en todos sus equipos.` : 'No se pudo dar el acceso.');
+        } catch {
+          setMessage('No se pudo dar el acceso.');
+        }
+        await load();
+      },
+      quitarAcceso: async (fila: AccountRow) => {
+        if (!fila.compra) return;
+        if (!window.confirm(`¿Quitarle el acceso a ${fila.email}? Deja de entrar en todos sus equipos. Lo puedes devolver después.`)) return;
+        await call(`/api/licenses/${fila.compra.code}/revoke`, { method: 'POST' }).catch(() => null);
+        setMessage(`${fila.email} ya no tiene acceso.`);
+        await load();
+      },
+      devolverAcceso: async (fila: AccountRow) => {
+        if (!fila.compra) return;
+        await call(`/api/licenses/${fila.compra.code}/reactivate`, { method: 'POST' }).catch(() => null);
+        setMessage(`${fila.email} recuperó su acceso.`);
+        await load();
+      },
+      reembolsar: async (fila: AccountRow) => {
+        if (!fila.compra) return;
+        const ok = window.confirm(
+          `¿Marcar como reembolsada la compra de ${fila.email} por ${money(fila.compra.amount ?? 0)}? ` +
+            'Pierde el acceso. El dinero se devuelve desde Stripe: este botón sólo lo registra aquí.',
+        );
+        if (!ok) return;
+        await call(`/api/licenses/${fila.compra.code}/refund`, { method: 'POST' }).catch(() => null);
+        setMessage(`Compra de ${fila.email} marcada como reembolsada.`);
+        await load();
+      },
+    }),
+    [call, load],
+  );
 
-  /** Abre —o cierra— la lista de equipos de una licencia. */
-  const verEquipos = async (code: string) => {
-    if (equiposAbiertos === code) {
-      setEquiposAbiertos(null);
-      setEquipos([]);
-      return;
-    }
-    setEquiposAbiertos(code);
-    setEquipos([]);
-    const data = await call(`/api/licenses/${code}/devices`);
-    setEquipos((data?.equipos as EquipoDeLicencia[]) ?? []);
-  };
-
-  /**
-   * Saca un equipo de la licencia. No es lo mismo que «Liberar», que los quita
-   * todos: esto es para «cambié de teléfono y ya no uso el viejo».
-   */
-  const liberarUnEquipo = async (code: string, deviceId: string) => {
-    if (!window.confirm(`¿Sacar este equipo de ${code}? La persona entra de nuevo la próxima vez que abra la app.`)) {
-      return;
-    }
-    await call(`/api/licenses/${code}/free-device`, { method: 'POST', body: JSON.stringify({ deviceId }) });
-    setMessage(`Licencia ${code}: un equipo liberado`);
-    const data = await call(`/api/licenses/${code}/devices`);
-    setEquipos((data?.equipos as EquipoDeLicencia[]) ?? []);
-    await load();
-  };
+  if (checking) return <main style={{ minHeight: '100dvh', background: 'var(--color-bg)' }} />;
 
   if (!authed) {
     return (
-      <main style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh', padding: 24 }}>
-        <div style={{ width: 360 }}>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 26, letterSpacing: '-.02em' }}>
-            Panel de MiRestauranteListo
-          </h1>
-          <p style={{ fontSize: 13.5, color: 'var(--color-neutral-600)' }}>
-            Entra con tu cuenta desde la app: si tiene permiso de administrador, el servidor te trae aquí solo. El
-            token de <code>ADMIN_TOKEN</code> es el respaldo para operar sin sesión.
+      <main style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh', padding: 20, background: 'var(--color-bg)' }}>
+        <div style={{ ...card, width: '100%', maxWidth: 380 }}>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 24, margin: 0 }}>Panel del curso</h1>
+          <p style={{ fontSize: 14, color: 'var(--color-neutral-600)', lineHeight: 1.5 }}>
+            Entra con tu cuenta de administrador desde la app y vuelve aquí.
           </p>
-          <input
-            type="password"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-            placeholder="Token"
-            style={{
-              width: '100%',
-              height: 46,
-              marginTop: 12,
-              padding: '0 14px',
-              borderRadius: 999,
-              border: '1.5px solid var(--color-divider)',
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => {
-              window.localStorage.setItem(TOKEN_KEY, token);
-              setAuthed(true);
-            }}
-            style={{
-              width: '100%',
-              height: 46,
-              marginTop: 10,
-              borderRadius: 999,
-              border: 'none',
-              background: 'var(--color-accent)',
-              color: '#fff',
-              fontWeight: 800,
-              cursor: 'pointer',
-            }}
-          >
-            Entrar
-          </button>
+          <a href="/cuenta#login" style={{ ...btnPrimary, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+            Entrar con mi cuenta
+          </a>
+          <details style={{ marginTop: 14, fontSize: 13, color: 'var(--color-neutral-600)' }}>
+            <summary style={{ cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center' }}>Tengo un token de respaldo</summary>
+            <input
+              type="password"
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder="Token"
+              aria-label="Token de respaldo"
+              style={input}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                window.localStorage.setItem(TOKEN_KEY, token);
+                setAuthed(true);
+              }}
+              style={{ ...btnGhost, width: '100%', marginTop: 8 }}
+            >
+              Entrar con token
+            </button>
+          </details>
         </div>
       </main>
     );
   }
 
+  const actual = NAV.find((n) => n.id === page)!;
+
   return (
-    <div style={{ display: 'flex', minHeight: '100dvh' }}>
-      <aside
-        style={{
-          width: 248,
-          flexShrink: 0,
-          background: '#211f1d',
-          color: '#f6f2ef',
-          padding: '24px 16px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 6,
-        }}
-      >
-        <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18, padding: '0 10px 18px' }}>
-          MiRestauranteListo
+    <div className="adm" style={{ minHeight: '100dvh', background: 'var(--color-bg)', color: 'var(--color-text)' }}>
+      <style>{CSS}</style>
+      <header className="adm-top">
+        <div className="adm-top-in">
+          <b style={{ fontFamily: 'var(--font-heading)', fontSize: 18, letterSpacing: '-.01em' }}>MiRestauranteListo · Curso</b>
+          <span className="adm-pill">
+            <ShieldCheck size={13} color="#F5A623" aria-hidden />
+            Dueño del curso
+          </span>
+          {me ? <span className="adm-me">{me}</span> : null}
+          <a href="/app" className="adm-top-btn">
+            Ir a la app
+          </a>
         </div>
-        {NAV.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setPage(item.id)}
-            style={{
-              textAlign: 'left',
-              border: 'none',
-              borderRadius: 12,
-              padding: '11px 14px',
-              cursor: 'pointer',
-              background: page === item.id ? 'var(--color-accent)' : 'transparent',
-              color: page === item.id ? '#fff' : 'rgba(246,242,239,.75)',
-              fontWeight: page === item.id ? 800 : 600,
-              fontSize: 14,
-              display: 'flex',
-              justifyContent: 'space-between',
-            }}
-          >
-            {item.label}
-            {item.id === 'cuentas' ? <span>{accountsTotal || ''}</span> : null}
-            {item.id === 'licencias' ? <span>{licenses.length}</span> : null}
-            {item.id === 'registro' ? <span>{events.length}</span> : null}
-          </button>
-        ))}
+      </header>
 
-        <div style={{ marginTop: 'auto', background: 'rgba(255,255,255,.07)', borderRadius: 16, padding: 14 }}>
-          <div style={{ fontSize: 12, opacity: 0.7 }}>Pago único</div>
-          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22 }}>{money(settings?.price ?? 2450)}</div>
-          <div style={{ fontSize: 12, opacity: 0.7, marginTop: 6 }}>
-            {settings?.trialDays ?? 7} días de prueba · {settings?.maxDevices ?? 3} equipos por licencia
-          </div>
-        </div>
-      </aside>
-
-      <main style={{ flex: 1, padding: '28px 34px', background: 'var(--color-bg)' }}>
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20 }}>
-          <div>
-            <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: 26, letterSpacing: '-.02em', margin: 0 }}>
-              {NAV.find((n) => n.id === page)?.label}
-            </h1>
-            <p style={{ fontSize: 13, color: 'var(--color-neutral-600)', margin: '4px 0 0' }}>
-              {page === 'resumen'
-                ? (summary?.period.description ?? 'Cargando…')
-                : page === 'cuentas'
-                ? 'Todas las personas registradas, hayan pagado o no'
-                : page === 'huerfanas'
-                  ? 'Licencias que abren por equipo porque nadie las reclama'
-                : page === 'licencias'
-                  ? 'Códigos emitidos, equipos y estado'
-                  : page === 'clientes'
-                    ? 'Quién compró y cuánto pagó'
-                    : page === 'ajustes'
-                      ? 'Precio, prueba, equipos y garantía'
-                      : 'Todo lo que pasó, en orden'}
-            </p>
-          </div>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button
-              type="button"
-              onClick={async () => {
-                await call('/api/licenses', {
-                  method: 'POST',
-                  body: JSON.stringify({
-                    email: `simulado${Date.now()}@correo.com`,
-                    name: 'Pago simulado',
-                    source: 'checkout',
-                  }),
-                });
-                setMessage('Pago simulado recibido');
-                await load();
-              }}
-              style={secondaryButton}
-            >
-              Simular pago recibido
-            </button>
-            <button type="button" onClick={() => setIssuing((v) => !v)} style={primaryButton}>
-              Emitir licencia
-            </button>
-          </div>
-        </header>
-
-        {message ? (
-          <div style={{ marginTop: 14, padding: '10px 14px', borderRadius: 12, background: 'var(--color-accent-100)', fontSize: 13 }}>
-            {message}
-          </div>
-        ) : null}
-
-        {issuing ? (
-          <section style={{ ...card, marginTop: 18, display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 12, alignItems: 'end' }}>
-            {(
-              [
-                ['name', 'Nombre'],
-                ['email', 'Correo'],
-                ['source', 'Origen'],
-                ['amount', 'Monto'],
-              ] as Array<[keyof typeof form, string]>
-            ).map(([key, label]) => (
-              <label key={key} style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-neutral-600)' }}>
-                {label}
-                <input
-                  value={form[key]}
-                  onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-                  style={{ width: '100%', height: 42, marginTop: 6, padding: '0 12px', borderRadius: 999, border: '1.5px solid var(--color-divider)' }}
-                />
-              </label>
-            ))}
-            <button
-              type="button"
-              onClick={async () => {
-                const result = await call('/api/licenses', {
-                  method: 'POST',
-                  // Vacío usa el precio del panel; un 0 escrito a mano es 0 (licencia de
-                  // cortesía o de prueba), no el precio completo.
-                  body: JSON.stringify({ ...form, amount: form.amount.trim() === '' ? undefined : Number(form.amount) }),
-                });
-                setMessage(result.code ? `Licencia ${result.code} emitida` : 'No se pudo emitir');
-                setForm({ name: '', email: '', source: 'manual', amount: '' });
-                setIssuing(false);
-                await load();
-              }}
-              style={primaryButton}
-            >
-              Generar
-            </button>
-          </section>
-        ) : null}
-
-        {page === 'resumen' && summary ? (
-          <Resumen
-            summary={summary}
-            period={period}
-            range={range}
-            onPeriod={setPeriod}
-            onRange={setRange}
-          />
-        ) : null}
-
-        {page === 'cuentas' ? (
-          <Cuentas
-            filas={accounts}
-            total={accountsTotal}
-            query={accountQuery}
-            setQuery={setAccountQuery}
-            estado={estadoFilter}
-            setEstado={setEstadoFilter}
-            soloAbandonadas={soloAbandonadas}
-            setSoloAbandonadas={setSoloAbandonadas}
-            onDesbloquear={desbloquear}
-          />
-        ) : null}
-
-        {page === 'huerfanas' ? (
-          <SinDueno
-            filas={huerfanas}
-            resumen={duenos}
-            onAsignar={asignarDueno}
-            onRevocarCorreo={revocarPorCorreo}
-          />
-        ) : null}
-
-        {page === 'licencias' ? (
-          <section style={{ marginTop: 20 }}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar por código, nombre o correo"
-                style={{ height: 42, padding: '0 14px', borderRadius: 999, border: '1.5px solid var(--color-divider)', minWidth: 280 }}
-              />
-              {(['todas', 'activada', 'nueva', 'revocada', 'reembolsada'] as const).map((status) => (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => setStatusFilter(status)}
-                  style={{
-                    ...chip,
-                    background: statusFilter === status ? 'var(--color-accent-100)' : 'transparent',
-                    borderColor: statusFilter === status ? 'var(--color-accent)' : 'var(--color-divider)',
-                  }}
-                >
-                  {status === 'todas' ? 'Todas' : LICENSE_STATUS_LABELS[status]}
-                </button>
-              ))}
+      <div className="adm-body">
+        <aside className="adm-side">
+          <nav className="adm-nav" aria-label="Panel">
+            <div className="adm-group">Curso</div>
+            {NAV.map((item) => (
               <button
+                key={item.id}
                 type="button"
-                onClick={() => {
-                  const rows = [
-                    ['codigo', 'estado', 'correo', 'nombre', 'origen', 'monto', 'equipos', 'creada'],
-                    ...licenses.map((l) => [
-                      l.code,
-                      l.status,
-                      l.email ?? '',
-                      l.name ?? '',
-                      l.source ?? '',
-                      String(l.amount ?? 0),
-                      String(l.devices.length),
-                      new Date(l.createdAt).toISOString(),
-                    ]),
-                  ];
-                  const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n');
-                  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-                  const link = document.createElement('a');
-                  link.href = url;
-                  link.download = 'licencias.csv';
-                  link.click();
-                  URL.revokeObjectURL(url);
-                }}
-                style={secondaryButton}
+                onClick={() => setPage(item.id)}
+                className={`adm-link ${page === item.id ? 'on' : ''}`}
               >
-                Exportar CSV
+                <item.icon size={17} aria-hidden />
+                {item.label}
+                {item.id === 'clientes' && accounts.length ? <span className="adm-count">{accounts.length}</span> : null}
               </button>
-            </div>
-
-            <div style={{ ...card, marginTop: 14, padding: 0, overflow: 'hidden' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                <thead>
-                  <tr style={{ background: 'var(--color-neutral-200)', textAlign: 'left' }}>
-                    {['Código', 'Estado', 'Cliente', 'Origen', 'Monto', 'Equipos', 'Acciones'].map((h) => (
-                      <th key={h} style={{ padding: '12px 14px', fontSize: 11.5, letterSpacing: '.04em', textTransform: 'uppercase' }}>
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {licenses.map((license) => (
-                    <Fragment key={license.code}>
-                    <tr style={{ borderTop: '1px solid var(--color-divider)' }}>
-                      <td style={cell}>{license.code}</td>
-                      <td style={cell}>
-                        <span style={{ ...tag, background: `${STATUS_COLOR[license.status]}22`, color: STATUS_COLOR[license.status] }}>
-                          {LICENSE_STATUS_LABELS[license.status]}
-                        </span>
-                      </td>
-                      <td style={cell}>
-                        <div>{license.name ?? '—'}</div>
-                        <div style={{ color: 'var(--color-neutral-600)', fontSize: 12 }}>{license.email}</div>
-                      </td>
-                      <td style={cell}>{license.source}</td>
-                      <td style={cell}>{money(license.amount ?? 0)}</td>
-                      <td style={cell}>
-                        <button
-                          type="button"
-                          style={{ ...miniButton, minWidth: 74 }}
-                          onClick={() => verEquipos(license.code)}
-                          aria-expanded={equiposAbiertos === license.code}
-                        >
-                          {license.devices.length} de {settings?.maxDevices ?? 3}
-                          {equiposAbiertos === license.code ? ' ▴' : ' ▾'}
-                        </button>
-                      </td>
-                      <td style={cell}>
-                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                          <button type="button" style={miniButton} onClick={() => navigator.clipboard?.writeText(license.code)}>
-                            Copiar
-                          </button>
-                          <button type="button" style={miniButton} onClick={() => act(license.code, 'resend')}>
-                            Reenviar
-                          </button>
-                          <button type="button" style={miniButton} onClick={() => act(license.code, 'free-devices')}>
-                            Liberar
-                          </button>
-                          <button
-                            type="button"
-                            style={miniButton}
-                            onClick={() => act(license.code, license.status === 'revocada' ? 'reactivate' : 'revoke')}
-                          >
-                            {license.status === 'revocada' ? 'Reactivar' : 'Revocar'}
-                          </button>
-                          <button type="button" style={miniButton} onClick={() => act(license.code, 'refund')}>
-                            Reembolso
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    {equiposAbiertos === license.code ? (
-                      <tr style={{ background: 'var(--color-neutral-100)' }}>
-                        <td colSpan={7} style={{ padding: '10px 14px 14px' }}>
-                          <Equipos
-                            equipos={equipos}
-                            onLiberar={(deviceId) => liberarUnEquipo(license.code, deviceId)}
-                          />
-                        </td>
-                      </tr>
-                    ) : null}
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ) : null}
-
-        {page === 'clientes' ? (
-          <section style={{ marginTop: 20, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
-            {customers.map((customer) => (
-              <div key={customer.email} style={card}>
-                <div style={{ fontWeight: 800, fontSize: 15 }}>{customer.name ?? customer.email}</div>
-                <div style={{ fontSize: 12.5, color: 'var(--color-neutral-600)' }}>{customer.email}</div>
-                <div style={{ marginTop: 10, fontSize: 13 }}>
-                  {customer.licenses.length} licencia(s) · {money(customer.paid)} pagados
-                </div>
-                <div style={{ marginTop: 6, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {customer.licenses.map((l) => (
-                    <span key={l.code} style={{ ...tag, background: `${STATUS_COLOR[l.status]}22`, color: STATUS_COLOR[l.status] }}>
-                      {l.code}
-                    </span>
-                  ))}
-                </div>
-                <a href={`mailto:${customer.email}`} style={{ display: 'inline-block', marginTop: 12, fontSize: 13, fontWeight: 700, color: 'var(--color-accent-800)' }}>
-                  Escribirle por correo →
-                </a>
-              </div>
             ))}
-          </section>
-        ) : null}
-
-        {page === 'ajustes' && settings ? (
-          <Ajustes
-            settings={settings}
-            onSave={async (patch) => {
-              const result = await call('/api/admin/settings', { method: 'PATCH', body: JSON.stringify(patch) });
-              setSettings(result.settings);
-              setMessage('Ajustes actualizados');
-              await load();
-            }}
-            onConnectStripe={async () => call('/api/admin/stripe-webhook', { method: 'POST' })}
-            onWipeEvents={async () => {
-              await call('/api/admin/events', { method: 'DELETE' });
-              setMessage('Bitácora borrada');
-              await load();
-            }}
-          />
-        ) : null}
-
-        {page === 'registro' ? (
-          <section style={{ ...card, marginTop: 20 }}>
-            {events.map((event) => (
-              <div key={event.id} style={{ display: 'flex', gap: 12, padding: '10px 0', borderBottom: '1px solid var(--color-divider)' }}>
-                <span
-                  style={{
-                    width: 9,
-                    height: 9,
-                    borderRadius: 999,
-                    marginTop: 6,
-                    background: event.kind.includes('revocada') || event.kind.includes('reembolsada') ? '#d63a26' : event.kind.includes('pago') ? '#1f8a5a' : '#e8a317',
-                    flexShrink: 0,
-                  }}
-                />
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13.5 }}>{event.message}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--color-neutral-600)' }}>
-                    {new Date(event.createdAt).toLocaleString('es-MX')}
-                  </div>
-                </div>
+          </nav>
+          {settings ? (
+            <div className="adm-plan">
+              <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>Pago único</div>
+              <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22 }}>{money(settings.price)}</div>
+              <div style={{ fontSize: 12, color: 'var(--color-neutral-600)', marginTop: 4 }}>
+                {settings.trialDays} días de prueba · {settings.warrantyDays} de garantía · acceso por cuenta
               </div>
-            ))}
-            {!events.length ? <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>Sin eventos todavía.</div> : null}
-          </section>
-        ) : null}
-      </main>
+            </div>
+          ) : null}
+        </aside>
+
+        <main className="adm-main">
+          <div>
+            <div className="adm-eyebrow">Curso</div>
+            <h1 className="adm-h1">{actual.label}</h1>
+            <p className="adm-sub">{actual.subtitle}</p>
+          </div>
+
+          {message ? (
+            <div role="status" style={{ ...card, padding: '12px 16px', background: '#1A1815', color: '#fff', fontSize: 14 }}>
+              {message}
+            </div>
+          ) : null}
+
+          {page === 'resumen' ? (
+            <Resumen
+              summary={summary}
+              accounts={accounts}
+              events={events}
+              period={period}
+              range={range}
+              onPeriod={setPeriod}
+              onRange={setRange}
+              onGo={setPage}
+            />
+          ) : null}
+          {page === 'clientes' ? <Clientes accounts={accounts} acciones={acciones} /> : null}
+          {page === 'pagos' ? <Pagos licenses={licenses} accounts={accounts} /> : null}
+          {page === 'precio' && settings ? (
+            <Precio
+              settings={settings}
+              onSave={async (patch) => {
+                const result = await call('/api/admin/settings', { method: 'PATCH', body: JSON.stringify(patch) });
+                setSettings(result.settings);
+                setMessage('Ajustes guardados.');
+                await load();
+              }}
+              onConnectStripe={async () => call('/api/admin/stripe-webhook', { method: 'POST' })}
+            />
+          ) : null}
+          {page === 'bitacora' ? <Bitacora events={events} /> : null}
+        </main>
+      </div>
     </div>
   );
 }
 
+/* ───────────────────────────────  Resumen  ─────────────────────────────── */
+
 function Resumen({
   summary,
+  accounts,
+  events,
   period,
   range,
   onPeriod,
   onRange,
+  onGo,
 }: {
-  summary: AdminSummary;
+  summary: AdminSummary | null;
+  accounts: AccountRow[];
+  events: AdminEvent[];
   period: PeriodId;
   range: { from: string; to: string };
   onPeriod: (id: PeriodId) => void;
-  onRange: (range: { from: string; to: string }) => void;
+  onRange: (r: { from: string; to: string }) => void;
+  onGo: (p: Page) => void;
 }) {
+  const cuenta = (a: AccesoCuenta) => accounts.filter((f) => f.acceso === a).length;
+  const conAcceso = cuenta('pagado') + cuenta('cortesia');
+  const porVencer = accounts
+    .filter((f) => f.acceso === 'en-prueba' && f.diasDePrueba !== undefined && f.diasDePrueba <= 3)
+    .sort((a, b) => (a.diasDePrueba ?? 0) - (b.diasDePrueba ?? 0));
+  const vencidas = cuenta('prueba-vencida');
+  const conversion = accounts.length ? Math.round((cuenta('pagado') / accounts.length) * 100) : 0;
+
   return (
     <>
-      <section style={{ marginTop: 18, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      <div className="adm-chips">
         {PERIODS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => onPeriod(id)}
-            style={{
-              ...chip,
-              background: period === id ? 'var(--color-accent-100)' : 'transparent',
-              borderColor: period === id ? 'var(--color-accent)' : 'var(--color-divider)',
-            }}
-          >
+          <button key={id} type="button" onClick={() => onPeriod(id)} className={`adm-chip ${period === id ? 'on' : ''}`}>
             {PERIOD_LABELS[id]}
           </button>
         ))}
         {period === 'personalizado' ? (
           <>
-            <input type="date" value={range.from} onChange={(e) => onRange({ ...range, from: e.target.value })} style={dateInput} />
-            <input type="date" value={range.to} onChange={(e) => onRange({ ...range, to: e.target.value })} style={dateInput} />
+            <input type="date" aria-label="Desde" value={range.from} onChange={(e) => onRange({ ...range, from: e.target.value })} className="adm-date" />
+            <input type="date" aria-label="Hasta" value={range.to} onChange={(e) => onRange({ ...range, to: e.target.value })} className="adm-date" />
           </>
         ) : null}
-      </section>
+      </div>
 
-      <section style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 14 }}>
-        <Kpi title="Ingresos netos" value={money(summary.net)} hint={`Bruto ${money(summary.gross)} · reembolsado ${money(summary.refunded)}`} />
-        <Kpi title="Licencias del periodo" value={String(summary.issued)} hint={`${summary.activated} activadas · ${summary.notActivated} sin activar`} />
-        <Kpi
-          title="Reembolsos"
-          value={`${summary.refundRatePct}%`}
-          hint={`${summary.refundedOrdersPct}% de las órdenes`}
-          alert={summary.refundAlert}
+      <div className="adm-kpis">
+        <Stat
+          ink
+          icon={Wallet}
+          label="Cobrado neto"
+          value={summary ? money(summary.net) : '—'}
+          sub={summary ? `${summary.period.description} · reembolsado ${money(summary.refunded)}` : 'Cargando…'}
         />
-        <Kpi
-          title="Demos terminadas sin pagar"
-          value={String(summary.demos.finishedWithoutPaying)}
-          hint={`${summary.finishedWithoutPayingPct}% de las demos concluidas`}
+        <Stat icon={Users} label="Clientes con acceso" value={String(conAcceso)} sub={`${cuenta('pagado')} pagaron · ${cuenta('cortesia')} de cortesía`} />
+        <Stat
+          icon={TrendingUp}
+          label="Registrados"
+          value={String(accounts.length)}
+          sub={`${conversion}% ya pagó · ${cuenta('en-prueba')} en prueba`}
+          accent
         />
-      </section>
+        <Stat
+          icon={CreditCard}
+          label="Reembolsos"
+          value={summary ? `${summary.refundRatePct}%` : '—'}
+          sub={summary ? `${summary.refundedOrdersPct}% de las compras del periodo` : ''}
+          alert={summary?.refundAlert}
+        />
+      </div>
 
-      <section style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 14 }}>
-        <div style={card}>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <h2 style={h2}>Ingresos por origen</h2>
-            <span style={{ fontWeight: 800 }}>Neto {money(summary.net)}</span>
-          </div>
-          <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
-            {summary.revenueBySource.map((row) => (
-              <div key={row.source}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                  <span>{row.source}</span>
-                  <span style={{ fontWeight: 700 }}>{money(row.net)}</span>
-                </div>
-                <div style={{ height: 8, background: 'var(--color-neutral-200)', borderRadius: 999, marginTop: 4 }}>
-                  <div
-                    style={{
-                      width: `${summary.net > 0 ? Math.max(0, (row.net / summary.net) * 100) : 0}%`,
-                      height: '100%',
-                      borderRadius: 999,
-                      background: 'var(--color-accent)',
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-            {!summary.revenueBySource.length ? <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>Sin ventas en el periodo.</div> : null}
-          </div>
-
-          <div style={{ marginTop: 18, display: 'flex', gap: 20, fontSize: 13 }}>
-            <div>
-              <div style={{ color: 'var(--color-neutral-600)' }}>Códigos emitidos</div>
-              <div style={{ fontWeight: 800, fontSize: 18 }}>{summary.issued}</div>
-            </div>
-            <div>
-              <div style={{ color: 'var(--color-neutral-600)' }}>Activados</div>
-              <div style={{ fontWeight: 800, fontSize: 18 }}>{summary.activated}</div>
-            </div>
-            <div>
-              <div style={{ color: 'var(--color-neutral-600)' }}>Sin activar</div>
-              <div style={{ fontWeight: 800, fontSize: 18 }}>{summary.notActivated}</div>
-            </div>
-          </div>
-        </div>
-
-        <div style={card}>
-          <h2 style={h2}>Requiere tu atención</h2>
-          <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
-            {summary.attention.map((item) => (
-              <div key={item.kind} style={{ background: 'var(--color-neutral-200)', borderRadius: 14, padding: 12 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 700 }}>{item.title}</div>
-                <div style={{ fontSize: 12.5, color: 'var(--color-neutral-600)', marginTop: 3 }}>{item.detail}</div>
-              </div>
-            ))}
-            {!summary.attention.length ? <div style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>Nada pendiente.</div> : null}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ ...card, marginTop: 16 }}>
-        <h2 style={h2}>Cómo va la demo de prueba</h2>
-        <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 14 }}>
-          <Metric label="Demos iniciadas" value={summary.demos.started} />
-          <Metric label="Demos concluidas" value={summary.demos.finished} />
-          <Metric label="Concluidas sin pago" value={summary.demos.finishedWithoutPaying} />
-          <Metric label="Conversión" value={`${summary.demos.conversionPct}%`} />
-        </div>
-        <div style={{ height: 8, background: 'var(--color-neutral-200)', borderRadius: 999, marginTop: 14 }}>
-          <div style={{ width: `${summary.demos.conversionPct}%`, height: '100%', borderRadius: 999, background: 'var(--color-accent-2-500)' }} />
-        </div>
-        <p style={{ fontSize: 13, color: 'var(--color-neutral-600)', marginTop: 10 }}>{summary.conversionReading}</p>
-      </section>
-
-      <section style={{ ...card, marginTop: 16 }}>
-        <h2 style={h2}>Últimas licencias</h2>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, marginTop: 10 }}>
-          <tbody>
-            {summary.latest.map((license) => (
-              <tr key={license.code} style={{ borderTop: '1px solid var(--color-divider)' }}>
-                <td style={cell}>{license.code}</td>
-                <td style={cell}>{license.email}</td>
-                <td style={cell}>
-                  <span style={{ ...tag, background: `${STATUS_COLOR[license.status]}22`, color: STATUS_COLOR[license.status] }}>
-                    {LICENSE_STATUS_LABELS[license.status]}
+      <div className="adm-grid2">
+        <Section
+          title="Pruebas por vencer"
+          subtitle="Próximos 3 días. Buen momento para escribirles."
+          action={<button type="button" className="adm-ghost" onClick={() => onGo('clientes')}>Ver clientes</button>}
+        >
+          {porVencer.length === 0 ? (
+            <p className="adm-muted">Ninguna prueba vence en estos días.</p>
+          ) : (
+            <ul className="adm-list">
+              {porVencer.map((f) => (
+                <li key={f.userId}>
+                  <CalendarClock size={16} aria-hidden />
+                  <span className="adm-grow">
+                    <b>{f.name || f.email}</b>
+                    <span className="adm-muted adm-small">{f.email}</span>
                   </span>
-                </td>
-                <td style={cell}>{money(license.amount ?? 0)}</td>
-                <td style={cell}>{new Date(license.createdAt).toLocaleDateString('es-MX')}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  <Tag bg={f.diasDePrueba! <= 1 ? '#fbe4df' : '#fdf0d6'} fg={f.diasDePrueba! <= 1 ? '#9a2706' : '#8a5a00'}>
+                    {f.diasDePrueba === 0 ? 'hoy' : `${f.diasDePrueba} d`}
+                  </Tag>
+                </li>
+              ))}
+            </ul>
+          )}
+          {vencidas > 0 ? (
+            <p style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: '#9a2706', margin: '12px 0 0' }}>
+              <AlertTriangle size={15} aria-hidden />
+              {vencidas} con la prueba vencida sin pagar.
+            </p>
+          ) : null}
+        </Section>
+
+        <Section title="Cómo va la prueba" subtitle={summary?.conversionReading}>
+          {summary ? (
+            <div className="adm-metrics">
+              <Metric label="Pruebas iniciadas" value={summary.demos.started} />
+              <Metric label="Terminadas" value={summary.demos.finished} />
+              <Metric label="Sin pagar" value={summary.demos.finishedWithoutPaying} />
+              <Metric label="Conversión" value={`${summary.demos.conversionPct}%`} />
+            </div>
+          ) : (
+            <p className="adm-muted">Cargando…</p>
+          )}
+        </Section>
+      </div>
+
+      <div className="adm-grid2">
+        <Section
+          title="Clientes recientes"
+          action={<button type="button" className="adm-ghost" onClick={() => onGo('clientes')}>Todos</button>}
+        >
+          {accounts.length === 0 ? (
+            <p className="adm-muted">Aún no hay registros.</p>
+          ) : (
+            <ul className="adm-list">
+              {accounts.slice(0, 6).map((f) => (
+                <li key={f.userId}>
+                  <span className="adm-grow">
+                    <b>{f.name || f.email}</b>
+                    <span className="adm-muted adm-small">alta {fecha(f.createdAt)}</span>
+                  </span>
+                  <AccesoTag fila={f} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+        <Section
+          title="Últimos movimientos"
+          action={<button type="button" className="adm-ghost" onClick={() => onGo('bitacora')}>Bitácora</button>}
+        >
+          {events.length === 0 ? (
+            <p className="adm-muted">Aún no hay movimientos.</p>
+          ) : (
+            <ul className="adm-events">
+              {events.slice(0, 6).map((e) => (
+                <li key={e.id}>
+                  {e.message}
+                  <div className="adm-muted adm-small">{fechaHora(e.createdAt)}</div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      </div>
+    </>
+  );
+}
+
+/* ───────────────────────────────  Clientes  ────────────────────────────── */
+
+type Acciones = Record<'darAcceso' | 'quitarAcceso' | 'devolverAcceso' | 'reembolsar', (fila: AccountRow) => Promise<void>>;
+
+function Clientes({ accounts, acciones }: { accounts: AccountRow[]; acciones: Acciones }) {
+  const [filtro, setFiltro] = useState<AccesoCuenta | 'todos'>('todos');
+  const [q, setQ] = useState('');
+  const [abierto, setAbierto] = useState<string | null>(null);
+
+  const conteo = (f: AccesoCuenta | 'todos') => (f === 'todos' ? accounts.length : accounts.filter((a) => a.acceso === f).length);
+  const filas = accounts.filter((a) => {
+    if (filtro !== 'todos' && a.acceso !== filtro) return false;
+    const t = q.trim().toLowerCase();
+    return !t || a.email.toLowerCase().includes(t) || a.name.toLowerCase().includes(t);
+  });
+
+  return (
+    <>
+      <div className="adm-chips">
+        {FILTROS.filter((f) => f === 'todos' || conteo(f) > 0).map((f) => (
+          <button key={f} type="button" onClick={() => setFiltro(f)} className={`adm-chip ${filtro === f ? 'on' : ''}`}>
+            {f === 'todos' ? 'Todos' : ACCESO_LABELS[f]} <span className="adm-chip-n">{conteo(f)}</span>
+          </button>
+        ))}
+      </div>
+      <label className="adm-search">
+        <Search size={16} aria-hidden />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o correo" aria-label="Buscar cliente" />
+      </label>
+
+      <section style={{ ...card, padding: 0, overflow: 'hidden' }}>
+        {filas.length === 0 ? <p className="adm-muted" style={{ padding: 18, margin: 0 }}>Nadie con ese filtro.</p> : null}
+        {filas.map((f) => {
+          const open = abierto === f.userId;
+          return (
+            <div key={f.userId} className="adm-row-wrap">
+              <button type="button" className="adm-row" onClick={() => setAbierto(open ? null : f.userId)} aria-expanded={open}>
+                <span className="adm-grow">
+                  <b>{f.name || f.email}</b>
+                  <span className="adm-muted adm-small">{f.email}</span>
+                </span>
+                <span className="adm-col adm-hide-sm adm-muted adm-small">
+                  {f.hechos} de {f.total} tareas
+                </span>
+                <span className="adm-col adm-hide-sm adm-small">
+                  {f.compra && (f.acceso === 'pagado' || f.acceso === 'reembolsado') ? money(f.compra.amount ?? 0) : ''}
+                </span>
+                <AccesoTag fila={f} />
+              </button>
+              {open ? <Detalle fila={f} acciones={acciones} /> : null}
+            </div>
+          );
+        })}
       </section>
     </>
   );
 }
 
-function Ajustes({
+function Detalle({ fila, acciones }: { fila: AccountRow; acciones: Acciones }) {
+  const c = fila.compra;
+  const datos: Array<[string, ReactNode]> = [
+    ['Registro', fecha(fila.createdAt)],
+    ['Última vez que entró', fecha(fila.lastLoginAt)],
+    ['Avance', `${fila.hechos} de ${fila.total} tareas`],
+    ['Dónde se quedó', fila.pasoPendiente ?? 'Terminó todo'],
+  ];
+  if (fila.giro) datos.push(['Giro', fila.giro]);
+  if (fila.presupuesto !== undefined) datos.push(['Presupuesto', money(fila.presupuesto)]);
+  if (c) {
+    datos.push(['Compra', c.source === 'cortesia' || !c.amount ? 'Cortesía, sin cobro' : `${money(c.amount)} el ${fecha(c.createdAt)}`]);
+    if (c.status === 'reembolsada') datos.push(['Reembolsado', money(c.refundedAmount ?? c.amount ?? 0)]);
+    datos.push(['Número de compra', c.code]);
+  }
+  if (fila.acceso === 'en-prueba' && fila.diasDePrueba !== undefined) datos.push(['Prueba', `le quedan ${fila.diasDePrueba} días`]);
+
+  const tieneAcceso = fila.acceso === 'pagado' || fila.acceso === 'cortesia';
+
+  return (
+    <div className="adm-detail">
+      <dl className="adm-dl">
+        {datos.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="adm-actions">
+        {!tieneAcceso && fila.acceso !== 'quitado' ? (
+          <button type="button" style={btnPrimary} onClick={() => acciones.darAcceso(fila)}>
+            Dar acceso de cortesía
+          </button>
+        ) : null}
+        {fila.acceso === 'quitado' ? (
+          <button type="button" style={btnPrimary} onClick={() => acciones.devolverAcceso(fila)}>
+            Devolver acceso
+          </button>
+        ) : null}
+        {fila.acceso === 'pagado' ? (
+          <button type="button" style={btnGhost} onClick={() => acciones.reembolsar(fila)}>
+            Marcar reembolso
+          </button>
+        ) : null}
+        {tieneAcceso ? (
+          <button type="button" style={{ ...btnGhost, color: '#9a2706', borderColor: '#e9b6aa' }} onClick={() => acciones.quitarAcceso(fila)}>
+            Quitar acceso
+          </button>
+        ) : null}
+        <a href={`mailto:${fila.email}`} style={{ ...btnGhost, display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}>
+          <Mail size={15} aria-hidden /> Escribirle
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/* ────────────────────────────────  Pagos  ──────────────────────────────── */
+
+function Pagos({ licenses, accounts }: { licenses: License[]; accounts: AccountRow[] }) {
+  const cobros = licenses.filter(esCobro).sort((a, b) => b.createdAt - a.createdAt);
+  const bruto = cobros.reduce((s, l) => s + (l.amount ?? 0), 0);
+  const devuelto = cobros.filter((l) => l.status === 'reembolsada').reduce((s, l) => s + (l.refundedAmount ?? l.amount ?? 0), 0);
+  const cortesias = licenses.filter((l) => !esCobro(l) && vigente(l.status)).length;
+  const nombre = (l: License) =>
+    accounts.find((a) => (l.userId && a.userId === l.userId) || a.email.toLowerCase() === (l.email ?? '').toLowerCase())?.name || l.name || l.email || '—';
+
+  return (
+    <>
+      <div className="adm-kpis">
+        <Stat ink icon={Wallet} label="Neto cobrado" value={money(bruto - devuelto)} sub="Desde el inicio" />
+        <Stat icon={CreditCard} label="Cobros" value={String(cobros.length)} sub={`Bruto ${money(bruto)}`} />
+        <Stat icon={TrendingUp} label="Reembolsado" value={money(devuelto)} sub={`${cobros.filter((l) => l.status === 'reembolsada').length} compras`} />
+        <Stat icon={Users} label="Cortesías vigentes" value={String(cortesias)} sub="Acceso sin cobro" />
+      </div>
+      <section style={{ ...card, padding: 0, overflow: 'hidden' }}>
+        {cobros.length === 0 ? <p className="adm-muted" style={{ padding: 18, margin: 0 }}>Aún no hay cobros.</p> : null}
+        {cobros.map((l) => (
+          <div key={l.code} className="adm-row" style={{ cursor: 'default' }}>
+            <span className="adm-grow">
+              <b>{nombre(l)}</b>
+              <span className="adm-muted adm-small">
+                {fecha(l.createdAt)} · {l.source ?? 'checkout'}
+              </span>
+            </span>
+            <span className="adm-small" style={{ fontWeight: 800 }}>{money(l.amount ?? 0)}</span>
+            {l.status === 'reembolsada' ? (
+              <Tag bg="#eeebe6" fg="#5c564e">Reembolsado</Tag>
+            ) : l.status === 'revocada' ? (
+              <Tag bg="#fbe4df" fg="#9a2706">Acceso quitado</Tag>
+            ) : (
+              <Tag bg="#e3f3ea" fg="#17633f">Cobrado</Tag>
+            )}
+          </div>
+        ))}
+      </section>
+    </>
+  );
+}
+
+/* ───────────────────────────  Precio y prueba  ─────────────────────────── */
+
+function Precio({
   settings,
   onSave,
   onConnectStripe,
-  onWipeEvents,
 }: {
   settings: AdminSettings;
   onSave: (patch: Partial<AdminSettings>) => Promise<void>;
-  onConnectStripe: () => Promise<{ ok: boolean; url?: string; secret?: string; error?: string; borrados?: string[] }>;
-  onWipeEvents: () => Promise<void>;
+  onConnectStripe: () => Promise<{ ok: boolean; url?: string; secret?: string; error?: string }>;
 }) {
-  const [hook, setHook] = useState<{ ok: boolean; url?: string; secret?: string; error?: string; borrados?: string[] } | null>(null);
   const [draft, setDraft] = useState(settings);
+  const [hook, setHook] = useState<{ ok: boolean; url?: string; secret?: string; error?: string } | null>(null);
   useEffect(() => setDraft(settings), [settings]);
 
-  const fields: Array<[keyof AdminSettings, string]> = [
-    ['price', 'Precio del pago único'],
-    ['trialDays', 'Días de prueba'],
-    ['maxDevices', 'Equipos permitidos por licencia'],
-    ['referralDiscountPct', 'Descuento por referido (%)'],
-    ['warrantyDays', 'Días de garantía'],
+  const campos: Array<[keyof AdminSettings, string, string]> = [
+    ['price', 'Precio del pago único', 'En pesos. Es el que ve el cliente y el que cobra Stripe.'],
+    ['trialDays', 'Días de prueba', 'Sin tarjeta.'],
+    ['warrantyDays', 'Días de garantía', 'Para pedir reembolso desde el pago.'],
+    ['referralDiscountPct', 'Descuento por invitación (%)', 'Lo que se lleva quien entra con el código de un amigo.'],
   ];
 
   return (
-    <section style={{ marginTop: 20, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
-      <div style={card}>
-        <h2 style={h2}>Cobro y acceso</h2>
-        <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
-          {fields.map(([key, label]) => (
-            <label key={key} style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--color-neutral-600)' }}>
+    <div className="adm-grid2">
+      <Section title="Cobro y prueba" subtitle="El acceso va por cuenta: sin códigos ni límite de equipos.">
+        <div style={{ display: 'grid', gap: 14 }}>
+          {campos.map(([key, label, ayuda]) => (
+            <label key={key} style={{ fontSize: 13, fontWeight: 700 }}>
               {label}
               <input
                 inputMode="decimal"
                 value={String(draft[key])}
                 onChange={(e) => setDraft({ ...draft, [key]: Number(e.target.value.replace(/[^0-9.]/g, '')) || 0 })}
-                style={{ width: '100%', height: 42, marginTop: 6, padding: '0 12px', borderRadius: 999, border: '1.5px solid var(--color-divider)' }}
+                style={input}
               />
+              <span className="adm-muted adm-small" style={{ fontWeight: 500 }}>{ayuda}</span>
             </label>
           ))}
-          <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13.5, fontWeight: 700 }}>
-            Activación automática
-            <input
-              type="checkbox"
-              checked={draft.autoActivation}
-              onChange={(e) => setDraft({ ...draft, autoActivation: e.target.checked })}
-              style={{ width: 20, height: 20 }}
+          <button type="button" style={btnPrimary} onClick={() => onSave({ price: draft.price, trialDays: draft.trialDays, warrantyDays: draft.warrantyDays, referralDiscountPct: draft.referralDiscountPct })}>
+            Guardar
+          </button>
+        </div>
+      </Section>
+      <Section title="Webhook de Stripe" subtitle="Lo que avisa al curso de cada cobro. Sólo crea o reemplaza el del curso; el del Club no se toca.">
+        <button
+          type="button"
+          style={btnGhost}
+          onClick={async () => setHook(await onConnectStripe().catch(() => ({ ok: false, error: 'No se pudo conectar.' })))}
+        >
+          Preparar Stripe
+        </button>
+        {hook && !hook.ok ? <p style={{ fontSize: 13, color: '#9a2706', fontWeight: 700 }}>{hook.error}</p> : null}
+        {hook?.ok ? (
+          <div style={{ marginTop: 10, fontSize: 13, lineHeight: 1.55 }}>
+            <p>Listo: {hook.url}</p>
+            <p style={{ fontWeight: 700 }}>Copia este secreto y pégalo en Vercel como STRIPE_WEBHOOK_SECRET. Sólo se muestra esta vez.</p>
+            <input readOnly value={hook.secret ?? ''} onFocus={(e) => e.currentTarget.select()} style={{ ...input, fontFamily: 'monospace' }} aria-label="Secreto del webhook" />
+          </div>
+        ) : null}
+      </Section>
+    </div>
+  );
+}
+
+/* ───────────────────────────────  Bitácora  ────────────────────────────── */
+
+function Bitacora({ events }: { events: AdminEvent[] }) {
+  return (
+    <section style={card}>
+      {events.length === 0 ? <p className="adm-muted">Sin movimientos todavía.</p> : null}
+      <ul className="adm-events">
+        {events.map((e) => (
+          <li key={e.id} style={{ display: 'flex', gap: 12 }}>
+            <span
+              aria-hidden
+              style={{
+                width: 9,
+                height: 9,
+                borderRadius: 99,
+                marginTop: 6,
+                flexShrink: 0,
+                background: /revocada|reembolsada/.test(e.kind) ? '#d63a26' : /pago/.test(e.kind) ? '#1f8a5a' : '#F5A623',
+              }}
             />
-          </label>
-          <button type="button" onClick={() => onSave(draft)} style={primaryButton}>
-            Guardar ajustes
-          </button>
-        </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-        <div style={card}>
-          <h2 style={h2}>Conectar el webhook de Stripe</h2>
-          <p style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--color-neutral-700)' }}>
-            Crea el webhook del curso en Stripe con la dirección de este sitio. Solo reemplaza webhooks del curso; los del club no se tocan.
-          </p>
-          <button type="button" onClick={async () => setHook(await onConnectStripe().catch(() => ({ ok: false, error: 'No se pudo conectar.' })))} style={primaryButton}>
-            Crear webhook
-          </button>
-          {hook && !hook.ok ? <p style={{ fontSize: 13, color: '#d63a26', fontWeight: 700 }}>{hook.error}</p> : null}
-          {hook?.ok ? (
-            <div style={{ marginTop: 10, fontSize: 13, lineHeight: 1.55 }}>
-              <p>Listo: {hook.url}</p>
-              <p style={{ fontWeight: 700 }}>Copia este secreto y pégalo en Vercel como STRIPE_WEBHOOK_SECRET. Solo se muestra esta vez.</p>
-              <input readOnly value={hook.secret ?? ''} onFocus={(e) => e.currentTarget.select()} style={{ width: '100%', height: 44, padding: '0 12px', borderRadius: 12, border: '1.5px solid var(--color-divider)', fontFamily: 'monospace' }} />
-            </div>
-          ) : null}
-        </div>
-
-        <div style={card}>
-          <h2 style={h2}>Cómo conectar el cobro real</h2>
-          <ol style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--color-neutral-700)', paddingLeft: 18 }}>
-            <li>Crea el producto de pago único en Stripe o Mercado Pago con el precio de arriba.</li>
-            <li>Apunta el webhook del proveedor a <code>/api/webhooks/payment</code>.</li>
-            <li>Guarda su secreto de firma en <code>STRIPE_WEBHOOK_SECRET</code>.</li>
-            <li>Configura <code>RESEND_API_KEY</code> para que salga el correo con el código.</li>
-            <li>Haz una compra de prueba: la app debe desbloquearse sola, sin teclear nada.</li>
-          </ol>
-        </div>
-
-        <div style={{ ...card, border: '1.5px solid #d63a26' }}>
-          <h2 style={{ ...h2, color: '#d63a26' }}>Zona de riesgo</h2>
-          <p style={{ fontSize: 13, color: 'var(--color-neutral-600)' }}>
-            Borrar la bitácora no afecta licencias ni clientes, pero se pierde el historial de eventos.
-          </p>
-          <button type="button" onClick={onWipeEvents} style={{ ...secondaryButton, borderColor: '#d63a26', color: '#d63a26' }}>
-            Borrar eventos
-          </button>
-        </div>
-      </div>
+            <span>
+              {e.message}
+              <div className="adm-muted adm-small">{fechaHora(e.createdAt)}</div>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-function Kpi({ title, value, hint, alert }: { title: string; value: string; hint: string; alert?: boolean }) {
+/* ─────────────────────────────  Piezas  ────────────────────────────── */
+
+function Stat({
+  icon: Icon,
+  label,
+  value,
+  sub,
+  ink,
+  accent,
+  alert,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  sub?: string;
+  ink?: boolean;
+  accent?: boolean;
+  alert?: boolean;
+}) {
   return (
-    <div style={card}>
-      <div style={{ fontSize: 12.5, color: 'var(--color-neutral-600)', fontWeight: 700 }}>{title}</div>
-      <div style={{ fontFamily: 'var(--font-heading)', fontSize: 28, marginTop: 4, color: alert ? '#d63a26' : 'inherit' }}>
+    <div className={`adm-stat ${ink ? 'ink' : ''} ${accent ? 'accent' : ''}`}>
+      <div className="adm-stat-top">
+        <span>{label}</span>
+        <Icon size={17} aria-hidden />
+      </div>
+      <div className="adm-stat-v" style={alert ? { color: '#d63a26' } : undefined}>
         {value}
       </div>
-      <div style={{ fontSize: 12, color: 'var(--color-neutral-600)', marginTop: 4 }}>{hint}</div>
+      {sub ? <div className="adm-stat-s">{sub}</div> : null}
     </div>
+  );
+}
+
+function Section({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <section style={card}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 17, margin: 0 }}>{title}</h2>
+          {subtitle ? <p className="adm-muted adm-small" style={{ margin: '3px 0 0' }}>{subtitle}</p> : null}
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
   );
 }
 
 function Metric({ label, value }: { label: string; value: number | string }) {
   return (
     <div>
-      <div style={{ fontSize: 12.5, color: 'var(--color-neutral-600)' }}>{label}</div>
+      <div className="adm-muted adm-small">{label}</div>
       <div style={{ fontFamily: 'var(--font-heading)', fontSize: 22 }}>{value}</div>
     </div>
   );
 }
 
-const card: React.CSSProperties = {
-  background: 'var(--color-surface)',
-  borderRadius: 20,
+function Tag({ bg, fg, children }: { bg: string; fg: string; children: ReactNode }) {
+  return <span style={{ background: bg, color: fg, borderRadius: 99, padding: '4px 10px', fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap' }}>{children}</span>;
+}
+
+function AccesoTag({ fila }: { fila: AccountRow }) {
+  const t = ACCESO_TONO[fila.acceso];
+  const extra = fila.acceso === 'en-prueba' && fila.diasDePrueba !== undefined ? ` · ${fila.diasDePrueba} d` : '';
+  return <Tag bg={t.bg} fg={t.fg}>{ACCESO_LABELS[fila.acceso] + extra}</Tag>;
+}
+
+const card: CSSProperties = {
+  background: '#fff',
+  border: '1px solid #ebe5dc',
+  borderRadius: 18,
   padding: 18,
-  boxShadow: 'var(--shadow-sm)',
+  minWidth: 0,
 };
 
-const h2: React.CSSProperties = { fontFamily: 'var(--font-heading)', fontSize: 17, margin: 0, letterSpacing: '-.01em' };
-
-const cell: React.CSSProperties = { padding: '12px 14px', verticalAlign: 'top' };
-
-const tag: React.CSSProperties = { display: 'inline-block', padding: '3px 9px', borderRadius: 999, fontSize: 11.5, fontWeight: 800 };
-
-const chip: React.CSSProperties = {
-  height: 36,
-  padding: '0 14px',
-  borderRadius: 999,
-  border: '1.5px solid var(--color-divider)',
-  background: 'transparent',
-  fontSize: 13,
-  fontWeight: 700,
-  cursor: 'pointer',
+const input: CSSProperties = {
+  display: 'block',
+  width: '100%',
+  height: 44,
+  marginTop: 6,
+  padding: '0 12px',
+  borderRadius: 12,
+  border: '1.5px solid #e2dbd0',
+  fontSize: 15,
+  background: '#fff',
 };
 
-const primaryButton: React.CSSProperties = {
-  height: 42,
+const btnPrimary: CSSProperties = {
+  minHeight: 44,
   padding: '0 18px',
   borderRadius: 999,
   border: 'none',
-  background: 'var(--color-accent)',
+  background: '#1A1815',
   color: '#fff',
   fontWeight: 800,
-  fontSize: 13.5,
+  fontSize: 14,
   cursor: 'pointer',
 };
 
-const secondaryButton: React.CSSProperties = {
-  height: 42,
-  padding: '0 18px',
+const btnGhost: CSSProperties = {
+  minHeight: 44,
+  padding: '0 16px',
   borderRadius: 999,
-  border: '1.5px solid var(--color-divider)',
-  background: 'transparent',
-  color: 'var(--color-text)',
+  border: '1.5px solid #e2dbd0',
+  background: '#fff',
+  color: '#1A1815',
   fontWeight: 700,
-  fontSize: 13.5,
+  fontSize: 14,
   cursor: 'pointer',
 };
 
-const miniButton: React.CSSProperties = {
-  height: 30,
-  padding: '0 10px',
-  borderRadius: 999,
-  border: '1.5px solid var(--color-divider)',
-  background: 'transparent',
-  fontSize: 12,
-  fontWeight: 700,
-  cursor: 'pointer',
-};
-
-const dateInput: React.CSSProperties = {
-  height: 36,
-  padding: '0 12px',
-  borderRadius: 999,
-  border: '1.5px solid var(--color-divider)',
-};
-
-/** Vacío de verdad: un guion tenue, no un cero ni una fecha inventada. */
-function Vacio() {
-  return <span style={{ color: 'var(--color-neutral-600)', opacity: 0.55 }}>—</span>;
+const CSS = `
+.adm *{box-sizing:border-box}
+.adm-top{position:sticky;top:0;z-index:30;background:#1A1815;color:#fff}
+.adm-top-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 16px;max-width:1440px;margin:0 auto}
+.adm-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 12px;font-size:12px}
+.adm-me{margin-left:auto;font-size:13px;color:#d8d4cc}
+.adm-top-btn{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-weight:700;font-size:13.5px}
+.adm-me + .adm-top-btn{margin-left:0}
+.adm-body{max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:18px 16px 60px}
+.adm-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.adm-nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.adm-group{display:none}
+.adm-link{display:inline-flex;align-items:center;gap:10px;flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:none;background:transparent;color:#4a453e;font-weight:600;font-size:14.5px;cursor:pointer;white-space:nowrap;text-align:left}
+.adm-link:hover{background:#f1ece4}
+.adm-link.on{background:#1A1815;color:#fff;font-weight:800}
+.adm-count{margin-left:auto;font-size:12px;opacity:.7}
+.adm-plan{display:none;background:#fff;border:1px solid #ebe5dc;border-radius:16px;padding:14px}
+.adm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px}
+.adm-eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#C47F0E}
+.adm-h1{font-family:var(--font-heading);font-size:28px;letter-spacing:-.02em;margin:2px 0 0}
+.adm-sub{margin:4px 0 0;font-size:14px;color:var(--color-neutral-600);line-height:1.45}
+.adm-kpis{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.adm-stat{background:#fff;border:1px solid #ebe5dc;border-radius:18px;padding:16px;min-width:0}
+.adm-stat.ink{background:#1A1815;border-color:#1A1815;color:#fff}
+.adm-stat.accent{background:#FEF3DF;border-color:#f6dcae}
+.adm-stat-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;opacity:.8}
+.adm-stat-v{font-family:var(--font-heading);font-size:30px;margin-top:6px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.adm-stat-s{font-size:12.5px;margin-top:4px;opacity:.75;line-height:1.4}
+.adm-grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.adm-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.adm-chip{flex:none;min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid #e2dbd0;background:#fff;font-weight:700;font-size:13.5px;cursor:pointer;color:#1A1815}
+.adm-chip.on{background:#1A1815;border-color:#1A1815;color:#fff}
+.adm-chip-n{opacity:.6;margin-left:4px}
+.adm-date{min-height:44px;padding:0 12px;border-radius:99px;border:1.5px solid #e2dbd0;flex:none}
+.adm-search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e2dbd0;border-radius:99px;padding:0 14px;min-height:46px}
+.adm-search input{flex:1;min-width:0;border:none;outline:none;font-size:15px;background:transparent;min-height:44px}
+.adm-muted{color:var(--color-neutral-600)}
+.adm-small{font-size:12.5px}
+.adm-grow{flex:1;min-width:0;display:flex;flex-direction:column}
+.adm-grow b,.adm-grow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-list{list-style:none;margin:0;padding:0}
+.adm-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f0ebe3;min-height:44px}
+.adm-list li:first-child{border-top:none}
+.adm-events{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:14px}
+.adm-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.adm-ghost{min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid #e2dbd0;background:#fff;font-weight:700;font-size:13px;cursor:pointer;flex:none}
+.adm-row-wrap{border-top:1px solid #f0ebe3}
+.adm-row-wrap:first-child{border-top:none}
+.adm-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;background:transparent;border:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.adm-row + .adm-row{border-top:1px solid #f0ebe3}
+.adm-row:hover{background:#faf7f2}
+.adm-col{flex:none;width:120px}
+.adm-hide-sm{display:none}
+.adm-detail{padding:4px 16px 18px;background:#faf7f2}
+.adm-dl{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 14px}
+.adm-dl dt{font-size:12px;color:var(--color-neutral-600);font-weight:700}
+.adm-dl dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+.adm-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media (min-width:640px){
+  .adm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adm-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .adm-dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adm-hide-sm{display:block}
 }
-
-const fechaCorta = (ms: number): string =>
-  new Date(ms).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
-
-/**
- * Cuentas: una fila por persona registrada, haya pagado o no.
- *
- * El panel se armaba sólo con licencias y pruebas, así que quien se registraba
- * y no compraba no existía para el dueño. Aquí la lista sale de la tabla de
- * cuentas. Las celdas sin dato van vacías a propósito.
- */
-function Cuentas({
-  filas,
-  total,
-  query,
-  setQuery,
-  estado,
-  setEstado,
-  soloAbandonadas,
-  setSoloAbandonadas,
-  onDesbloquear,
-}: {
-  filas: AccountRow[];
-  total: number;
-  query: string;
-  setQuery: (v: string) => void;
-  estado: EstadoCuenta | 'todas';
-  setEstado: (v: EstadoCuenta | 'todas') => void;
-  soloAbandonadas: boolean;
-  setSoloAbandonadas: (v: boolean) => void;
-  onDesbloquear: (fila: AccountRow) => void;
-}) {
-  const exportar = () => {
-    const encabezados = [
-      'correo',
-      'nombre',
-      'registro',
-      'estado',
-      'avance_hechos',
-      'avance_total',
-      'paso_pendiente',
-      'giro',
-      'presupuesto',
-      'ultimo_acceso',
-      'abandonada',
-      'licencia',
-    ];
-    const rows = [
-      encabezados,
-      ...filas.map((f) => [
-        f.email,
-        f.name,
-        new Date(f.createdAt).toISOString(),
-        ESTADO_LABELS[f.estado],
-        String(f.hechos),
-        String(f.total),
-        f.pasoPendiente ?? '',
-        f.giro ?? '',
-        f.presupuesto === undefined ? '' : String(f.presupuesto),
-        f.lastLoginAt ? new Date(f.lastLoginAt).toISOString() : '',
-        f.abandonada ? 'si' : 'no',
-        f.code ?? '',
-      ]),
-    ];
-    const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n');
-    const url = URL.createObjectURL(new Blob([`﻿${csv}`], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'cuentas.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
-  return (
-    <section style={{ marginTop: 20 }}>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar por correo o nombre"
-          style={{ height: 42, padding: '0 14px', borderRadius: 999, border: '1.5px solid var(--color-divider)', minWidth: 280 }}
-        />
-        {(['todas', 'pago', 'en-prueba', 'prueba-vencida', 'sin-actividad'] as const).map((e) => (
-          <button
-            key={e}
-            type="button"
-            onClick={() => setEstado(e)}
-            style={{
-              ...chip,
-              background: estado === e ? 'var(--color-accent-100)' : 'transparent',
-              borderColor: estado === e ? 'var(--color-accent)' : 'var(--color-divider)',
-            }}
-          >
-            {e === 'todas' ? 'Todas' : ESTADO_LABELS[e]}
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => setSoloAbandonadas(!soloAbandonadas)}
-          style={{
-            ...chip,
-            background: soloAbandonadas ? 'var(--color-accent-100)' : 'transparent',
-            borderColor: soloAbandonadas ? 'var(--color-accent)' : 'var(--color-divider)',
-          }}
-        >
-          Abandonaron
-        </button>
-        <button type="button" onClick={exportar} style={secondaryButton}>
-          Exportar CSV
-        </button>
-      </div>
-
-      <p style={{ fontSize: 12.5, color: 'var(--color-neutral-600)', margin: '10px 2px 0' }}>
-        {filas.length} de {total} cuentas. «Abandonaron» son las que se les venció la prueba sin pagar y sin
-        terminar la ruta; la columna de avance dice en qué paso se quedaron. Una celda vacía es un dato que la
-        persona no ha dado: el giro sale del diagnóstico y el presupuesto sólo cuando ella lo fija. Vacío nunca
-        significa cero.
-      </p>
-
-      <div style={{ ...card, marginTop: 14, padding: 0, overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-          <thead>
-            <tr style={{ background: 'var(--color-neutral-200)', textAlign: 'left' }}>
-              {['Persona', 'Registro', 'Estado', 'Avance', 'Giro', 'Presupuesto', 'Último acceso', ''].map((h) => (
-                <th key={h} style={{ padding: '12px 14px', fontSize: 11.5, letterSpacing: '.04em', textTransform: 'uppercase' }}>
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {filas.map((f) => (
-              <tr key={f.userId} style={{ borderTop: '1px solid var(--color-divider)' }}>
-                <td style={cell}>
-                  <div style={{ fontWeight: 700 }}>{f.name || <Vacio />}</div>
-                  <div style={{ fontSize: 12, color: 'var(--color-neutral-600)' }}>{f.email}</div>
-                </td>
-                <td style={cell}>{fechaCorta(f.createdAt)}</td>
-                <td style={cell}>
-                  <span style={{ color: ESTADO_COLOR[f.estado], fontWeight: 800 }}>{ESTADO_LABELS[f.estado]}</span>
-                  {f.abandonada ? (
-                    <div style={{ fontSize: 11.5, color: 'var(--color-neutral-600)' }}>Abandonó</div>
-                  ) : null}
-                  {f.code ? <div style={{ fontSize: 11.5, color: 'var(--color-neutral-600)' }}>{f.code}</div> : null}
-                </td>
-                <td style={cell}>
-                  <div style={{ fontWeight: 700 }}>
-                    {f.hechos} de {f.total}
-                  </div>
-                  <div style={{ fontSize: 11.5, color: 'var(--color-neutral-600)', maxWidth: 220 }}>
-                    {!f.pasoPendiente
-                      ? 'Terminó la ruta'
-                      : f.hechos === 0
-                        ? 'No empezó la ruta'
-                        : `Se quedó en: ${f.pasoPendiente}`}
-                  </div>
-                </td>
-                <td style={cell}>{f.giro ?? <Vacio />}</td>
-                <td style={cell}>{f.presupuesto === undefined ? <Vacio /> : money(f.presupuesto)}</td>
-                <td style={cell}>{f.lastLoginAt ? fechaCorta(f.lastLoginAt) : <Vacio />}</td>
-                <td style={cell}>
-                  {f.estado === 'pago' ? null : (
-                    <button type="button" onClick={() => onDesbloquear(f)} style={{ ...chip, height: 32 }}>
-                      Desbloquear
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-            {filas.length === 0 ? (
-              <tr>
-                <td style={{ ...cell, textAlign: 'center', color: 'var(--color-neutral-600)' }} colSpan={8}>
-                  Nadie coincide con lo que buscas.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
+@media (min-width:900px){
+  .adm-body{flex-direction:row;gap:28px;padding:24px 24px 60px}
+  .adm-side{position:sticky;top:84px;align-self:flex-start;width:240px;flex:none}
+  .adm-nav{flex-direction:column;overflow:visible;gap:2px}
+  .adm-group{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9a9286;padding:4px 14px 8px}
+  .adm-link{width:100%}
+  .adm-plan{display:block}
 }
-
-/**
- * Licencias sin dueño registrado.
- *
- * Son las que la red de seguridad sigue abriendo por equipo: alguien pagó con
- * un correo que nunca llegó a ser cuenta. No es una falla, pero sí una lista
- * de pendientes: mientras estén aquí, el navegador donde se activaron se las
- * presta a quien lo use después.
- */
-function SinDueno({
-  filas,
-  resumen,
-  onAsignar,
-  onRevocarCorreo,
-}: {
-  filas: LicenciaHuerfana[];
-  resumen: ResumenDeDuenos | null;
-  onAsignar: (code: string, email: string) => Promise<void>;
-  onRevocarCorreo: (email: string) => Promise<void>;
-}) {
-  const [correos, setCorreos] = useState<Record<string, string>>({});
-  const [revocar, setRevocar] = useState('');
-
-  return (
-    <section style={{ marginTop: 20 }}>
-      {resumen ? (
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          {[
-            ['Licencias vigentes', resumen.total],
-            ['Atadas a una cuenta', resumen.conCuenta],
-            ['Sólo por correo con cuenta', resumen.soloCorreo],
-            ['Sin dueño registrado', resumen.huerfanas],
-          ].map(([label, valor]) => (
-            <div key={String(label)} style={{ ...card, padding: '14px 18px', minWidth: 170 }}>
-              <div style={{ fontSize: 12, opacity: 0.7 }}>{label}</div>
-              <div style={{ fontFamily: 'var(--font-heading)', fontSize: 24 }}>{valor}</div>
-            </div>
-          ))}
-        </div>
-      ) : null}
-
-      <p style={{ fontSize: 12.5, color: 'var(--color-neutral-600)', margin: '14px 2px 0', maxWidth: 720 }}>
-        Estas licencias abren por equipo porque su correo no corresponde a ninguna cuenta. Es a propósito: quien
-        ya pagó no se queda fuera por una regla nueva. Pero mientras sigan así, el navegador donde se activaron
-        le da acceso a cualquiera que lo use. Asígnales un correo con cuenta y dejan de prestarse.
-      </p>
-
-      <div style={{ ...card, marginTop: 14, padding: 0, overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-          <thead>
-            <tr style={{ background: 'var(--color-neutral-200)', textAlign: 'left' }}>
-              {['Código', 'Correo del pago', 'Emitida', 'Activada', 'Equipos', 'Asignar a'].map((h) => (
-                <th key={h} style={{ padding: '12px 14px', fontSize: 11.5, letterSpacing: '.04em', textTransform: 'uppercase' }}>
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {filas.map((f) => (
-              <tr key={f.code} style={{ borderTop: '1px solid var(--color-divider)' }}>
-                <td style={cell}>
-                  <div style={{ fontWeight: 700 }}>{f.code}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--color-neutral-600)' }}>
-                    {LICENSE_STATUS_LABELS[f.status]}
-                    {f.source ? ` · ${f.source}` : ''}
-                  </div>
-                </td>
-                <td style={cell}>{f.email ?? <Vacio />}</td>
-                <td style={cell}>{fechaCorta(f.createdAt)}</td>
-                <td style={cell}>{f.activatedAt ? fechaCorta(f.activatedAt) : <Vacio />}</td>
-                <td style={cell}>
-                  {f.devices.length === 0 ? (
-                    <Vacio />
-                  ) : (
-                    f.devices.map((d) => (
-                      <div key={d} style={{ fontFamily: 'monospace', fontSize: 11.5 }}>
-                        {d}
-                      </div>
-                    ))
-                  )}
-                </td>
-                <td style={cell}>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <input
-                      value={correos[f.code] ?? ''}
-                      onChange={(e) => setCorreos({ ...correos, [f.code]: e.target.value })}
-                      placeholder="correo de la cuenta"
-                      style={{ height: 36, padding: '0 12px', borderRadius: 999, border: '1.5px solid var(--color-divider)', minWidth: 200 }}
-                    />
-                    <button
-                      type="button"
-                      disabled={!(correos[f.code] ?? '').includes('@')}
-                      onClick={() => void onAsignar(f.code, (correos[f.code] ?? '').trim())}
-                      style={{ ...chip, height: 36, opacity: (correos[f.code] ?? '').includes('@') ? 1 : 0.45 }}
-                    >
-                      Asignar
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {filas.length === 0 ? (
-              <tr>
-                <td style={{ ...cell, textAlign: 'center', color: 'var(--color-neutral-600)' }} colSpan={6}>
-                  Ninguna licencia anda suelta. Todas tienen dueño.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
-
-      <div style={{ ...card, marginTop: 18, maxWidth: 560 }}>
-        <div style={{ fontFamily: 'var(--font-heading)', fontSize: 18 }}>Revocar por correo</div>
-        <p style={{ fontSize: 12.5, color: 'var(--color-neutral-600)', margin: '6px 0 12px' }}>
-          Revoca todas las licencias vigentes de ese correo, en todos sus equipos. Las ya revocadas o
-          reembolsadas se quedan como están.
-        </p>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <input
-            value={revocar}
-            onChange={(e) => setRevocar(e.target.value)}
-            placeholder="correo@ejemplo.com"
-            style={{ height: 42, padding: '0 14px', borderRadius: 999, border: '1.5px solid var(--color-divider)', minWidth: 260 }}
-          />
-          <button
-            type="button"
-            disabled={!revocar.includes('@')}
-            onClick={() => {
-              void onRevocarCorreo(revocar.trim());
-              setRevocar('');
-            }}
-            style={{ ...secondaryButton, opacity: revocar.includes('@') ? 1 : 0.45 }}
-          >
-            Revocar
-          </button>
-        </div>
-      </div>
-    </section>
-  );
+@media (min-width:1180px){
+  .adm-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .adm-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adm-dl{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-
-
-/** Un equipo registrado en una licencia, como lo devuelve el servidor. */
-interface EquipoDeLicencia {
-  deviceId: string;
-  ultimoUso: number | null;
-}
-
-/**
- * Los equipos de una licencia, del más reciente al más olvidado.
- *
- * Sirve para dos cosas. Ver si alguien está compartiendo su licencia —tres
- * equipos abiertos el mismo día son tres personas, no una— y sacar uno a mano
- * cuando llaman porque cambiaron de teléfono. El tope ya no rechaza a nadie:
- * cuando llega un equipo nuevo y no hay lugar, sale solo el más olvidado.
- */
-function Equipos({ equipos, onLiberar }: { equipos: EquipoDeLicencia[]; onLiberar: (deviceId: string) => void }) {
-  if (!equipos.length) {
-    return <div style={{ fontSize: 12.5, color: 'var(--color-neutral-600)' }}>Sin equipos registrados.</div>;
-  }
-
-  const hace = (cuando: number | null): string => {
-    if (!cuando) return 'sin registro de uso';
-    const dias = Math.floor((Date.now() - cuando) / 86_400_000);
-    if (dias <= 0) return 'hoy';
-    return dias === 1 ? 'ayer' : `hace ${dias} días`;
-  };
-
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 6 }}>
-      {equipos.map((equipo) => (
-        <div
-          key={equipo.deviceId}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            flexWrap: 'wrap',
-            padding: '8px 10px',
-            borderRadius: 8,
-            background: 'var(--color-surface)',
-            fontSize: 12.5,
-          }}
-        >
-          <code style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: 12 }}>{equipo.deviceId}</code>
-          <span style={{ color: 'var(--color-neutral-600)' }}>última vez: {hace(equipo.ultimoUso)}</span>
-          <button
-            type="button"
-            style={{ ...miniButton, marginLeft: 'auto' }}
-            onClick={() => onLiberar(equipo.deviceId)}
-          >
-            Sacar este
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-}
+`;

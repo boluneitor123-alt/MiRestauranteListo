@@ -19,7 +19,7 @@ const BENEFITS = [
   'Actualizaciones de las herramientas de apertura incluidas',
 ];
 
-/** Paywall (README § 1.12). El campo de código NO va aquí: vive en Más › Recuperar acceso. */
+/** Paywall (README § 1.12). No hay códigos: el acceso va con la cuenta. */
 export function Paywall({
   entitlement,
   onClose,
@@ -115,7 +115,7 @@ export function Paywall({
       <Card style={{ background: 'var(--color-neutral-200)' }}>
         <H size={16}>Se desbloquea al confirmarse el pago</H>
         <Muted size={12.5} style={{ marginTop: 4 }}>
-          No tienes que escribir ningún código: en cuanto el pago se confirma, la app se desbloquea sola en este equipo.
+          No tienes que escribir ningún código: en cuanto el pago se confirma, tu cuenta queda desbloqueada en todos tus equipos.
         </Muted>
         <div style={{ marginTop: 12 }}>
           <Button variant="secondary" height={46} disabled={claiming} onClick={claim}>

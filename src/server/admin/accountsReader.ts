@@ -7,7 +7,7 @@
  */
 
 import { getPrisma } from '../licensing/prismaStore';
-import { buildAccounts, type AccountInput, type AccountRow } from './accounts';
+import { buildAccounts, type AccountInput, type AccountRow, type CompraDeCuenta } from './accounts';
 
 export async function readAccounts(opts: { now: number; trialDays: number }): Promise<AccountRow[]> {
   const db = getPrisma();
@@ -28,7 +28,7 @@ export async function readAccounts(opts: { now: number; trialDays: number }): Pr
       },
     }),
     db.license.findMany({
-      select: { code: true, status: true, email: true, userId: true, createdAt: true },
+      select: { code: true, status: true, email: true, userId: true, createdAt: true, source: true, amount: true, refundedAmount: true },
       orderBy: { createdAt: 'asc' },
     }),
   ]);
@@ -51,11 +51,26 @@ export async function readAccounts(opts: { now: number; trialDays: number }): Pr
 
   // La licencia se busca por cuenta y, si no, por correo: las compras viejas
   // se emitieron antes de que la licencia se atara al `userId`.
-  const porId = new Map<string, { code: string; status: string }>();
-  const porCorreo = new Map<string, { code: string; status: string }>();
+  // Si una persona tiene varias, manda la que da acceso; si ninguna, la última.
+  const porId = new Map<string, CompraDeCuenta>();
+  const porCorreo = new Map<string, CompraDeCuenta>();
+  const vigente = (s: string) => s === 'activada' || s === 'nueva';
+  const guardar = (mapa: Map<string, CompraDeCuenta>, llave: string, c: CompraDeCuenta) => {
+    const previa = mapa.get(llave);
+    if (previa && vigente(previa.status) && !vigente(c.status)) return;
+    mapa.set(llave, c);
+  };
   for (const l of licenses) {
-    if (l.userId) porId.set(l.userId, { code: l.code, status: l.status });
-    if (l.email) porCorreo.set(l.email.trim().toLowerCase(), { code: l.code, status: l.status });
+    const c: CompraDeCuenta = {
+      code: l.code,
+      status: l.status,
+      source: l.source ?? undefined,
+      amount: l.amount ?? undefined,
+      refundedAmount: l.refundedAmount ?? undefined,
+      createdAt: l.createdAt.getTime(),
+    };
+    if (l.userId) guardar(porId, l.userId, c);
+    if (l.email) guardar(porCorreo, l.email.trim().toLowerCase(), c);
   }
 
   const entradas: AccountInput[] = users.map((u) => {

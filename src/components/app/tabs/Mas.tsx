@@ -177,7 +177,7 @@ const CHANGELOG = [
 
 const TERMS = [
   ['Qué compras', 'Un acceso de por vida a MiRestauranteListo con un solo pago, sin suscripción mensual.'],
-  ['Cuántos equipos', 'Puedes usar tu licencia en hasta 3 equipos. Si cambias de teléfono, libera uno desde soporte.'],
+  ['En qué equipos', 'Tu acceso va con tu cuenta: entra con el mismo correo en tu teléfono, tu computadora o los que quieras.'],
   ['Garantía', 'Tienes 14 días para pedir reembolso completo, sin explicaciones.'],
   ['Tus datos', 'Son tuyos. Puedes descargarlos en cualquier momento desde Respaldo, y borrarlos desde Ajustes.'],
   ['Qué no somos', 'MiRestauranteListo es una herramienta de planeación. No sustituye a tu contador ni a tu asesor legal.'],
@@ -653,33 +653,19 @@ function SubScreenView(props: {
                 {etiquetaDeAcceso(nivelDeAcceso(props.entitlement), props.entitlement?.trial.label)}
               </span>
             </Row>
-            {props.entitlement?.code ? (
-              <Row style={{ justifyContent: 'space-between' }}>
-                <Muted size={13}>Código</Muted>
-                <span style={{ fontSize: 13, fontWeight: 700 }}>{props.entitlement.code}</span>
-              </Row>
-            ) : null}
             {props.entitlement?.status ? (
               <Row style={{ justifyContent: 'space-between' }}>
-                <Muted size={13}>Licencia</Muted>
+                <Muted size={13}>Compra</Muted>
                 <span style={{ fontSize: 13, fontWeight: 700 }}>
                   {LICENSE_STATUS_LABELS[props.entitlement.status as keyof typeof LICENSE_STATUS_LABELS] ??
                     props.entitlement.status}
                 </span>
               </Row>
             ) : null}
-            {props.entitlement?.devices ? (
-              <Row style={{ justifyContent: 'space-between' }}>
-                <Muted size={13}>Equipos</Muted>
-                <span style={{ fontSize: 13, fontWeight: 700 }}>
-                  {props.entitlement.devices.used} de {props.entitlement.devices.max}
-                </span>
-              </Row>
-            ) : null}
           </Card>
           {!props.entitlement?.licensed ? <Button onClick={props.onOpenPaywall}>Ver el pago único</Button> : null}
           <Button variant="secondary" height={46} onClick={() => props.onGo({ tab: 'mas', view: 'recuperar' })}>
-            Recuperar acceso en otro equipo
+            ¿Pagaste y no ves tu acceso?
           </Button>
         </>
       ));
@@ -1173,7 +1159,6 @@ function Faq({ onBack }: { onBack: () => void }) {
 
 function Recover({
   onBack,
-  entitlement,
   onActivate,
   onFlash,
 }: {
@@ -1182,74 +1167,40 @@ function Recover({
   onActivate: (code: string) => Promise<{ ok: boolean; message?: string }>;
   onFlash: (message: string) => void;
 }) {
-  const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   return (
     <div>
-      <ScreenHeader title="Recuperar acceso" subtitle="Cambiaste de equipo" onBack={onBack} />
+      <ScreenHeader title="Tu acceso" subtitle="Va con tu cuenta, no con el equipo" onBack={onBack} />
       <div className="mrl-measure" style={{ padding: '10px 20px 30px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
         <Muted size={13.5}>
-          Si ya pagaste, primero intenta desbloquear sin escribir nada: buscamos tu compra automáticamente.
+          Tu pago se guarda con el correo con el que compraste. Entra con ese mismo correo en cualquier teléfono o
+          computadora y todo se abre solo. No hay códigos que escribir.
         </Muted>
         <Button
-          variant="secondary"
           height={48}
           disabled={busy}
           onClick={async () => {
             setBusy(true);
+            setError(null);
             const result = await onActivate('');
             setBusy(false);
-            onFlash(result.ok ? 'Acceso desbloqueado' : 'No encontramos una compra pendiente en este equipo');
+            if (result.ok) {
+              onFlash('Acceso desbloqueado');
+              onBack();
+            } else {
+              setError(result.message ?? 'No encontramos una compra con el correo de esta cuenta.');
+            }
           }}
         >
-          Buscar mi pago y desbloquear
+          Buscar mi compra
         </Button>
-
-        <Card style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
-          <Field label="Tu código" value={code} onChange={setCode} placeholder="MRL-XXXX-XXXX" />
-          <Button
-            disabled={busy || !code.trim()}
-            onClick={async () => {
-              setBusy(true);
-              setError(null);
-              const result = await onActivate(code.trim());
-              setBusy(false);
-              if (result.ok) {
-                onFlash('Acceso desbloqueado en este equipo');
-                onBack();
-              } else {
-                setError(result.message ?? 'No pudimos desbloquear con ese código.');
-              }
-            }}
-          >
-            Desbloquear este equipo
-          </Button>
-          {error ? (
-            <Muted size={12.5} style={{ color: 'var(--color-accent-800)' }}>
-              {error}
-            </Muted>
-          ) : null}
-        </Card>
-
-        {entitlement?.devices ? (
-          <Card>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Muted size={13}>Equipos usados</Muted>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>
-                {entitlement.devices.used} de {entitlement.devices.max}
-              </span>
-            </Row>
-          </Card>
-        ) : null}
-
-        <Row gap={8} align="flex-start">
-          <Lock size={15} color={text(45)} strokeWidth={2.6} style={{ marginTop: 2 }} />
-          <Muted size={12}>
-            Tu código llega por correo como comprobante de compra. Sólo lo necesitas al cambiar de equipo.
+        {error ? (
+          <Muted size={12.5} style={{ color: 'var(--color-accent-800)' }}>
+            {error} Revisa que hayas entrado con el correo con el que pagaste.
           </Muted>
-        </Row>
+        ) : null}
       </div>
     </div>
   );

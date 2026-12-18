@@ -194,3 +194,14 @@ describe('el presupuesto sólo cuenta si la persona lo fijó', () => {
     expect(fila.presupuesto).toBeUndefined();
   });
 });
+
+describe('acceso como lo lee el dueño', () => {
+  it('distingue pago, cortesía, reembolso y acceso quitado', async () => {
+    const { accesoDe } = await import('../accounts');
+    expect(accesoDe('pago', { code: 'A', status: 'activada', amount: 2450, source: 'checkout' })).toBe('pagado');
+    expect(accesoDe('pago', { code: 'A', status: 'activada', amount: 0, source: 'cortesia' })).toBe('cortesia');
+    expect(accesoDe('prueba-vencida', { code: 'A', status: 'reembolsada', amount: 2450 })).toBe('reembolsado');
+    expect(accesoDe('en-prueba', { code: 'A', status: 'revocada', amount: 2450 })).toBe('quitado');
+    expect(accesoDe('en-prueba')).toBe('en-prueba');
+  });
+});
