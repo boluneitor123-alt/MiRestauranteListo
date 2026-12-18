@@ -125,9 +125,16 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: () => void }) {
   return (
     <div className="rg" role="dialog" aria-modal="true" aria-label="Recorrido de la app">
       {caja ? (
-        <div className="rg-luz" style={{ top: caja.top, left: caja.left, width: caja.width, height: caja.height }} aria-hidden />
+        <>
+          {/* Cuatro velos alrededor de lo que se ilumina: arriba, abajo, izquierda y derecha. */}
+          <div className="rg-velo" style={{ top: 0, left: 0, right: 0, height: Math.max(0, caja.top) }} aria-hidden />
+          <div className="rg-velo" style={{ top: caja.top + caja.height, left: 0, right: 0, bottom: 0 }} aria-hidden />
+          <div className="rg-velo" style={{ top: caja.top, left: 0, width: Math.max(0, caja.left), height: caja.height }} aria-hidden />
+          <div className="rg-velo" style={{ top: caja.top, left: caja.left + caja.width, right: 0, height: caja.height }} aria-hidden />
+          <div className="rg-luz" style={{ top: caja.top, left: caja.left, width: caja.width, height: caja.height }} aria-hidden />
+        </>
       ) : (
-        <div className="rg-velo" aria-hidden />
+        <div className="rg-velo" style={{ inset: 0 }} aria-hidden />
       )}
       <div className="rg-tarjeta" key={i} style={posTarjeta}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

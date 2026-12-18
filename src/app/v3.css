@@ -1157,12 +1157,12 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 
 /* ── Recorrido guiado (estilo tutorial de Duolingo) ─────────────────────── */
 .rg { position: fixed; inset: 0; z-index: 80; }
-.rg-velo { position: absolute; inset: 0; background: rgba(26, 24, 21, .62); }
-.rg-luz { position: fixed; border-radius: 18px; box-shadow: 0 0 0 4px #F5A623, 0 0 0 9999px rgba(26, 24, 21, .62); transition: all .3s ease; pointer-events: none; }
+.rg-velo { position: fixed; background: rgba(26, 24, 21, .62); }
+.rg-luz { position: fixed; border-radius: 14px; box-shadow: 0 0 0 4px #F5A623; pointer-events: none; }
 .rg-tarjeta { position: fixed; left: 50%; translate: -50% 0; width: min(360px, calc(100vw - 24px)); background: #FBF8F3; border-radius: 22px; padding: 14px 16px 14px; box-shadow: 0 6px 0 #e2d9cb, 0 18px 40px rgba(0,0,0,.3); display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 12px; align-items: center; animation: rgEntra .28s ease both; font-family: var(--font-body); color: #1a1815; }
 .rg-tarjeta[style*='50%'] { translate: none; }
 @keyframes rgEntra { from { opacity: 0; scale: .94; } }
-@media (prefers-reduced-motion: reduce) { .rg-tarjeta { animation: none; } .rg-luz { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rg-tarjeta { animation: none; } }
 .rg-guia { width: 92px; height: 92px; object-fit: contain; border-radius: 16px; }
 .rg-txt h2 { margin: 0; font-family: var(--font-heading); font-size: 18px; line-height: 1.15; letter-spacing: -.01em; }
 .rg-txt p { margin: 5px 0 0; font-size: 14px; line-height: 1.4; color: #4b463f; }
