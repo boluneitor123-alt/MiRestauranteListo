@@ -192,6 +192,42 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/primeros30-04-que-hacer-si-no-vende.mp4',
     portadaPrivada: 'lecciones/primeros30-04-que-hacer-si-no-vende.jpg',
   },
+  'Prepara tu página de Facebook e Instagram': {
+    privado: 'lecciones/ventas-01-prepara-tu-pagina-de-facebook-e-instagram.mp4',
+    portadaPrivada: 'lecciones/ventas-01-prepara-tu-pagina-de-facebook-e-instagram.jpg',
+  },
+  'Toma las 9 fotos que sí venden': {
+    privado: 'lecciones/ventas-02-toma-las-9-fotos-que-si-venden.mp4',
+    portadaPrivada: 'lecciones/ventas-02-toma-las-9-fotos-que-si-venden.jpg',
+  },
+  'Instala el Administrador de anuncios': {
+    privado: 'lecciones/ventas-03-instala-el-administrador-de-anuncios.mp4',
+    portadaPrivada: 'lecciones/ventas-03-instala-el-administrador-de-anuncios.jpg',
+  },
+  'Tu primer anuncio: 3 km a la redonda': {
+    privado: 'lecciones/ventas-04-tu-primer-anuncio-3-km-a-la-redonda.mp4',
+    portadaPrivada: 'lecciones/ventas-04-tu-primer-anuncio-3-km-a-la-redonda.jpg',
+  },
+  'Define cuánto invertir al día': {
+    privado: 'lecciones/ventas-05-define-cuanto-invertir-al-dia.mp4',
+    portadaPrivada: 'lecciones/ventas-05-define-cuanto-invertir-al-dia.jpg',
+  },
+  'Escribe el texto que hace que vengan': {
+    privado: 'lecciones/ventas-06-escribe-el-texto-que-hace-que-vengan.mp4',
+    portadaPrivada: 'lecciones/ventas-06-escribe-el-texto-que-hace-que-vengan.jpg',
+  },
+  'Lee tus resultados sin volverte loco': {
+    privado: 'lecciones/ventas-07-lee-tus-resultados-sin-volverte-loco.mp4',
+    portadaPrivada: 'lecciones/ventas-07-lee-tus-resultados-sin-volverte-loco.jpg',
+  },
+  'Contesta y convierte en WhatsApp': {
+    privado: 'lecciones/ventas-08-contesta-y-convierte-en-whatsapp.mp4',
+    portadaPrivada: 'lecciones/ventas-08-contesta-y-convierte-en-whatsapp.jpg',
+  },
+  'Repite lo que funcionó': {
+    privado: 'lecciones/ventas-09-repite-lo-que-funciono.mp4',
+    portadaPrivada: 'lecciones/ventas-09-repite-lo-que-funciono.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
