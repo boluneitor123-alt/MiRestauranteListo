@@ -8,6 +8,7 @@ import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
 import type { ProjectState } from '@/domain/projectState';
 import { nivel as nivelDe, puntos as puntosDe, racha as rachaDe } from '@/domain/logros';
 import { Chrome } from '../inicio/Chrome';
+import { sonidoActivo } from '@/lib/sonidos';
 
 /**
  * Certificaciones como tablero de logros (propuesta 3 de ChatGPT): arriba el
@@ -31,6 +32,22 @@ const RETOS: Record<string, { corto: string; fondo: string; tinta: string }> = {
   diseno: { corto: 'Cocina', fondo: '#CFE6FB', tinta: '#1F5F96' },
 };
 const RETO_DE_FABRICA = { corto: '', fondo: '#eeebe6', tinta: '#5c564e' };
+
+/**
+ * Sonido de cada escena (efectos de ElevenLabs) y cuándo suena, en ms desde
+ * que se abre: coincide con el momento en que llegan los dibujos (el saludo,
+ * cuando se juntan las manos).
+ */
+const SONIDO_ESCENA: Record<string, number> = {
+  ventas: 300,
+  metaads: 420,
+  maps: 380,
+  delivery: 320,
+  contratar: 640,
+  regla: 420,
+  finanzas: 380,
+  diseno: 300,
+};
 
 /** Fondo de la escena animada de cada curso en su tarjeta. */
 const ESCENA: Record<string, string> = {
@@ -75,6 +92,15 @@ export function Cursos({
   const nv = nivelDe(pts);
   const dias = rachaDe(state.settings.actividad);
   const [abierto, setAbierto] = useState<string | null>(null);
+  // Los sonidos pesan poco: se piden al entrar para que suenen a tiempo.
+  useEffect(() => {
+    if (!sonidoActivo()) return;
+    Object.keys(SONIDO_ESCENA).forEach((id) => {
+      const a = new Audio();
+      a.preload = 'auto';
+      a.src = `/sonidos/cert-${id}.mp3`;
+    });
+  }, []);
 
   const estadoDe = (m: ModuleProgress): Estado =>
     certificados[m.id] ? 'certificado' : alcanceDeModulo(level, m.id) === 'cerrado' ? 'cerrado' : m.done > 0 ? 'curso' : 'nuevo';
@@ -219,6 +245,18 @@ function TarjetaEmergente({
   onCerrar: () => void;
   onAbrir: () => void;
 }) {
+  // El sonido de la escena, si la persona no apagó los sonidos.
+  useEffect(() => {
+    if (!sonidoActivo() || !(m.id in SONIDO_ESCENA)) return;
+    const audio = new Audio(`/sonidos/cert-${m.id}.mp3`);
+    audio.volume = 0.8;
+    const t = window.setTimeout(() => void audio.play().catch(() => {}), SONIDO_ESCENA[m.id]);
+    return () => {
+      window.clearTimeout(t);
+      audio.pause();
+    };
+  }, [m.id]);
+
   useEffect(() => {
     const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && onCerrar();
     window.addEventListener('keydown', alTeclear);
