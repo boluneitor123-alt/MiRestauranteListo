@@ -158,14 +158,14 @@ export function Ruta({
   // ── Etapas y lista completa: las dos vistas sin módulo abierto ──────────
   if (!current) {
     return (
-      <div className="mrl-measure" data-sonidos style={{ padding: '18px 20px' }}>
+      <div className="mrl-measure" data-sonidos style={{ padding: lista ? '18px 20px' : '12px 12px' }}>
         <Chrome
           initial={(state.profile.name || 'T').trim().slice(0, 1).toUpperCase()}
           hasAlerts={hasAlerts}
           onOpenAlerts={onOpenAlerts}
           onOpenProfile={onOpenProfile}
         />
-        <div style={{ height: 18 }} />
+        <div style={{ height: lista ? 18 : 10 }} />
         {resumen ? (
           <ResumenDeAvance progress={progress} done={state.done} respuestas={state.respuestas} onClose={() => setResumen(false)} />
         ) : null}
@@ -187,13 +187,6 @@ export function Ruta({
               onOpenLesson={(moduleId, key) => {
                 onSelectModule(moduleId);
                 onOpenTask(key);
-                setLista(false);
-              }}
-              onContinuar={() => {
-                const siguiente = progress.nextTask;
-                if (!siguiente) return;
-                onSelectModule(siguiente.moduleId);
-                onOpenTask(siguiente.key);
                 setLista(false);
               }}
             />

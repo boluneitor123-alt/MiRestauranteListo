@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Lock, Star } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Check, Lock, Star } from 'lucide-react';
 import { ETAPAS } from '@/content/route';
 import type { ModuleProgress, ProjectProgress, RouteTask } from '@/domain/progress';
 import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
@@ -10,9 +10,13 @@ import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
  * Mi ruta en tres mundos, al estilo de Duolingo, sin scroll.
  *
  * Cada mundo (una etapa de `ETAPAS`) cabe completo en una pantalla y se cambia
- * de página, no se baja: con las pestañas de arriba, con las flechas o
- * deslizando el dedo. Dentro, cada módulo es una zona —la primera, la base
- * del mundo, va más grande— y sus lecciones son botones redondos en fila.
+ * de página, no se baja: con las pestañas de arriba o deslizando el dedo.
+ * Dentro, cada módulo es una zona —la primera, la base del mundo, resaltada—
+ * y sus lecciones son botones redondos en fila. Como en Duolingo, el nivel que
+ * sigue brilla y se toca para empezar: no hace falta otro botón.
+ *
+ * Si en la pantalla no cabe la portada del mundo junto con todas sus zonas, la
+ * portada se esconde: las zonas mandan.
  *
  * Nada se teclea: mundos, zonas, niveles y avance salen de `ETAPAS` y del
  * progreso real.
@@ -36,15 +40,13 @@ export function MundosDeRuta({
   done,
   onSelectModule,
   onOpenLesson,
-  onContinuar,
-}: {
+  }: {
   progress: ProjectProgress;
   level: AccessLevel;
   /** Lecciones hechas, por clave. */
   done: Readonly<Record<string, boolean>>;
   onSelectModule: (id: string) => void;
   onOpenLesson: (moduleId: string, key: string) => void;
-  onContinuar: () => void;
 }) {
   const porId = new Map(progress.modules.map((m) => [m.id, m]));
   const mundos = ETAPAS.map((e) => ({
@@ -59,6 +61,30 @@ export function MundosDeRuta({
   const [mi, setMi] = useState(dondeVa);
   const [sentido, setSentido] = useState<'izq' | 'der'>('der');
   const toque = useRef<{ x: number; y: number } | null>(null);
+  const caja = useRef<HTMLDivElement | null>(null);
+  const [sinPortada, setSinPortada] = useState(false);
+
+  // ¿Cabe todo sobre la barra de abajo? Si no, fuera la portada (antes de pintar).
+  useLayoutEffect(() => {
+    const medir = () => {
+      const el = caja.current;
+      if (!el) return;
+      const nav = document.querySelector('.mrl-nav');
+      const limite = (nav ? nav.getBoundingClientRect().top : window.innerHeight) - 8;
+      const portada = el.querySelector('.mu-portada') as HTMLElement | null;
+      const titulo = el.querySelector('.mu-titulo') as HTMLElement | null;
+      const visible = !!portada && !portada.hidden;
+      // Lo que mediría la página con la portada puesta.
+      const altoPortada = Math.min(150, Math.max(70, window.innerHeight * 0.13)) + 8;
+      const conPortada = visible
+        ? el.getBoundingClientRect().bottom
+        : el.getBoundingClientRect().bottom + altoPortada - (titulo ? titulo.offsetHeight + 8 : 0);
+      setSinPortada(conPortada > limite);
+    };
+    medir();
+    window.addEventListener('resize', medir);
+    return () => window.removeEventListener('resize', medir);
+  }, [mi]);
 
   const irA = (i: number) => {
     if (i < 0 || i >= mundos.length || i === mi) return;
@@ -83,6 +109,7 @@ export function MundosDeRuta({
   return (
     <div
       className="mu"
+      ref={caja}
       onTouchStart={(e) => {
         toque.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       }}
@@ -108,7 +135,7 @@ export function MundosDeRuta({
       </nav>
 
       <div className="mu-pagina" key={mundo.id} data-sentido={sentido}>
-        <section className="mu-portada">
+        <section className="mu-portada" hidden={sinPortada}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/ruta/mundo-${mundo.id}.webp`} alt="" className="mu-portada-img" />
           <div className="mu-portada-txt">
@@ -122,6 +149,15 @@ export function MundosDeRuta({
           </div>
         </section>
 
+        {sinPortada ? (
+          <div className="mu-titulo">
+            <h2>{mundo.titulo}</h2>
+            <small role="status">
+              {hechos} de {total}
+            </small>
+          </div>
+        ) : null}
+
         <div className="mu-zonas">
           {mundo.modulos.map((mod, zi) => {
             const [cara, sombra] = BANDAS[zi % BANDAS.length];
@@ -134,17 +170,22 @@ export function MundosDeRuta({
                 data-omitido={mod.skipped ? 'si' : undefined}
                 style={{ ['--cara' as string]: cara, ['--sombra' as string]: sombra }}
               >
-                <button type="button" className="mu-zona-cab" onClick={() => onSelectModule(mod.id)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/ruta/mod-${mod.id}.webp`} alt="" aria-hidden />
-                  <span className="mu-zona-nom">
-                    {zi === 0 ? <small>Base del mundo</small> : null}
+                <div className="mu-zona-nom">
+                  <span>
+                    {zi === 0 ? <small>Base · </small> : null}
                     {mod.name}
                   </span>
-                  <span className="mu-zona-cuenta">
-                    {mod.skipped ? 'omitido' : `${mod.done}/${mod.total}`}
-                    <ChevronRight size={15} strokeWidth={3} aria-hidden />
-                  </span>
+                  <b>{mod.skipped ? 'omitido' : `${mod.done}/${mod.total}`}</b>
+                </div>
+                <div className="mu-fila">
+                <button
+                  type="button"
+                  className="mu-zona-ico"
+                  onClick={() => onSelectModule(mod.id)}
+                  aria-label={`Ver las lecciones de ${mod.name}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/ruta/mod-${mod.id}.webp`} alt="" aria-hidden />
                 </button>
                 <div className="mu-niveles">
                   {mod.tasks.map((t, ti) => {
@@ -171,30 +212,13 @@ export function MundosDeRuta({
                     );
                   })}
                 </div>
+                </div>
               </section>
             );
           })}
         </div>
       </div>
 
-      <div className="mu-pie">
-        <button type="button" className="mu-flecha" onClick={() => irA(mi - 1)} disabled={mi === 0} aria-label="Mundo anterior">
-          <ChevronLeft size={22} strokeWidth={3} aria-hidden />
-        </button>
-        <button type="button" className="v3-btn mu-continuar" onClick={onContinuar} disabled={!progress.nextTask}>
-          {progress.nextTask ? 'Continuar ruta' : 'Ruta completa'}
-          <ArrowRight size={19} strokeWidth={2.6} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="mu-flecha"
-          onClick={() => irA(mi + 1)}
-          disabled={mi === mundos.length - 1}
-          aria-label="Mundo siguiente"
-        >
-          <ChevronRight size={22} strokeWidth={3} aria-hidden />
-        </button>
-      </div>
     </div>
   );
 }
