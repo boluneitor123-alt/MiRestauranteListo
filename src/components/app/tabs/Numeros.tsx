@@ -174,7 +174,7 @@ export function Numeros({
   });
 
   return (
-    <div className="mrl-measure hz-pagina">
+    <div className="mrl-measure hz-pagina mn-pagina">
       <Chrome
         initial={(state.profile.name || 'T').trim().slice(0, 1).toUpperCase()}
         hasAlerts={hasAlerts}
