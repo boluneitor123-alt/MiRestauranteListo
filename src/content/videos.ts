@@ -100,6 +100,98 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/personal-03-define-turnos.mp4',
     portadaPrivada: 'lecciones/personal-03-define-turnos.jpg',
   },
+  'Lista tus insumos clave': {
+    privado: 'lecciones/proveedores-01-lista-tus-insumos-clave.mp4',
+    portadaPrivada: 'lecciones/proveedores-01-lista-tus-insumos-clave.jpg',
+  },
+  'Cotiza 3 proveedores por insumo': {
+    privado: 'lecciones/proveedores-02-cotiza-3-proveedores-por-insumo.mp4',
+    portadaPrivada: 'lecciones/proveedores-02-cotiza-3-proveedores-por-insumo.jpg',
+  },
+  'Negocia crédito o descuento': {
+    privado: 'lecciones/proveedores-03-negocia-credito-o-descuento.mp4',
+    portadaPrivada: 'lecciones/proveedores-03-negocia-credito-o-descuento.jpg',
+  },
+  'Define días de entrega': {
+    privado: 'lecciones/proveedores-04-define-dias-de-entrega.mp4',
+    portadaPrivada: 'lecciones/proveedores-04-define-dias-de-entrega.jpg',
+  },
+  'Manejo higiénico de alimentos': {
+    privado: 'lecciones/cocina-01-manejo-higienico-de-alimentos.mp4',
+    portadaPrivada: 'lecciones/cocina-01-manejo-higienico-de-alimentos.jpg',
+  },
+  'Temperaturas que no se negocian': {
+    privado: 'lecciones/cocina-02-temperaturas-que-no-se-negocian.mp4',
+    portadaPrivada: 'lecciones/cocina-02-temperaturas-que-no-se-negocian.jpg',
+  },
+  'Limpieza diaria y control de plagas': {
+    privado: 'lecciones/cocina-03-limpieza-diaria-y-control-de-plagas.mp4',
+    portadaPrivada: 'lecciones/cocina-03-limpieza-diaria-y-control-de-plagas.jpg',
+  },
+  'Etiqueta y rota tu inventario': {
+    privado: 'lecciones/cocina-04-etiqueta-y-rota-tu-inventario.mp4',
+    portadaPrivada: 'lecciones/cocina-04-etiqueta-y-rota-tu-inventario.jpg',
+  },
+  'Cómo vas a cobrar': {
+    privado: 'lecciones/operacion-01-como-vas-a-cobrar.mp4',
+    portadaPrivada: 'lecciones/operacion-01-como-vas-a-cobrar.jpg',
+  },
+  'Haz tu corte de caja': {
+    privado: 'lecciones/operacion-02-haz-tu-corte-de-caja.mp4',
+    portadaPrivada: 'lecciones/operacion-02-haz-tu-corte-de-caja.jpg',
+  },
+  'Inventario semanal y merma': {
+    privado: 'lecciones/operacion-03-inventario-semanal-y-merma.mp4',
+    portadaPrivada: 'lecciones/operacion-03-inventario-semanal-y-merma.jpg',
+  },
+  'Atiende una queja sin perder al cliente': {
+    privado: 'lecciones/operacion-04-atiende-una-queja-sin-perder-al-cliente.mp4',
+    portadaPrivada: 'lecciones/operacion-04-atiende-una-queja-sin-perder-al-cliente.jpg',
+  },
+  'Define tu promoción de apertura': {
+    privado: 'lecciones/marketing-01-define-tu-promocion-de-apertura.mp4',
+    portadaPrivada: 'lecciones/marketing-01-define-tu-promocion-de-apertura.jpg',
+  },
+  'Consigue 3 aliados locales': {
+    privado: 'lecciones/marketing-02-consigue-3-aliados-locales.mp4',
+    portadaPrivada: 'lecciones/marketing-02-consigue-3-aliados-locales.jpg',
+  },
+  'Haz que tu cliente regrese': {
+    privado: 'lecciones/marketing-03-haz-que-tu-cliente-regrese.mp4',
+    portadaPrivada: 'lecciones/marketing-03-haz-que-tu-cliente-regrese.jpg',
+  },
+  'Prueba de cocina': {
+    privado: 'lecciones/apertura-01-prueba-de-cocina.mp4',
+    portadaPrivada: 'lecciones/apertura-01-prueba-de-cocina.jpg',
+  },
+  'Simulacro de servicio': {
+    privado: 'lecciones/apertura-02-simulacro-de-servicio.mp4',
+    portadaPrivada: 'lecciones/apertura-02-simulacro-de-servicio.jpg',
+  },
+  'Define tu fecha de apertura': {
+    privado: 'lecciones/apertura-03-define-tu-fecha-de-apertura.mp4',
+    portadaPrivada: 'lecciones/apertura-03-define-tu-fecha-de-apertura.jpg',
+  },
+  'Checklist del día 1': {
+    privado: 'lecciones/apertura-04-checklist-del-dia-1.mp4',
+    portadaPrivada: 'lecciones/apertura-04-checklist-del-dia-1.jpg',
+  },
+  'Anota tus ventas cada día': {
+    privado: 'lecciones/primeros30-01-anota-tus-ventas-cada-dia.mp4',
+    portadaPrivada: 'lecciones/primeros30-01-anota-tus-ventas-cada-dia.jpg',
+  },
+  'Revisa tu semana': {
+    privado: 'lecciones/primeros30-02-revisa-tu-semana.mp4',
+    portadaPrivada: 'lecciones/primeros30-02-revisa-tu-semana.jpg',
+  },
+  'Ajusta menú y horario con datos': {
+    privado: 'lecciones/primeros30-03-ajusta-menu-y-horario-con-datos.mp4',
+    portadaPrivada: 'lecciones/primeros30-03-ajusta-menu-y-horario-con-datos.jpg',
+  },
+  'Qué hacer si no vende': {
+    privado: 'lecciones/primeros30-04-que-hacer-si-no-vende.mp4',
+    portadaPrivada: 'lecciones/primeros30-04-que-hacer-si-no-vende.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
