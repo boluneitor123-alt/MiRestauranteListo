@@ -120,8 +120,29 @@ export function Cursos({
 
       <header className="lg-cab">
         <h1>Certificaciones</h1>
-        <p>Mira los videos, resuelve casos prácticos y gana tu constancia. Son extra: no cuentan para el avance de tu ruta.</p>
       </header>
+
+      {/* Para qué sirve la página, integrado como banner: tres pasos con su dibujo. */}
+      <div className="lg-banner" role="note">
+        <span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/certificaciones/ico-ventas.webp" alt="" aria-hidden />
+          Mira los videos
+        </span>
+        <i aria-hidden>›</i>
+        <span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/certificaciones/ico-regla.webp" alt="" aria-hidden />
+          Resuelve casos
+        </span>
+        <i aria-hidden>›</i>
+        <span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/certificaciones/medalla.webp" alt="" aria-hidden />
+          Gana tu constancia
+        </span>
+        <small>Son extra: no cuentan para el avance de tu ruta.</small>
+      </div>
 
       <section className="lg-panel" aria-label="Tus logros">
         <div className="lg-panel-arriba">
