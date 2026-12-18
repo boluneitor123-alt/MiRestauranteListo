@@ -1,16 +1,51 @@
 'use client';
 
-import { Check, Lock } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, Lock, X } from 'lucide-react';
 import { ROUTE_MODULES } from '@/content/route';
-import { projectProgress } from '@/domain/progress';
+import { projectProgress, type ModuleProgress } from '@/domain/progress';
 import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
 import type { ProjectState } from '@/domain/projectState';
+import { nivel as nivelDe, puntos as puntosDe, racha as rachaDe } from '@/domain/logros';
 import { Chrome } from '../inicio/Chrome';
 
 /**
- * Cursos: los cursos extendidos, cada uno con su icono de la variante 3.
- * Salen de `ROUTE_MODULES` (los que tienen `course`); los conteos, del avance.
+ * Certificaciones como tablero de logros (propuesta 3 de ChatGPT): arriba el
+ * nivel, la racha y los puntos; abajo "Tus retos", un cuadro por curso. Al
+ * tocar un reto se abre su tarjeta en una ventana (propuesta 2), con su
+ * ilustración, su avance y el botón para seguir.
+ *
+ * Nivel, puntos y racha salen de `domain/logros` con lo que la persona hizo;
+ * los cursos y sus conteos, de `ROUTE_MODULES` y del avance real.
  */
+
+/** Nombre corto y color de cada reto en el tablero. */
+const RETOS: Record<string, { corto: string; fondo: string; tinta: string }> = {
+  ventas: { corto: 'Ventas', fondo: '#FFE97A', tinta: '#7A5A00' },
+  metaads: { corto: 'Meta Ads', fondo: '#FFE97A', tinta: '#7A5A00' },
+  maps: { corto: 'Maps', fondo: '#CFE6FB', tinta: '#1F5F96' },
+  delivery: { corto: 'Reparto', fondo: '#CFF2E2', tinta: '#1D7352' },
+  contratar: { corto: 'Personal', fondo: '#E3D9F8', tinta: '#5A3E9E' },
+  regla: { corto: 'Permisos', fondo: '#FBD9E1', tinta: '#9A2F4A' },
+  finanzas: { corto: 'Dinero', fondo: '#CFF2E2', tinta: '#1D7352' },
+  diseno: { corto: 'Cocina', fondo: '#CFE6FB', tinta: '#1F5F96' },
+};
+const RETO_DE_FABRICA = { corto: '', fondo: '#eeebe6', tinta: '#5c564e' };
+
+/** Fondo de la escena animada de cada curso en su tarjeta. */
+const ESCENA: Record<string, string> = {
+  ventas: '#FFE7A3',
+  metaads: '#BFE2FF',
+  maps: '#C6ECFF',
+  delivery: '#BDF2DA',
+  contratar: '#E2D3FA',
+  regla: '#FFD2DF',
+  finanzas: '#C9F3B9',
+  diseno: '#FFD8BE',
+};
+
+type Estado = 'certificado' | 'cerrado' | 'curso' | 'nuevo';
+
 export function Cursos({
   state,
   level,
@@ -34,56 +69,198 @@ export function Cursos({
     extraTasks: state.extraTasks,
   });
   const cursos = progress.modules.filter((m) => m.course);
+  const certificados = state.certificados ?? {};
+  const nCert = cursos.filter((m) => certificados[m.id]).length;
+  const pts = puntosDe(progress.cursos.done, nCert);
+  const nv = nivelDe(pts);
+  const dias = rachaDe(state.settings.actividad);
+  const [abierto, setAbierto] = useState<string | null>(null);
+
+  const estadoDe = (m: ModuleProgress): Estado =>
+    certificados[m.id] ? 'certificado' : alcanceDeModulo(level, m.id) === 'cerrado' ? 'cerrado' : m.done > 0 ? 'curso' : 'nuevo';
+  // El que conviene seguir: el que va a medias; si no hay, el primero sin certificar.
+  const siguiente =
+    cursos.find((m) => m.done > 0 && !certificados[m.id]) ?? cursos.find((m) => !certificados[m.id]);
+  const elegido = cursos.find((m) => m.id === abierto);
 
   return (
-    <div className="mrl-measure" style={{ padding: '18px 20px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
+    <div className="mrl-measure lg" style={{ padding: '18px 20px 20px' }}>
       <Chrome
         initial={(state.profile.name || 'T').trim().slice(0, 1).toUpperCase()}
         hasAlerts={hasAlerts}
         onOpenAlerts={onOpenAlerts}
         onOpenProfile={onOpenProfile}
       />
-      <div style={{ marginTop: 4 }}>
-        <h1 className="v3-h1">Certificaciones para Restauranteros</h1>
-        <p className="v3-bajada">
-          Cada una se mete de lleno en un tema y termina con casos prácticos de la vida real. Apruébalos y te
-          llevas tu certificado. Son extra: no cuentan para el avance de tu ruta.
-        </p>
-      </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <span className="v3-chip">{cursos.length} certificaciones</span>
-        <span className="v3-chip">{progress.cursos.total} lecciones</span>
-        <span className="v3-chip">{Object.keys(state.certificados ?? {}).length} certificados</span>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
-        {cursos.map((m) => {
-          const cerrado = alcanceDeModulo(level, m.id) === 'cerrado';
-          return (
-            <button key={m.id} type="button" className="v3-card" onClick={() => onSelect(m.id)}>
+
+      <header className="lg-cab">
+        <h1>Certificaciones</h1>
+        <p>Mira los videos, resuelve casos prácticos y gana tu constancia. Son extra: no cuentan para el avance de tu ruta.</p>
+      </header>
+
+      <section className="lg-panel" aria-label="Tus logros">
+        <div className="lg-panel-arriba">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/certificaciones/guia.webp" alt="" className="lg-guia" />
+          <div className="lg-panel-datos">
+            <b className="lg-nivel">Nivel {nv.nivel}</b>
+            <span className="lg-racha">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/ruta/curso-${m.id}.webp`} alt="" width={58} height={58} />
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <b>{m.name}</b>
-                <small>
-                  {m.done} de {m.total} lecciones
-                  {state.certificados?.[m.id] ? ' · certificado' : cerrado ? ' · se abre con el pago único' : ''}
-                </small>
-                {level === 'prueba' && !cerrado ? <span className="v3-abierta">Abierta en tu prueba</span> : null}
-                <span className="v3-barra" aria-hidden>
-                  <span style={{ width: `${m.pct}%` }} />
+              <img src="/certificaciones/fuego.webp" alt="" aria-hidden />
+              {dias === 1 ? '1 día de racha' : `${dias} días de racha`}
+            </span>
+            <span className="lg-xp" aria-hidden>
+              <span style={{ width: `${Math.round((nv.enNivel / nv.meta) * 100)}%` }} />
+            </span>
+            <small>
+              {nv.enNivel} / {nv.meta} puntos
+            </small>
+          </div>
+        </div>
+        <div className="lg-panel-abajo">
+          <span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/certificaciones/medalla.webp" alt="" aria-hidden />
+            <b>
+              {nCert} de {cursos.length}
+            </b>
+            <small>certificaciones</small>
+          </span>
+          <i aria-hidden />
+          <span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/certificaciones/estrella.webp" alt="" aria-hidden />
+            {nCert < cursos.length ? (
+              <>
+                <b>Próxima meta</b>
+                <small>{nCert + 1 === 1 ? '1 constancia' : `${nCert + 1} constancias`}</small>
+              </>
+            ) : (
+              <>
+                <b>¡Todas!</b>
+                <small>certificaciones completas</small>
+              </>
+            )}
+          </span>
+        </div>
+      </section>
+
+      <h2 className="lg-retos-t">Tus retos</h2>
+      <div className="lg-retos">
+        {cursos.map((m) => {
+          const r = RETOS[m.id] ?? RETO_DE_FABRICA;
+          const e = estadoDe(m);
+          return (
+            <button
+              key={m.id}
+              type="button"
+              className="lg-reto"
+              data-estado={e}
+              style={{ background: r.fondo, color: r.tinta }}
+              onClick={() => setAbierto(m.id)}
+              aria-label={`${m.name}: ${m.done} de ${m.total} lecciones`}
+            >
+              {e === 'certificado' ? (
+                <span className="lg-reto-ok" aria-hidden>
+                  <Check size={13} strokeWidth={4} />
                 </span>
-              </span>
-              {state.certificados?.[m.id] ? (
-                <span className="v3-medalla" aria-label="Certificado">
-                  <Check size={16} strokeWidth={3.2} />
+              ) : e === 'cerrado' ? (
+                <span className="lg-reto-ok lg-reto-lock" aria-hidden>
+                  <Lock size={11} strokeWidth={3} />
                 </span>
-              ) : cerrado ? (
-                <Lock size={18} strokeWidth={2.4} aria-label="Cerrado" />
               ) : null}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/certificaciones/ico-${m.id}.webp`}
+                alt=""
+                aria-hidden
+                onError={(ev) => {
+                  ev.currentTarget.src = `/ruta/curso-${m.id}.webp`;
+                }}
+              />
+              <b>{r.corto || m.name}</b>
+              <small>
+                {m.done}/{m.total}
+              </small>
             </button>
           );
         })}
       </div>
+
+      {siguiente ? (
+        <button type="button" className="lg-continuar" onClick={() => setAbierto(siguiente.id)}>
+          Continuar con {RETOS[siguiente.id]?.corto || siguiente.name}
+        </button>
+      ) : null}
+
+      {elegido ? (
+        <TarjetaEmergente
+          modulo={elegido}
+          estado={estadoDe(elegido)}
+          onCerrar={() => setAbierto(null)}
+          onAbrir={() => {
+            setAbierto(null);
+            onSelect(elegido.id);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** La tarjeta del curso (propuesta 2), en ventana emergente. */
+function TarjetaEmergente({
+  modulo: m,
+  estado,
+  onCerrar,
+  onAbrir,
+}: {
+  modulo: ModuleProgress;
+  estado: Estado;
+  onCerrar: () => void;
+  onAbrir: () => void;
+}) {
+  useEffect(() => {
+    const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && onCerrar();
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [onCerrar]);
+  const etiqueta = { certificado: 'Certificado', cerrado: 'Con el pago único', curso: 'En curso', nuevo: 'Sin empezar' }[estado];
+  const boton = { certificado: 'Ver mi certificado', cerrado: 'Ver qué incluye', curso: 'Continuar', nuevo: 'Empezar' }[estado];
+
+  return (
+    <div className="lg-modal" role="dialog" aria-modal="true" aria-label={m.name} onClick={onCerrar}>
+      <article className="lg-tarjeta" data-estado={estado} onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="lg-cerrar" onClick={onCerrar} aria-label="Cerrar">
+          <X size={20} strokeWidth={3} aria-hidden />
+        </button>
+        {/*
+          La escena se arma en capas (dibujos de ChatGPT sin fondo): el
+          emprendedor entra desde la izquierda y sus cosas desde la derecha.
+        */}
+        <div className="lg-ilus" style={{ background: ESCENA[m.id] ?? '#eaf5fd' }}>
+          <span className="lg-piso" aria-hidden />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="lg-obj" data-persona={m.id === 'contratar' ? 'si' : undefined} src={`/certificaciones/${m.id}-obj.webp`} alt="" aria-hidden />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="lg-per" src={`/certificaciones/${m.id}-per.webp`} alt="" aria-hidden />
+        </div>
+        <div className="lg-cuerpo">
+          <h2>{m.name}</h2>
+          <span className="lg-estado">
+            {estado === 'cerrado' ? <Lock size={12} strokeWidth={3} aria-hidden /> : null}
+            {etiqueta}
+          </span>
+          <span className="lg-lecciones">
+            {m.done} de {m.total} lecciones
+          </span>
+          <span className="lg-barra" aria-hidden>
+            <span style={{ width: `${m.pct}%` }} />
+          </span>
+          <button type="button" className="lg-btn" onClick={onAbrir}>
+            {boton}
+          </button>
+        </div>
+      </article>
     </div>
   );
 }

@@ -134,6 +134,8 @@ export interface AppSettings {
   diagnosticoMedido: boolean;
   /** Lecciones de la ruta que la persona dejó pendientes a propósito (círculo naranja). */
   pendientes: string[];
+  /** Días (AAAA-MM-DD) en que terminó al menos una lección: de aquí sale la racha. */
+  actividad: string[];
 }
 
 /** Una Certificación para Restauranteros aprobada. */
@@ -287,6 +289,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   formato: '',
   diagnosticoMedido: false,
   pendientes: [],
+  actividad: [],
 };
 
 /** Estado inicial de un proyecto nuevo: sin tareas hechas y sin platillos. */
@@ -641,6 +644,9 @@ export function importBackup(input: unknown): ProjectState {
       formato: ['puesto', 'llevar', 'mesas', 'domicilio'].includes(settings.formato as string) ? (settings.formato as string) : '',
       pendientes: Array.isArray(settings.pendientes)
         ? [...new Set((settings.pendientes as unknown[]).filter((x): x is string => typeof x === 'string'))]
+        : [],
+      actividad: Array.isArray(settings.actividad)
+        ? [...new Set((settings.actividad as unknown[]).filter((x): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(-90)
         : [],
     },
   };

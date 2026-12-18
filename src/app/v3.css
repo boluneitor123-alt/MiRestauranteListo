@@ -1178,3 +1178,68 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .rg-saltar { min-height: 44px; padding: 0 12px; border: none; background: none; color: #6b645a; font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
 .rg-sig { min-height: 44px; padding: 0 20px; border: none; border-radius: 14px; background: #3CC46B; box-shadow: 0 4px 0 #23964B; color: #fff; font-family: inherit; font-weight: 900; font-size: 15px; text-transform: uppercase; letter-spacing: .03em; cursor: pointer; }
 .rg-sig:active { translate: 0 3px; box-shadow: none; }
+
+/* ── Certificaciones: tablero de logros (propuesta 3) con tarjeta emergente (propuesta 2) ── */
+.lg { font-family: var(--font-body); color: #1a1815; display: flex; flex-direction: column; gap: 14px; }
+.lg-cab { text-align: center; margin-top: 4px; }
+.lg-cab h1 { margin: 0; font-family: var(--font-heading); font-size: clamp(28px, 8vw, 36px); font-weight: 900; letter-spacing: -.02em; }
+.lg-cab p { margin: 4px auto 0; max-width: 34ch; font-size: 14px; line-height: 1.4; color: #4b463f; }
+.lg-panel { background: linear-gradient(160deg, #2C8BE0, #1D5FC4); border-radius: 22px; color: #fff; padding: 14px 14px 12px; box-shadow: 0 5px 0 #17469A; }
+.lg-panel-arriba { display: flex; align-items: center; gap: 10px; }
+.lg-guia { width: 34%; max-width: 130px; aspect-ratio: 1; object-fit: contain; flex: none; }
+.lg-panel-datos { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.lg-nivel { font-family: var(--font-heading); font-size: clamp(28px, 8vw, 38px); font-weight: 900; line-height: 1; letter-spacing: -.02em; }
+.lg-racha { display: inline-flex; align-items: center; gap: 6px; background: #FF8A1F; border-radius: 99px; padding: 4px 12px 4px 6px; font-weight: 800; font-size: 13.5px; box-shadow: 0 2px 0 #C85F00; }
+.lg-racha img { width: 22px; height: 22px; object-fit: contain; }
+.lg-xp { width: 100%; height: 14px; border-radius: 99px; background: rgba(255,255,255,.3); overflow: hidden; border: 2px solid rgba(255,255,255,.55); }
+.lg-xp span { display: block; height: 100%; background: #7DD3FF; border-radius: 99px; }
+.lg-panel-datos small { font-size: 13px; font-weight: 800; }
+.lg-panel-abajo { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1.5px solid rgba(255,255,255,.3); }
+.lg-panel-abajo > span { flex: 1; min-width: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 8px; align-items: center; }
+.lg-panel-abajo img { grid-row: span 2; width: 40px; height: 40px; object-fit: contain; }
+.lg-panel-abajo b { font-size: 15px; font-weight: 900; line-height: 1.1; }
+.lg-panel-abajo small { font-size: 12px; font-weight: 700; opacity: .92; }
+.lg-panel-abajo i { width: 1.5px; align-self: stretch; background: rgba(255,255,255,.3); }
+.lg-retos-t { margin: 4px 0 0; font-family: var(--font-heading); font-size: 24px; font-weight: 900; letter-spacing: -.01em; }
+.lg-retos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lg-reto { position: relative; min-height: 96px; border: none; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px; cursor: pointer; font-family: inherit; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
+.lg-reto:active { translate: 0 3px; box-shadow: none; }
+.lg-reto img { width: 44px; height: 44px; object-fit: contain; }
+.lg-reto b { font-size: 12.5px; font-weight: 900; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.lg-reto small { font-size: 12.5px; font-weight: 800; }
+.lg-reto[data-estado='cerrado'] img { filter: grayscale(.5); opacity: .8; }
+.lg-reto-ok { position: absolute; top: -5px; right: -5px; width: 24px; height: 24px; border-radius: 50%; background: #3CC46B; color: #fff; display: grid; place-items: center; border: 2.5px solid #fff; }
+.lg-reto-lock { background: #8a8378; }
+.lg-continuar { min-height: 52px; border: none; border-radius: 16px; background: #2C8BE0; box-shadow: 0 5px 0 #17469A; color: #fff; font-family: inherit; font-weight: 900; font-size: 17px; cursor: pointer; margin-top: 2px; }
+.lg-continuar:active { translate: 0 4px; box-shadow: none; }
+.lg-modal { position: fixed; inset: 0; z-index: 70; background: rgba(26, 24, 21, .6); display: grid; place-items: center; padding: 16px; animation: lgVelo .2s ease both; }
+@keyframes lgVelo { from { opacity: 0; } }
+.lg-tarjeta { position: relative; width: min(340px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; background: #fff; border-radius: 26px; box-shadow: 0 6px 0 #e4dccd, 0 20px 50px rgba(0,0,0,.3); display: flex; flex-direction: column; animation: lgSube .28s cubic-bezier(.2,.8,.3,1.2) both; }
+@keyframes lgSube { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .lg-modal, .lg-tarjeta { animation: none; } }
+.lg-cerrar { position: absolute; top: 10px; right: 10px; z-index: 1; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,.92); color: #1a1815; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.lg-ilus { position: relative; aspect-ratio: 4 / 3; overflow: hidden; flex: none; background-image: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%); }
+.lg-piso { position: absolute; left: 8%; right: 8%; bottom: -14%; height: 34%; border-radius: 50%; background: rgba(255,255,255,.45); }
+.lg-per, .lg-obj { position: absolute; bottom: 0; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0,0,0,.12)); }
+.lg-per { left: 1%; height: 88%; max-width: 50%; object-position: left bottom; animation: lgDesdeIzq .65s cubic-bezier(.18,.9,.32,1.22) .1s both; }
+.lg-obj { right: 2%; bottom: 5%; height: 78%; max-width: 58%; object-position: right bottom; animation: lgDesdeDer .65s cubic-bezier(.18,.9,.32,1.22) .24s both, lgFlota 3.2s ease-in-out 1s infinite; }
+/* El empleado nuevo de Contratar se para en el piso, como el emprendedor. */
+.lg-obj[data-persona='si'] { bottom: 0; height: 88%; animation: lgDesdeDer .65s cubic-bezier(.18,.9,.32,1.22) .24s both; }
+@keyframes lgDesdeIzq { from { opacity: 0; transform: translateX(-115%) rotate(-8deg); } 60% { opacity: 1; } }
+@keyframes lgDesdeDer { from { opacity: 0; transform: translateX(115%) rotate(8deg); } 60% { opacity: 1; } }
+@keyframes lgFlota { 50% { translate: 0 -5px; } }
+.lg-cuerpo > * { animation: lgTexto .4s ease .35s both; }
+@keyframes lgTexto { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .lg-per, .lg-obj, .lg-cuerpo > * { animation: none; } }
+.lg-cuerpo { padding: 16px 18px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 9px; }
+.lg-cuerpo h2 { margin: 0; font-family: var(--font-heading); font-size: 22px; font-weight: 900; line-height: 1.15; letter-spacing: -.01em; }
+.lg-estado { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 99px; font-size: 13px; font-weight: 800; background: #E2F2FC; color: #2681B6; }
+.lg-tarjeta[data-estado='certificado'] .lg-estado { background: #FFF2CC; color: #A87A05; }
+.lg-tarjeta[data-estado='nuevo'] .lg-estado, .lg-tarjeta[data-estado='cerrado'] .lg-estado { background: #eeebe6; color: #5c564e; }
+.lg-lecciones { font-size: 15px; font-weight: 600; color: #3e3a35; }
+.lg-barra { width: 100%; height: 14px; border-radius: 99px; background: #e5e0d8; overflow: hidden; }
+.lg-barra span { display: block; height: 100%; border-radius: 99px; background: #2C8BE0; }
+.lg-tarjeta[data-estado='certificado'] .lg-barra span { background: #F7C232; }
+.lg-btn { width: 100%; min-height: 52px; border: none; border-radius: 16px; background: #2C8BE0; box-shadow: 0 5px 0 #17469A; color: #fff; font-family: inherit; font-weight: 900; font-size: 18px; cursor: pointer; margin-top: 4px; }
+.lg-btn:active { translate: 0 4px; box-shadow: none; }
+.lg-tarjeta[data-estado='certificado'] .lg-btn { background: #F7C232; box-shadow: 0 5px 0 #C9950A; }

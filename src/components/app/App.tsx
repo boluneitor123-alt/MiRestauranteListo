@@ -18,6 +18,7 @@ import { SoloLectura } from './SoloLectura';
 import { OfflineGate, Paywall, ValidandoAcceso } from './screens/Gates';
 import { Tour } from './screens/Tour';
 import { RecorridoGuiado, RECORRIDO_VISTO } from './RecorridoGuiado';
+import { diaLocal } from '@/domain/logros';
 import { Celebration, type CelebrationState } from './ruta/Celebration';
 import { InstallSheet, shouldShowInstallSheet } from './screens/InstallSheet';
 import { Ruta } from './tabs/Ruta';
@@ -588,6 +589,8 @@ export function App() {
                   pendientes: marcando
                     ? s.settings.pendientes.filter((k) => k !== key)
                     : [...new Set([...s.settings.pendientes, key])],
+                  // Un día con una lección terminada cuenta para la racha.
+                  actividad: marcando ? [...new Set([...s.settings.actividad, diaLocal()])].slice(-90) : s.settings.actividad,
                 },
               }));
               if (marcando) celebrateTask(key);
