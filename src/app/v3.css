@@ -1197,7 +1197,7 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .lg-panel-abajo { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1.5px solid rgba(255,255,255,.3); }
 .lg-panel-abajo > span { flex: 1; min-width: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 6px; align-items: center; }
 .lg-panel-abajo img { grid-row: span 2; width: 36px; height: 36px; object-fit: contain; }
-.lg-panel-abajo b { font-size: 14px; font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg-panel-abajo b { font-size: 13.5px; font-weight: 900; line-height: 1.15; }
 .lg-panel-abajo small { font-size: 11px; font-weight: 700; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lg-panel-abajo i { width: 1.5px; align-self: stretch; background: rgba(255,255,255,.3); }
 .lg-retos-t { margin: 4px 0 0; font-family: var(--font-heading); font-size: 24px; font-weight: 900; letter-spacing: -.01em; }
