@@ -202,16 +202,9 @@ export function Ruta({
                 onOpenTask(key);
                 setLista(false);
               }}
+              onResumen={() => setResumen(true)}
+              onRecorrido={onRecorrido}
             />
-            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
-              <button type="button" className="v3-link mu-resumen" onClick={() => setResumen(true)}>
-                Resumen de mi avance
-              </button>
-              <button type="button" className="v3-link" onClick={onRecorrido}>
-                Ver recorrido de la app
-              </button>
-
-            </div>
           </>
         )}
       </div>

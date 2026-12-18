@@ -32,8 +32,8 @@ const PASOS: Paso[] = [
   {
     objetivo: '.mu-tabs',
     pose: 'abajo',
-    titulo: 'Tu ruta tiene 3 mundos',
-    texto: 'Define tu idea, construye tu negocio y abre tu restaurante. Cambia de mundo aquí o deslizando el dedo a los lados.',
+    titulo: 'Tu ruta tiene 3 etapas',
+    texto: 'Define tu idea, construye tu negocio y abre tu restaurante. Cambia de etapa aquí o deslizando el dedo a los lados.',
   },
   {
     objetivo: '.mu-nodo[data-estado="actual"]',
@@ -68,7 +68,7 @@ const PASOS: Paso[] = [
   {
     pose: 'festeja',
     titulo: '¡Listo, a darle!',
-    texto: 'Empieza por la estrella de tu primera lección. Vas a ir viendo tu avance mundo por mundo.',
+    texto: 'Empieza por la estrella de tu primera lección. Vas a ir viendo tu avance etapa por etapa.',
   },
 ];
 
