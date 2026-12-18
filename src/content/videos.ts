@@ -384,6 +384,54 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/contratar-12-evalua-a-los-30-dias.mp4',
     portadaPrivada: 'lecciones/contratar-12-evalua-a-los-30-dias.jpg',
   },
+  'Reclama tu Perfil de Empresa': {
+    privado: 'lecciones/maps-01-reclama-tu-perfil-de-empresa.mp4',
+    portadaPrivada: 'lecciones/maps-01-reclama-tu-perfil-de-empresa.jpg',
+  },
+  'Llena tu perfil al 100%': {
+    privado: 'lecciones/maps-02-llena-tu-perfil-al-100.mp4',
+    portadaPrivada: 'lecciones/maps-02-llena-tu-perfil-al-100.jpg',
+  },
+  'Sube las fotos que te posicionan': {
+    privado: 'lecciones/maps-03-sube-las-fotos-que-te-posicionan.mp4',
+    portadaPrivada: 'lecciones/maps-03-sube-las-fotos-que-te-posicionan.jpg',
+  },
+  'Escribe tu descripción y tus servicios': {
+    privado: 'lecciones/maps-04-escribe-tu-descripcion-y-tus-servicios.mp4',
+    portadaPrivada: 'lecciones/maps-04-escribe-tu-descripcion-y-tus-servicios.jpg',
+  },
+  'Carga tu menú y tus productos': {
+    privado: 'lecciones/maps-05-carga-tu-menu-y-tus-productos.mp4',
+    portadaPrivada: 'lecciones/maps-05-carga-tu-menu-y-tus-productos.jpg',
+  },
+  'Aprende a detectar al cliente satisfecho': {
+    privado: 'lecciones/maps-06-aprende-a-detectar-al-cliente-satisfecho.mp4',
+    portadaPrivada: 'lecciones/maps-06-aprende-a-detectar-al-cliente-satisfecho.jpg',
+  },
+  'Crea tu QR de reseñas': {
+    privado: 'lecciones/maps-07-crea-tu-qr-de-resenas.mp4',
+    portadaPrivada: 'lecciones/maps-07-crea-tu-qr-de-resenas.jpg',
+  },
+  'Coloca el QR donde sí funciona': {
+    privado: 'lecciones/maps-08-coloca-el-qr-donde-si-funciona.mp4',
+    portadaPrivada: 'lecciones/maps-08-coloca-el-qr-donde-si-funciona.jpg',
+  },
+  'Enseña a tu equipo la frase exacta': {
+    privado: 'lecciones/maps-09-ensena-a-tu-equipo-la-frase-exacta.mp4',
+    portadaPrivada: 'lecciones/maps-09-ensena-a-tu-equipo-la-frase-exacta.jpg',
+  },
+  'Responde todas las reseñas': {
+    privado: 'lecciones/maps-10-responde-todas-las-resenas.mp4',
+    portadaPrivada: 'lecciones/maps-10-responde-todas-las-resenas.jpg',
+  },
+  'Publica novedades cada semana': {
+    privado: 'lecciones/maps-11-publica-novedades-cada-semana.mp4',
+    portadaPrivada: 'lecciones/maps-11-publica-novedades-cada-semana.jpg',
+  },
+  'Mide y sube de nivel': {
+    privado: 'lecciones/maps-12-mide-y-sube-de-nivel.mp4',
+    portadaPrivada: 'lecciones/maps-12-mide-y-sube-de-nivel.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
