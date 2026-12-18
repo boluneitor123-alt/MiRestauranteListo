@@ -44,6 +44,18 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/permisos-04-alta-en-el-sat.mp4',
     portadaPrivada: 'lecciones/permisos-04-alta-en-el-sat.jpg',
   },
+  'Elige tus 10 platillos estrella': {
+    privado: 'lecciones/menu-01-elige-tus-10-platillos-estrella.mp4',
+    portadaPrivada: 'lecciones/menu-01-elige-tus-10-platillos-estrella.jpg',
+  },
+  'Define porciones estándar': {
+    privado: 'lecciones/menu-02-define-porciones-estandar.mp4',
+    portadaPrivada: 'lecciones/menu-02-define-porciones-estandar.jpg',
+  },
+  'Diseña la carta': {
+    privado: 'lecciones/menu-03-disena-la-carta.mp4',
+    portadaPrivada: 'lecciones/menu-03-disena-la-carta.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
