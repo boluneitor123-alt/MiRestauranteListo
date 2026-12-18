@@ -432,6 +432,114 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/maps-12-mide-y-sube-de-nivel.mp4',
     portadaPrivada: 'lecciones/maps-12-mide-y-sube-de-nivel.jpg',
   },
+  'Decide si el delivery te conviene': {
+    privado: 'lecciones/delivery-01-decide-si-el-delivery-te-conviene.mp4',
+    portadaPrivada: 'lecciones/delivery-01-decide-si-el-delivery-te-conviene.jpg',
+  },
+  'Reúne tus papeles para el alta': {
+    privado: 'lecciones/delivery-02-reune-tus-papeles-para-el-alta.mp4',
+    portadaPrivada: 'lecciones/delivery-02-reune-tus-papeles-para-el-alta.jpg',
+  },
+  'Date de alta en Rappi paso a paso': {
+    privado: 'lecciones/delivery-03-date-de-alta-en-rappi-paso-a-paso.mp4',
+    portadaPrivada: 'lecciones/delivery-03-date-de-alta-en-rappi-paso-a-paso.jpg',
+  },
+  'Date de alta en UberEats y DiDi Food': {
+    privado: 'lecciones/delivery-04-date-de-alta-en-ubereats-y-didi-food.mp4',
+    portadaPrivada: 'lecciones/delivery-04-date-de-alta-en-ubereats-y-didi-food.jpg',
+  },
+  'Negocia tu comisión antes de firmar': {
+    privado: 'lecciones/delivery-05-negocia-tu-comision-antes-de-firmar.mp4',
+    portadaPrivada: 'lecciones/delivery-05-negocia-tu-comision-antes-de-firmar.jpg',
+  },
+  'Calcula tu precio de delivery': {
+    privado: 'lecciones/delivery-06-calcula-tu-precio-de-delivery.mp4',
+    portadaPrivada: 'lecciones/delivery-06-calcula-tu-precio-de-delivery.jpg',
+  },
+  'Decide qué platillos NO van en la app': {
+    privado: 'lecciones/delivery-07-decide-que-platillos-no-van-en-la-app.mp4',
+    portadaPrivada: 'lecciones/delivery-07-decide-que-platillos-no-van-en-la-app.jpg',
+  },
+  'Costea tu empaque de verdad': {
+    privado: 'lecciones/delivery-08-costea-tu-empaque-de-verdad.mp4',
+    portadaPrivada: 'lecciones/delivery-08-costea-tu-empaque-de-verdad.jpg',
+  },
+  'Arma tu carta digital con fotos': {
+    privado: 'lecciones/delivery-09-arma-tu-carta-digital-con-fotos.mp4',
+    portadaPrivada: 'lecciones/delivery-09-arma-tu-carta-digital-con-fotos.jpg',
+  },
+  'Configura horario, zona y tiempos': {
+    privado: 'lecciones/delivery-10-configura-horario-zona-y-tiempos.mp4',
+    portadaPrivada: 'lecciones/delivery-10-configura-horario-zona-y-tiempos.jpg',
+  },
+  'Entiende las promociones y quién las paga': {
+    privado: 'lecciones/delivery-11-entiende-las-promociones-y-quien-las-paga.mp4',
+    portadaPrivada: 'lecciones/delivery-11-entiende-las-promociones-y-quien-las-paga.jpg',
+  },
+  'Lee tu estado de cuenta y reclama': {
+    privado: 'lecciones/delivery-12-lee-tu-estado-de-cuenta-y-reclama.mp4',
+    portadaPrivada: 'lecciones/delivery-12-lee-tu-estado-de-cuenta-y-reclama.jpg',
+  },
+  'Empuja el pedido directo por WhatsApp': {
+    privado: 'lecciones/delivery-13-empuja-el-pedido-directo-por-whatsapp.mp4',
+    portadaPrivada: 'lecciones/delivery-13-empuja-el-pedido-directo-por-whatsapp.jpg',
+  },
+  'Revisa cada mes si sigue conviniendo': {
+    privado: 'lecciones/delivery-14-revisa-cada-mes-si-sigue-conviniendo.mp4',
+    portadaPrivada: 'lecciones/delivery-14-revisa-cada-mes-si-sigue-conviniendo.jpg',
+  },
+  'Qué trámites necesitas según tu formato': {
+    privado: 'lecciones/regla-01-que-tramites-necesitas-segun-tu-formato.mp4',
+    portadaPrivada: 'lecciones/regla-01-que-tramites-necesitas-segun-tu-formato.jpg',
+  },
+  'Saca tu RFC con tu CURP': {
+    privado: 'lecciones/regla-02-saca-tu-rfc-con-tu-curp.mp4',
+    portadaPrivada: 'lecciones/regla-02-saca-tu-rfc-con-tu-curp.jpg',
+  },
+  'Tramita tu e.firma': {
+    privado: 'lecciones/regla-03-tramita-tu-e-firma.mp4',
+    portadaPrivada: 'lecciones/regla-03-tramita-tu-e-firma.jpg',
+  },
+  'Elige tu régimen en el SAT': {
+    privado: 'lecciones/regla-04-elige-tu-regimen-en-el-sat.mp4',
+    portadaPrivada: 'lecciones/regla-04-elige-tu-regimen-en-el-sat.jpg',
+  },
+  'Activa tu buzón tributario': {
+    privado: 'lecciones/regla-05-activa-tu-buzon-tributario.mp4',
+    portadaPrivada: 'lecciones/regla-05-activa-tu-buzon-tributario.jpg',
+  },
+  'Factura sin complicarte': {
+    privado: 'lecciones/regla-06-factura-sin-complicarte.mp4',
+    portadaPrivada: 'lecciones/regla-06-factura-sin-complicarte.jpg',
+  },
+  'Tu declaración de cada mes': {
+    privado: 'lecciones/regla-07-tu-declaracion-de-cada-mes.mp4',
+    portadaPrivada: 'lecciones/regla-07-tu-declaracion-de-cada-mes.jpg',
+  },
+  'Uso de suelo, paso a paso': {
+    privado: 'lecciones/regla-08-uso-de-suelo-paso-a-paso.mp4',
+    portadaPrivada: 'lecciones/regla-08-uso-de-suelo-paso-a-paso.jpg',
+  },
+  'Licencia de funcionamiento municipal': {
+    privado: 'lecciones/regla-09-licencia-de-funcionamiento-municipal.mp4',
+    portadaPrivada: 'lecciones/regla-09-licencia-de-funcionamiento-municipal.jpg',
+  },
+  'Aviso de funcionamiento sanitario': {
+    privado: 'lecciones/regla-10-aviso-de-funcionamiento-sanitario.mp4',
+    portadaPrivada: 'lecciones/regla-10-aviso-de-funcionamiento-sanitario.jpg',
+  },
+  'Protección civil: qué revisan': {
+    privado: 'lecciones/regla-11-proteccion-civil-que-revisan.mp4',
+    portadaPrivada: 'lecciones/regla-11-proteccion-civil-que-revisan.jpg',
+  },
+  'Registro patronal en el IMSS': {
+    privado: 'lecciones/regla-12-registro-patronal-en-el-imss.mp4',
+    portadaPrivada: 'lecciones/regla-12-registro-patronal-en-el-imss.jpg',
+  },
+  'Letrero, alcohol y tu carpeta': {
+    privado: 'lecciones/regla-13-letrero-alcohol-y-tu-carpeta.mp4',
+    portadaPrivada: 'lecciones/regla-13-letrero-alcohol-y-tu-carpeta.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
