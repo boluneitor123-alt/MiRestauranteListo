@@ -158,14 +158,14 @@ export function Ruta({
   // ── Etapas y lista completa: las dos vistas sin módulo abierto ──────────
   if (!current) {
     return (
-      <div className="mrl-measure" data-sonidos style={{ padding: lista ? '18px 20px' : '12px 12px' }}>
+      <div className="mrl-measure" data-sonidos style={{ padding: lista ? '18px 20px' : '8px 12px 12px' }}>
         <Chrome
           initial={(state.profile.name || 'T').trim().slice(0, 1).toUpperCase()}
           hasAlerts={hasAlerts}
           onOpenAlerts={onOpenAlerts}
           onOpenProfile={onOpenProfile}
         />
-        <div style={{ height: lista ? 18 : 10 }} />
+        <div style={{ height: lista ? 18 : 6 }} />
         {resumen ? (
           <ResumenDeAvance progress={progress} done={state.done} respuestas={state.respuestas} onClose={() => setResumen(false)} />
         ) : null}

@@ -1038,14 +1038,14 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 
 /* ── Mi ruta en tres mundos, al estilo Duolingo, sin scroll ─────────────── */
 /* Cada mundo cabe en una pantalla; se cambia de página con pestañas, flechas o deslizando. */
-.mu { display: flex; flex-direction: column; gap: 8px; font-family: var(--font-body); color: #1a1815; touch-action: pan-y; }
+.mu { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-body); color: #1a1815; touch-action: pan-y; }
 .mu-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.mu-tab { min-height: 48px; border-radius: 14px; border: 2px solid #e7e1d6; background: #fff; display: grid; place-content: center; gap: 0; cursor: pointer; font-family: inherit; color: #1a1815; padding: 3px; box-shadow: 0 3px 0 #e7e1d6; }
+.mu-tab { min-height: 44px; border-radius: 14px; border: 2px solid #e7e1d6; background: #fff; display: grid; place-content: center; gap: 0; cursor: pointer; font-family: inherit; color: #1a1815; padding: 3px; box-shadow: 0 3px 0 #e7e1d6; }
 .mu-tab b { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
 .mu-tab span { font-size: 11px; color: #6b645a; font-weight: 700; line-height: 1.2; }
 .mu-tab[aria-current='page'] { background: #1a1815; border-color: #1a1815; color: #fff; box-shadow: 0 3px 0 #000; }
 .mu-tab[aria-current='page'] span { color: #F5A623; }
-.mu-pagina { display: flex; flex-direction: column; gap: 8px; animation: muEntra .28s ease both; }
+.mu-pagina { display: flex; flex-direction: column; gap: 6px; animation: muEntra .28s ease both; }
 .mu-pagina[data-sentido='izq'] { animation-name: muEntraIzq; }
 @keyframes muEntra { from { opacity: 0; transform: translateX(28px); } }
 @keyframes muEntraIzq { from { opacity: 0; transform: translateX(-28px); } }
@@ -1061,15 +1061,15 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .mu-titulo h2 { margin: 0; font-family: var(--font-heading); font-size: 19px; letter-spacing: -.01em; }
 .mu-titulo small { font-size: 12px; font-weight: 800; color: #6b645a; flex: none; }
 .mu-portada[hidden] { display: none; }
-.mu-zonas { display: flex; flex-direction: column; gap: 6px; }
-.mu-zona { background: #fff; border: 2px solid var(--cara); border-radius: 16px; padding: 3px 3px 2px; box-shadow: 0 3px 0 var(--sombra); }
+.mu-zonas { display: flex; flex-direction: column; gap: 5px; }
+.mu-zona { background: #fff; border: 2px solid var(--cara); border-radius: 14px; padding: 2px 3px 1px; box-shadow: 0 3px 0 var(--sombra); }
 .mu-zona[data-base='si'] { background: color-mix(in srgb, var(--cara) 14%, #fff); }
 .mu-zona[data-omitido='si'] { opacity: .5; }
-.mu-zona-nom { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 800; line-height: 16px; color: var(--sombra); padding: 0 6px; }
+.mu-zona-nom { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; line-height: 14px; color: var(--sombra); padding: 0 6px; }
 .mu-zona-nom span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mu-zona-nom small { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; }
 .mu-zona-nom b { flex: none; font-size: 11.5px; }
-.mu-zona[data-base='si'] .mu-zona-nom { font-size: 14px; line-height: 18px; }
+.mu-zona[data-base='si'] .mu-zona-nom { font-size: 14px; line-height: 17px; }
 .mu-fila { display: flex; align-items: center; gap: 4px; }
 .mu-zona-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; border: none; background: transparent; padding: 0; cursor: pointer; margin-bottom: 4px; }
 .mu-zona-ico img { width: 100%; height: 100%; object-fit: contain; }

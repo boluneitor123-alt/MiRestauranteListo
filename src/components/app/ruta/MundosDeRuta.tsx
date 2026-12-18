@@ -75,10 +75,10 @@ export function MundosDeRuta({
       const titulo = el.querySelector('.mu-titulo') as HTMLElement | null;
       const visible = !!portada && !portada.hidden;
       // Lo que mediría la página con la portada puesta.
-      const altoPortada = Math.min(150, Math.max(70, window.innerHeight * 0.13)) + 8;
+      const altoPortada = Math.min(150, Math.max(70, window.innerHeight * 0.13)) + 6;
       const conPortada = visible
         ? el.getBoundingClientRect().bottom
-        : el.getBoundingClientRect().bottom + altoPortada - (titulo ? titulo.offsetHeight + 8 : 0);
+        : el.getBoundingClientRect().bottom + altoPortada - (titulo ? titulo.offsetHeight + 6 : 0);
       setSinPortada(conPortada > limite);
     };
     medir();
