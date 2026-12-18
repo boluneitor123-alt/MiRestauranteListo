@@ -1295,3 +1295,16 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
   .lg-panel-abajo b { font-size: 12.5px; }
   .lg-reto b { font-size: 11.5px; }
 }
+@media (max-height: 680px) {
+  .lg, .mn { gap: 6px; }
+  .lg-cab h1, .mn-h1 { font-size: 22px; }
+  .lg-guia { width: 54px; }
+  .lg-nivel { font-size: 22px; }
+  .lg-reto { min-height: 54px; }
+  .lg-reto img { width: 26px; height: 26px; }
+  .lg-continuar { min-height: 44px; font-size: 16px; }
+  .mn-panel { min-height: 76px; }
+  .mn-panel-guia { width: 72px; height: 72px; }
+  .mn-tarjeta img { width: 42px; height: 42px; }
+  .mn-ancha img { width: 64px; height: 54px; }
+}
