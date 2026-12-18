@@ -17,6 +17,7 @@ import { sePuedeGuardarOtro } from '@/domain/access';
 import { SoloLectura } from './SoloLectura';
 import { OfflineGate, Paywall, ValidandoAcceso } from './screens/Gates';
 import { Tour } from './screens/Tour';
+import { RecorridoGuiado, RECORRIDO_VISTO } from './RecorridoGuiado';
 import { Celebration, type CelebrationState } from './ruta/Celebration';
 import { InstallSheet, shouldShowInstallSheet } from './screens/InstallSheet';
 import { Ruta } from './tabs/Ruta';
@@ -94,6 +95,7 @@ export function App() {
   const [openTaskKey, setOpenTaskKey] = useState<string | null>(null);
   const [costView, setCostView] = useState<CostView>('platillos');
   const [celebration, setCelebration] = useState<CelebrationState | null>(null);
+  const [recorrido, setRecorrido] = useState(false);
   /**
    * La hoja de instalación se MARCA al terminar de crear la cuenta pero se
    * MUESTRA cuando el usuario llega al tablero, no en medio del onboarding.
@@ -285,6 +287,28 @@ export function App() {
   const hasAlerts = diagnosis.recommendations.some((r) => r.severity === 'alta');
 
   const scrollTop = () => scrollRef.current?.scrollTo({ top: 0 });
+
+  /** Abre el recorrido guiado sobre Mi ruta, donde están los mundos que explica. */
+  const abrirRecorrido = () => {
+    setTab('ruta');
+    setModuleId(null);
+    setOpenTaskKey(null);
+    setSubScreen(null);
+    scrollTop();
+    setRecorrido(true);
+  };
+  // La primera vez que se entra a la app, el recorrido sale solo.
+  useEffect(() => {
+    if (screen !== 'app' || !accessReady || recorrido) return;
+    let visto = true;
+    try {
+      visto = !!window.localStorage.getItem(RECORRIDO_VISTO);
+    } catch {
+      visto = true;
+    }
+    if (!visto) abrirRecorrido();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen, accessReady]);
   /** Los cursos (certificaciones) viven en su propia pestaña, aparte de Mi ruta. */
   const esCurso = (id: string | null | undefined) => !!id && !!ROUTE_MODULES.find((m) => m.id === id)?.course;
 
@@ -617,6 +641,7 @@ export function App() {
             }}
             onOpenNumeros={(view) => go({ tab: 'numeros', view })}
             onFormato={(formato) => update((s) => ({ ...s, settings: { ...s.settings, formato } }))}
+            onRecorrido={abrirRecorrido}
             onCertificar={(id, cert) => update((s) => ({ ...s, certificados: { ...s.certificados, [id]: cert } }))}
           />
         );
@@ -900,6 +925,8 @@ export function App() {
       {screen === 'app' && shouldShowInstallSheet(platform, installPending) ? (
         <InstallSheet platform={platform} onClose={() => setInstallPending(false)} onFlash={flash} />
       ) : null}
+
+      {recorrido && screen === 'app' ? <RecorridoGuiado onTerminar={() => setRecorrido(false)} /> : null}
 
       {celebration ? (
         <Celebration

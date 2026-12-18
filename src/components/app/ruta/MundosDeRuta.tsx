@@ -184,7 +184,7 @@ export function MundosDeRuta({
                     const e = mod.skipped ? 'na' : estadoDe(t);
                     const abierto = e === 'hecho' || e === 'actual';
                     return (
-                      <span key={t.key} className="mu-nivel">
+                      <span key={t.key} className="mu-nivel" data-estado={e}>
                         {/* El nombre sólo se ve en las lecciones ya desbloqueadas. */}
                         {abierto ? <span className="mu-nivel-nom" aria-hidden>{NOMBRES_CORTOS[t.title] ?? t.title}</span> : null}
                       <button

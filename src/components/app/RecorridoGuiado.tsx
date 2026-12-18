@@ -1,0 +1,157 @@
+'use client';
+
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+
+/**
+ * Recorrido guiado de la app, al estilo de los tutoriales de Duolingo.
+ *
+ * Un guía (el emprendedor de las portadas, ilustrado por ChatGPT) explica en
+ * pocos pasos las tres herramientas: Mi ruta, Certificaciones y Mis números.
+ * Cada paso ilumina la parte de la pantalla de la que habla; lo demás se
+ * oscurece. Se ve solo una vez; después se puede repetir desde Mi ruta.
+ */
+
+export const RECORRIDO_VISTO = 'mrl.recorrido.v1';
+
+type Pose = 'saluda' | 'abajo' | 'estrella' | 'festeja';
+
+interface Paso {
+  /** Lo que se ilumina; sin él, la tarjeta va al centro. */
+  objetivo?: string;
+  pose: Pose;
+  titulo: string;
+  texto: string;
+}
+
+const PASOS: Paso[] = [
+  {
+    pose: 'saluda',
+    titulo: '¡Bienvenido a MiRestauranteListo!',
+    texto: 'Te enseño en un minuto cómo usar la app para abrir tu restaurante paso a paso.',
+  },
+  {
+    objetivo: '.mu-tabs',
+    pose: 'abajo',
+    titulo: 'Tu ruta tiene 3 mundos',
+    texto: 'Define tu idea, construye tu negocio y abre tu restaurante. Cambia de mundo aquí o deslizando el dedo a los lados.',
+  },
+  {
+    objetivo: '.mu-nodo[data-estado="actual"]',
+    pose: 'estrella',
+    titulo: 'Cada círculo es una lección',
+    texto: 'La estrella es la que sigue: tócala para empezar. Las que termines se pintan de verde.',
+  },
+  {
+    objetivo: '.mrl-nav [data-herramienta="ruta"]',
+    pose: 'abajo',
+    titulo: 'Mi ruta',
+    texto: 'Tu camino completo para abrir, de la idea al primer mes. Aquí siempre ves dónde vas.',
+  },
+  {
+    objetivo: '.mrl-nav [data-herramienta="cursos"]',
+    pose: 'abajo',
+    titulo: 'Certificaciones',
+    texto: 'Cursos para dominar temas clave de tu restaurante. Al terminar cada uno te llevas tu constancia.',
+  },
+  {
+    objetivo: '.mrl-nav [data-herramienta="numeros"]',
+    pose: 'abajo',
+    titulo: 'Mis números',
+    texto: 'Tu inversión, tus gastos y el precio de tus platillos, con calculadoras hechas para restaurantes.',
+  },
+  {
+    objetivo: '.mu-resumen',
+    pose: 'estrella',
+    titulo: 'Tu documento para socios',
+    texto: 'Lo que escribes en cada lección se va juntando aquí, listo para presentarlo en PDF.',
+  },
+  {
+    pose: 'festeja',
+    titulo: '¡Listo, a darle!',
+    texto: 'Empieza por la estrella de tu primera lección. Vas a ir viendo tu avance mundo por mundo.',
+  },
+];
+
+type Caja = { top: number; left: number; width: number; height: number };
+
+export function RecorridoGuiado({ onTerminar }: { onTerminar: () => void }) {
+  const [i, setI] = useState(0);
+  const [caja, setCaja] = useState<Caja | null>(null);
+  const paso = PASOS[i];
+
+  const medir = useCallback(() => {
+    if (!paso.objetivo) return setCaja(null);
+    const el = document.querySelector(paso.objetivo) as HTMLElement | null;
+    if (!el) return setCaja(null);
+    const r = el.getBoundingClientRect();
+    if (!r.width) return setCaja(null);
+    setCaja({ top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12 });
+  }, [paso]);
+
+  useLayoutEffect(() => {
+    const el = paso.objetivo ? (document.querySelector(paso.objetivo) as HTMLElement | null) : null;
+    el?.scrollIntoView({ block: 'center', behavior: 'auto' });
+    medir();
+  }, [paso, medir]);
+
+  useEffect(() => {
+    window.addEventListener('resize', medir);
+    window.addEventListener('scroll', medir, true);
+    return () => {
+      window.removeEventListener('resize', medir);
+      window.removeEventListener('scroll', medir, true);
+    };
+  }, [medir]);
+
+  const terminar = () => {
+    try {
+      window.localStorage.setItem(RECORRIDO_VISTO, '1');
+    } catch {
+      // Sin almacenamiento, el recorrido simplemente podrá volver a salir.
+    }
+    onTerminar();
+  };
+  const ultimo = i === PASOS.length - 1;
+
+  // La tarjeta va arriba del objetivo si éste está en la mitad de abajo; si no, abajo.
+  const alto = typeof window === 'undefined' ? 800 : window.innerHeight;
+  const arriba = caja ? caja.top + caja.height / 2 > alto / 2 : false;
+  const posTarjeta: React.CSSProperties = !caja
+    ? { top: '50%', transform: 'translate(-50%, -50%)' }
+    : arriba
+      ? { bottom: Math.max(12, alto - caja.top + 12) }
+      : { top: caja.top + caja.height + 12 };
+
+  return (
+    <div className="rg" role="dialog" aria-modal="true" aria-label="Recorrido de la app">
+      {caja ? (
+        <div className="rg-luz" style={{ top: caja.top, left: caja.left, width: caja.width, height: caja.height }} aria-hidden />
+      ) : (
+        <div className="rg-velo" aria-hidden />
+      )}
+      <div className="rg-tarjeta" key={i} style={posTarjeta}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/recorrido/guia-${paso.pose}.webp`} alt="" className="rg-guia" />
+        <div className="rg-txt">
+          <h2>{paso.titulo}</h2>
+          <p>{paso.texto}</p>
+        </div>
+        <div className="rg-pie">
+          <span className="rg-puntos" aria-label={`Paso ${i + 1} de ${PASOS.length}`}>
+            {PASOS.map((_, k) => (
+              <i key={k} data-on={k === i ? 'si' : undefined} />
+            ))}
+          </span>
+          {!ultimo ? (
+            <button type="button" className="rg-saltar" onClick={terminar}>
+              Saltar
+            </button>
+          ) : null}
+          <button type="button" className="rg-sig" onClick={() => (ultimo ? terminar() : setI(i + 1))}>
+            {ultimo ? '¡A darle!' : i === 0 ? 'Empezar' : 'Siguiente'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

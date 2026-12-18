@@ -1088,9 +1088,11 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .mu-nivel { display: flex; flex-direction: column; align-items: center; width: 44px; flex: none; }
 .mu-nivel-nom { width: 46px; margin: 0 0 3px; text-align: center; font-size: 8.5px; line-height: 10px; font-weight: 800; letter-spacing: -.02em; color: var(--sombra); overflow-wrap: normal; hyphens: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .mu-niveles[data-nombres='si'] { min-height: 74px; }
+.mu-nivel[data-estado='hecho'] .mu-nivel-nom { color: #23964B; }
 .mu-nodo { flex: none; width: 44px; height: 44px; border-radius: 50%; border: none; display: grid; place-items: center; cursor: pointer; background: #e5e0d8; box-shadow: 0 4px 0 #c9c2b6; color: #a9a196; transition: transform .1s; margin-bottom: 4px; position: relative; }
 .mu-nodo[data-alto='si'] { transform: translateY(-2px); }
-.mu-nodo[data-estado='hecho'] { background: var(--cara); box-shadow: 0 4px 0 var(--sombra); color: #fff; }
+/* Lección terminada: verde de "lo lograste", igual en todas las zonas. */
+.mu-nodo[data-estado='hecho'] { background: #3CC46B; box-shadow: 0 4px 0 #23964B; color: #fff; }
 .mu-nodo[data-estado='actual'] { background: var(--cara); box-shadow: 0 4px 0 var(--sombra), 0 0 0 3px #fff, 0 0 0 6px var(--cara); color: #fff; animation: muLate 1.6s ease-in-out infinite; }
 .mu-nodo[data-estado='na'] { opacity: .45; }
 .mu-nodo:active { transform: translateY(3px); box-shadow: none; }
@@ -1152,3 +1154,22 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
   .rd-impresion .rd-seccion { break-before: page; }
   .rd-impresion .rd-sec-titulo, .rd-impresion .rd-mod-nom, .rd-impresion .rd-qa h4 { break-after: avoid; }
 }
+
+/* ── Recorrido guiado (estilo tutorial de Duolingo) ─────────────────────── */
+.rg { position: fixed; inset: 0; z-index: 80; }
+.rg-velo { position: absolute; inset: 0; background: rgba(26, 24, 21, .62); }
+.rg-luz { position: fixed; border-radius: 18px; box-shadow: 0 0 0 4px #F5A623, 0 0 0 9999px rgba(26, 24, 21, .62); transition: all .3s ease; pointer-events: none; }
+.rg-tarjeta { position: fixed; left: 50%; translate: -50% 0; width: min(360px, calc(100vw - 24px)); background: #FBF8F3; border-radius: 22px; padding: 14px 16px 14px; box-shadow: 0 6px 0 #e2d9cb, 0 18px 40px rgba(0,0,0,.3); display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 12px; align-items: center; animation: rgEntra .28s ease both; font-family: var(--font-body); color: #1a1815; }
+.rg-tarjeta[style*='50%'] { translate: none; }
+@keyframes rgEntra { from { opacity: 0; scale: .94; } }
+@media (prefers-reduced-motion: reduce) { .rg-tarjeta { animation: none; } .rg-luz { transition: none; } }
+.rg-guia { width: 92px; height: 92px; object-fit: contain; border-radius: 16px; }
+.rg-txt h2 { margin: 0; font-family: var(--font-heading); font-size: 18px; line-height: 1.15; letter-spacing: -.01em; }
+.rg-txt p { margin: 5px 0 0; font-size: 14px; line-height: 1.4; color: #4b463f; }
+.rg-pie { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.rg-puntos { display: flex; gap: 5px; flex: 1; }
+.rg-puntos i { width: 7px; height: 7px; border-radius: 50%; background: #ddd5c8; }
+.rg-puntos i[data-on='si'] { width: 18px; border-radius: 99px; background: #F5A623; }
+.rg-saltar { min-height: 44px; padding: 0 12px; border: none; background: none; color: #6b645a; font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.rg-sig { min-height: 44px; padding: 0 20px; border: none; border-radius: 14px; background: #3CC46B; box-shadow: 0 4px 0 #23964B; color: #fff; font-family: inherit; font-weight: 900; font-size: 15px; text-transform: uppercase; letter-spacing: .03em; cursor: pointer; }
+.rg-sig:active { translate: 0 3px; box-shadow: none; }

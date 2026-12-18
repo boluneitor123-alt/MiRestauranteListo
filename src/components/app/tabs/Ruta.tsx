@@ -72,6 +72,7 @@ export function Ruta({
   onOpenNumeros,
   onFormato,
   onCertificar,
+  onRecorrido,
 }: {
   state: ProjectState;
   level: AccessLevel;
@@ -104,6 +105,8 @@ export function Ruta({
   onFormato: (formato: string) => void;
   /** Guarda una certificación aprobada. */
   onCertificar: (cursoId: string, cert: Certificado) => void;
+  /** Vuelve a mostrar el recorrido guiado. */
+  onRecorrido: () => void;
 }) {
   const [skipFlow, setSkipFlow] = useState<SkipFlow>(null);
   const [showForm, setShowForm] = useState(formOpen);
@@ -197,8 +200,11 @@ export function Ruta({
               }}
             />
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
-              <button type="button" className="v3-link" onClick={() => setResumen(true)}>
+              <button type="button" className="v3-link mu-resumen" onClick={() => setResumen(true)}>
                 Resumen de mi avance
+              </button>
+              <button type="button" className="v3-link" onClick={onRecorrido}>
+                Ver recorrido de la app
               </button>
 
             </div>
