@@ -1183,15 +1183,15 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .lg { font-family: var(--font-body); color: #1a1815; display: flex; flex-direction: column; gap: clamp(7px, 1.4vh, 14px); }
 .lg-cab { text-align: center; margin-top: 4px; }
 .lg-cab h1 { margin: 0; font-family: var(--font-heading); font-size: clamp(24px, 3.6vh, 34px); font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
-.lg-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 4px; background: #E6F3FD; border: 1.5px solid #C4E2F8; border-radius: 16px; padding: 8px 6px 7px; color: #1F5F96; }
-.lg-banner span { display: inline-flex; align-items: center; gap: 3px; font-size: clamp(10.5px, 3vw, 12.5px); font-weight: 800; white-space: nowrap; }
-.lg-banner img { width: 20px; height: 20px; object-fit: contain; }
+.lg-banner { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 2px 2px; background: #E6F3FD; border: 1.5px solid #C4E2F8; border-radius: 16px; padding: 6px 6px 5px; color: #1F5F96; }
+.lg-banner span { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: clamp(10.5px, 2.9vw, 12.5px); font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.lg-banner img { width: clamp(18px, 3vh, 24px); height: clamp(18px, 3vh, 24px); object-fit: contain; }
 .lg-banner i { font-style: normal; font-weight: 900; opacity: .5; }
-.lg-banner small { flex-basis: 100%; text-align: center; font-size: 11.5px; font-weight: 600; color: #4b6f8e; }
+.lg-banner small { grid-column: 1 / -1; text-align: center; font-size: 11px; font-weight: 600; color: #4b6f8e; }
 .lg-panel { background: linear-gradient(160deg, #2C8BE0, #1D5FC4); border-radius: 22px; color: #fff; padding: clamp(8px, 1.4vh, 14px) 14px clamp(8px, 1.2vh, 12px); box-shadow: 0 5px 0 #17469A; }
 .lg-panel-arriba { display: flex; align-items: center; gap: 10px; }
-.lg-guia { width: clamp(76px, 13vh, 130px); aspect-ratio: 1; object-fit: contain; flex: none; }
-.lg-panel-datos { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.lg-guia { width: clamp(60px, 11vh, 130px); aspect-ratio: 1; object-fit: contain; flex: none; }
+.lg-panel-datos { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(3px, .7vh, 6px); text-align: center; }
 .lg-nivel { font-family: var(--font-heading); font-size: clamp(24px, 4vh, 38px); font-weight: 900; line-height: 1; letter-spacing: -.02em; }
 .lg-racha { display: inline-flex; align-items: center; gap: 6px; background: #FF8A1F; border-radius: 99px; padding: 4px 12px 4px 6px; font-weight: 800; font-size: 13.5px; box-shadow: 0 2px 0 #C85F00; }
 .lg-racha img { width: 22px; height: 22px; object-fit: contain; }
@@ -1206,9 +1206,9 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .lg-panel-abajo i { width: 1.5px; align-self: stretch; background: rgba(255,255,255,.3); }
 .lg-retos-t { margin: 0; font-family: var(--font-heading); font-size: clamp(19px, 2.9vh, 24px); font-weight: 900; letter-spacing: -.01em; line-height: 1.1; }
 .lg-retos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.lg-reto { position: relative; min-height: clamp(72px, 11.5vh, 96px); border: none; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px; cursor: pointer; font-family: inherit; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
+.lg-reto { position: relative; min-height: clamp(60px, 9.6vh, 96px); border: none; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: clamp(4px, .9vh, 8px) 4px; cursor: pointer; font-family: inherit; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
 .lg-reto:active { translate: 0 3px; box-shadow: none; }
-.lg-reto img { width: clamp(32px, 5.5vh, 44px); height: clamp(32px, 5.5vh, 44px); object-fit: contain; }
+.lg-reto img { width: clamp(28px, 4.8vh, 44px); height: clamp(28px, 4.8vh, 44px); object-fit: contain; }
 .lg-reto b { font-size: 12.5px; font-weight: 900; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 .lg-reto small { font-size: 12.5px; font-weight: 800; }
 .lg-reto[data-estado='cerrado'] img { filter: grayscale(.5); opacity: .8; }
@@ -1285,3 +1285,13 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .mn-fila b { font-size: 15px; font-weight: 900; }
 .mn-fila svg { color: #2FAE7A; flex: none; }
 .mn-pagina { gap: 6px; padding: 8px 16px 12px; }
+@media (max-height: 760px) {
+  .lg-racha { font-size: 12.5px; padding: 2px 10px 2px 4px; }
+  .lg-racha img { width: 18px; height: 18px; }
+  .lg-xp { height: 11px; }
+  .lg-panel-datos small { font-size: 12px; }
+  .lg-panel-abajo > span { grid-template-columns: 28px minmax(0, 1fr); }
+  .lg-panel-abajo img { width: 28px; height: 28px; }
+  .lg-panel-abajo b { font-size: 12.5px; }
+  .lg-reto b { font-size: 11.5px; }
+}
