@@ -540,6 +540,34 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/regla-13-letrero-alcohol-y-tu-carpeta.mp4',
     portadaPrivada: 'lecciones/regla-13-letrero-alcohol-y-tu-carpeta.jpg',
   },
+  'Tu flujo de los primeros 3 meses': {
+    privado: 'lecciones/finanzas-01-tu-flujo-de-los-primeros-3-meses.mp4',
+    portadaPrivada: 'lecciones/finanzas-01-tu-flujo-de-los-primeros-3-meses.jpg',
+  },
+  'Tu colchón: cuántos meses aguantas': {
+    privado: 'lecciones/finanzas-02-tu-colchon-cuantos-meses-aguantas.mp4',
+    portadaPrivada: 'lecciones/finanzas-02-tu-colchon-cuantos-meses-aguantas.jpg',
+  },
+  'Lee tu punto de equilibrio como dueño': {
+    privado: 'lecciones/finanzas-03-lee-tu-punto-de-equilibrio-como-dueno.mp4',
+    portadaPrivada: 'lecciones/finanzas-03-lee-tu-punto-de-equilibrio-como-dueno.jpg',
+  },
+  'Cuándo sí y cuándo no pedir prestado': {
+    privado: 'lecciones/finanzas-04-cuando-si-y-cuando-no-pedir-prestado.mp4',
+    portadaPrivada: 'lecciones/finanzas-04-cuando-si-y-cuando-no-pedir-prestado.jpg',
+  },
+  'Compara créditos sin perderte': {
+    privado: 'lecciones/finanzas-05-compara-creditos-sin-perderte.mp4',
+    portadaPrivada: 'lecciones/finanzas-05-compara-creditos-sin-perderte.jpg',
+  },
+  'Págate a ti sin quebrar el negocio': {
+    privado: 'lecciones/finanzas-06-pagate-a-ti-sin-quebrar-el-negocio.mp4',
+    portadaPrivada: 'lecciones/finanzas-06-pagate-a-ti-sin-quebrar-el-negocio.jpg',
+  },
+  'Revisa tus números cada mes': {
+    privado: 'lecciones/finanzas-07-revisa-tus-numeros-cada-mes.mp4',
+    portadaPrivada: 'lecciones/finanzas-07-revisa-tus-numeros-cada-mes.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
