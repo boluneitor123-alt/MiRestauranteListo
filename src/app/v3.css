@@ -1117,8 +1117,8 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .mu-aqui { position: absolute; left: 50%; bottom: -10px; translate: -50% 0; background: #F08A3C; color: #fff; font-size: 10.5px; font-weight: 900; padding: 1px 8px; border-radius: 99px; white-space: nowrap; box-shadow: 0 2px 0 #C2631C; }
 .mu-seguir { min-height: 48px; border: none; border-radius: 16px; background: linear-gradient(180deg, #FFB23F, #F59A1B); box-shadow: 0 4px 0 #C97F0A; color: #1a1815; font-family: inherit; font-weight: 900; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; margin-top: 4px; }
 .mu-seguir:active { translate: 0 3px; box-shadow: none; }
-.mu-pie { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-.mu-pie .v3-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.mu-pie { display: flex; justify-content: space-between; gap: 6px; margin-top: 2px; }
+.mu-pie .v3-link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-size: clamp(12.5px, 3.6vw, 15px); white-space: nowrap; }
 /* Pantalla chica: la fase abierta va en una sola fila, sin botón. */
 .mu[data-apretado='2'] .mu-zona-cab { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
 .mu[data-apretado='2'] .mu-zona-ico { width: 32px; height: 32px; }

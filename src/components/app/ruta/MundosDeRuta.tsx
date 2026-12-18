@@ -108,9 +108,12 @@ export function MundosDeRuta({
   // 0: todo; 1: sin portada; 2: sin portada y la fase abierta en una fila.
   const [apretado, setApretado] = useState(0);
 
+  // Se vuelve a medir desde cero al cambiar de etapa o de fase, al cambiar el
+  // tamaño de la pantalla y cuando ya cargó todo (la barra de abajo y las imágenes).
+  const [medida, setMedida] = useState(0);
   useLayoutEffect(() => {
     setApretado(0);
-  }, [mi, abierta]);
+  }, [mi, abierta, medida]);
 
   // ¿Cabe sobre la barra de abajo? Si no, se aprieta un paso más (antes de pintar).
   useLayoutEffect(() => {
@@ -122,9 +125,15 @@ export function MundosDeRuta({
   });
 
   useLayoutEffect(() => {
-    const otra = () => setApretado(0);
+    const otra = () => setMedida((n) => n + 1);
     window.addEventListener('resize', otra);
-    return () => window.removeEventListener('resize', otra);
+    window.addEventListener('load', otra);
+    const tiempos = [250, 900].map((ms) => window.setTimeout(otra, ms));
+    return () => {
+      window.removeEventListener('resize', otra);
+      window.removeEventListener('load', otra);
+      tiempos.forEach((t) => window.clearTimeout(t));
+    };
   }, []);
 
   const irA = (i: number) => {
