@@ -174,7 +174,7 @@ export function Ruta({
         />
         <div style={{ height: lista ? 18 : 6 }} />
         {resumen ? (
-          <ResumenDeAvance progress={progress} done={state.done} respuestas={state.respuestas} onClose={() => setResumen(false)} />
+          <ResumenDeAvance progress={progress} state={state} level={level} onOpenPaywall={onOpenPaywall} onClose={() => setResumen(false)} />
         ) : null}
         {lista ? (
           <ListaModulos
