@@ -1,0 +1,200 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Lock, Star } from 'lucide-react';
+import { ETAPAS } from '@/content/route';
+import type { ModuleProgress, ProjectProgress, RouteTask } from '@/domain/progress';
+import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
+
+/**
+ * Mi ruta en tres mundos, al estilo de Duolingo, sin scroll.
+ *
+ * Cada mundo (una etapa de `ETAPAS`) cabe completo en una pantalla y se cambia
+ * de página, no se baja: con las pestañas de arriba, con las flechas o
+ * deslizando el dedo. Dentro, cada módulo es una zona —la primera, la base
+ * del mundo, va más grande— y sus lecciones son botones redondos en fila.
+ *
+ * Nada se teclea: mundos, zonas, niveles y avance salen de `ETAPAS` y del
+ * progreso real.
+ */
+
+/** Cara y sombra de cada zona, en el orden en que aparecen en el mundo. */
+const BANDAS: Array<[string, string]> = [
+  ['#F5A623', '#C97F0A'],
+  ['#3FA9E6', '#2681B6'],
+  ['#EF6F86', '#C24A61'],
+  ['#43B98C', '#2B8E68'],
+  ['#8E6FE0', '#6A4DB8'],
+  ['#F08A3C', '#C2631C'],
+];
+
+type EstadoNivel = 'hecho' | 'actual' | 'pendiente' | 'na';
+
+export function MundosDeRuta({
+  progress,
+  level,
+  done,
+  onSelectModule,
+  onOpenLesson,
+  onContinuar,
+}: {
+  progress: ProjectProgress;
+  level: AccessLevel;
+  /** Lecciones hechas, por clave. */
+  done: Readonly<Record<string, boolean>>;
+  onSelectModule: (id: string) => void;
+  onOpenLesson: (moduleId: string, key: string) => void;
+  onContinuar: () => void;
+}) {
+  const porId = new Map(progress.modules.map((m) => [m.id, m]));
+  const mundos = ETAPAS.map((e) => ({
+    ...e,
+    modulos: e.mods.map((id) => porId.get(id)).filter((m): m is ModuleProgress => !!m),
+  }));
+
+  // Abre en el mundo donde va la persona; con todo hecho, en el último.
+  const dondeVa = progress.nextTask
+    ? Math.max(0, mundos.findIndex((m) => m.modulos.some((x) => x.id === progress.nextTask?.moduleId)))
+    : mundos.length - 1;
+  const [mi, setMi] = useState(dondeVa);
+  const [sentido, setSentido] = useState<'izq' | 'der'>('der');
+  const toque = useRef<{ x: number; y: number } | null>(null);
+
+  const irA = (i: number) => {
+    if (i < 0 || i >= mundos.length || i === mi) return;
+    setSentido(i > mi ? 'der' : 'izq');
+    setMi(i);
+  };
+
+  const mundo = mundos[mi];
+  if (!mundo) return null;
+
+  const total = mundo.modulos.reduce((a, m) => a + (m.skipped ? 0 : m.total), 0);
+  const hechos = mundo.modulos.reduce((a, m) => a + (m.skipped ? 0 : m.done), 0);
+  const siguiente = progress.nextTask?.key;
+
+  const estadoDe = (t: RouteTask): EstadoNivel => {
+    if (t.fueraDeFormato) return 'na';
+    if (done[t.key]) return 'hecho';
+    if (t.key === siguiente) return 'actual';
+    return 'pendiente';
+  };
+
+  return (
+    <div
+      className="mu"
+      onTouchStart={(e) => {
+        toque.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }}
+      onTouchEnd={(e) => {
+        const t = toque.current;
+        toque.current = null;
+        if (!t) return;
+        const dx = e.changedTouches[0].clientX - t.x;
+        const dy = e.changedTouches[0].clientY - t.y;
+        // Deslizar a los lados cambia de mundo; un toque o un gesto vertical, no.
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) irA(mi + (dx < 0 ? 1 : -1));
+      }}
+    >
+      <h1 className="sr-only">Mi ruta del restaurante</h1>
+
+      <nav className="mu-tabs" aria-label="Mundos">
+        {mundos.map((m, i) => (
+          <button key={m.id} type="button" className="mu-tab" aria-current={i === mi ? 'page' : undefined} onClick={() => irA(i)}>
+            <b>Mundo {m.n}</b>
+            <span>{m.titulo.split(' ')[0]}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="mu-pagina" key={mundo.id} data-sentido={sentido}>
+        <section className="mu-portada">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/ruta/mundo-${mundo.id}.webp`} alt="" className="mu-portada-img" />
+          <div className="mu-portada-txt">
+            <h2>{mundo.titulo}</h2>
+            <span className="mu-barra" aria-hidden>
+              <span style={{ width: `${total ? Math.round((hechos / total) * 100) : 0}%` }} />
+            </span>
+            <small role="status">
+              {hechos} de {total} niveles
+            </small>
+          </div>
+        </section>
+
+        <div className="mu-zonas">
+          {mundo.modulos.map((mod, zi) => {
+            const [cara, sombra] = BANDAS[zi % BANDAS.length];
+            const cerrado = alcanceDeModulo(level, mod.id) === 'cerrado';
+            return (
+              <section
+                key={mod.id}
+                className="mu-zona"
+                data-base={zi === 0 ? 'si' : undefined}
+                data-omitido={mod.skipped ? 'si' : undefined}
+                style={{ ['--cara' as string]: cara, ['--sombra' as string]: sombra }}
+              >
+                <button type="button" className="mu-zona-cab" onClick={() => onSelectModule(mod.id)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/ruta/mod-${mod.id}.webp`} alt="" aria-hidden />
+                  <span className="mu-zona-nom">
+                    {zi === 0 ? <small>Base del mundo</small> : null}
+                    {mod.name}
+                  </span>
+                  <span className="mu-zona-cuenta">
+                    {mod.skipped ? 'omitido' : `${mod.done}/${mod.total}`}
+                    <ChevronRight size={15} strokeWidth={3} aria-hidden />
+                  </span>
+                </button>
+                <div className="mu-niveles">
+                  {mod.tasks.map((t, ti) => {
+                    const e = mod.skipped ? 'na' : estadoDe(t);
+                    return (
+                      <button
+                        key={t.key}
+                        type="button"
+                        className="mu-nodo"
+                        data-estado={e}
+                        data-alto={ti % 2 ? 'si' : undefined}
+                        title={t.title}
+                        onClick={() => onOpenLesson(mod.id, t.key)}
+                        aria-label={`${t.title}${e === 'hecho' ? ', hecha' : e === 'actual' ? ', la que sigue' : ''}${cerrado ? ', se abre con el pago único' : ''}`}
+                      >
+                        {e === 'hecho' ? (
+                          <Check size={20} strokeWidth={3.6} aria-hidden />
+                        ) : e === 'actual' ? (
+                          <Star size={20} fill="currentColor" strokeWidth={0} aria-hidden />
+                        ) : (
+                          <Lock size={15} strokeWidth={3} aria-hidden />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mu-pie">
+        <button type="button" className="mu-flecha" onClick={() => irA(mi - 1)} disabled={mi === 0} aria-label="Mundo anterior">
+          <ChevronLeft size={22} strokeWidth={3} aria-hidden />
+        </button>
+        <button type="button" className="v3-btn mu-continuar" onClick={onContinuar} disabled={!progress.nextTask}>
+          {progress.nextTask ? 'Continuar ruta' : 'Ruta completa'}
+          <ArrowRight size={19} strokeWidth={2.6} aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="mu-flecha"
+          onClick={() => irA(mi + 1)}
+          disabled={mi === mundos.length - 1}
+          aria-label="Mundo siguiente"
+        >
+          <ChevronRight size={22} strokeWidth={3} aria-hidden />
+        </button>
+      </div>
+    </div>
+  );
+}

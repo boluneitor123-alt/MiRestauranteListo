@@ -24,7 +24,7 @@ import type { ProjectState } from '@/domain/projectState';
 import { Button, Card, Field, H, Muted, ProgressBar, RADIUS, Row, text } from '@/components/ui';
 import { Lesson } from '../ruta/Lesson';
 import { precargarLeccion } from '../ruta/useLeccion';
-import { MapaDeRuta } from '../ruta/MapaDeRuta';
+import { MundosDeRuta } from '../ruta/MundosDeRuta';
 import { ListaModulos } from '../ruta/ListaModulos';
 import { ResumenDeAvance } from '../ruta/ResumenDeAvance';
 import { moduleIcon } from '../ruta/moduleIcons';
@@ -179,12 +179,16 @@ export function Ruta({
           />
         ) : (
           <>
-            <MapaDeRuta
+            <MundosDeRuta
               progress={progress}
               level={level}
-              formato={state.settings.formato}
-              onFormato={onFormato}
+              done={state.done}
               onSelectModule={abrirModulo}
+              onOpenLesson={(moduleId, key) => {
+                onSelectModule(moduleId);
+                onOpenTask(key);
+                setLista(false);
+              }}
               onContinuar={() => {
                 const siguiente = progress.nextTask;
                 if (!siguiente) return;
