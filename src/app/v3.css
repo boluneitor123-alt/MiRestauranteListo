@@ -1081,7 +1081,7 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .mu-zona-cab { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 8px; border: none; background: transparent; cursor: pointer; font-family: inherit; color: #1a1815; text-align: left; }
 .mu-zona[data-abierta='si'] .mu-zona-cab { background: color-mix(in srgb, var(--cara) 14%, #fff); border-bottom: 1.5px solid color-mix(in srgb, var(--cara) 35%, #fff); }
 .mu-zona-ico { flex: none; width: 40px; height: 40px; object-fit: contain; }
-.mu-zona-nom { flex: 1; min-width: 0; font-family: var(--font-heading); font-size: 17px; font-weight: 800; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-zona-nom { flex: 1; min-width: 0; font-family: var(--font-heading); font-size: clamp(15px, 4.3vw, 17px); font-weight: 800; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mu-zona-cuenta { flex: none; font-size: 15px; font-weight: 900; color: var(--sombra); padding-left: 10px; border-left: 1.5px solid color-mix(in srgb, var(--cara) 40%, #fff); }
 .mu-zona[data-completo='si'] .mu-zona-cuenta { color: #23964B; border-color: #BFE9CC; }
 .mu-zona-ok { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #3CC46B; color: #fff; display: grid; place-items: center; box-shadow: 0 2px 0 #23964B; }
@@ -1098,6 +1098,7 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .mu-niveles[data-filas='dos'] .mu-nivel:nth-child(6) { grid-column: 1; grid-row: 2; }
 .mu-niveles::before { content: ''; position: absolute; left: 16.6%; right: 16.6%; top: 44px; border-top: 3px dotted color-mix(in srgb, var(--cara) 70%, #fff); }
 .mu-niveles[data-filas='dos']::after { content: ''; position: absolute; left: 16.6%; right: 16.6%; top: 133px; border-top: 3px dotted color-mix(in srgb, var(--cara) 70%, #fff); }
+.mu-niveles[data-filas='dos']:not(:has(.mu-nivel:nth-child(6)))::after { left: 50%; }
 .mu-niveles[data-filas='dos']:not(:has(.mu-nivel:nth-child(5)))::after { display: none; }
 .mu-nivel { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 88px; animation: muNivel .32s cubic-bezier(.2,.8,.3,1.3) both; }
 @keyframes muNivel { from { opacity: 0; transform: translateY(-10px) scale(.7); } }
@@ -1111,14 +1112,15 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 /* Dejada pendiente a propósito: naranja. */
 .mu-nodo[data-estado='pausa'] { background: #F5A623; box-shadow: 0 5px 0 #C97F0A; color: #fff; }
 .mu-nivel[data-estado='pausa'] .mu-nivel-nom { color: #C97F0A; }
-.mu-nivel[data-estado='actual'] .mu-nivel-nom { color: #A87A05; }
+.mu-nivel[data-estado='actual'] .mu-nivel-nom { color: #A87A05; margin-bottom: 7px; }
+.mu-nivel[data-estado='actual'] .mu-nodo { margin-top: -5px; }
 .mu-nodo[data-estado='na'] { opacity: .45; }
 .mu-nodo:active { transform: translateY(3px); box-shadow: none; }
 .mu-aqui { position: absolute; left: 50%; bottom: -10px; translate: -50% 0; background: #F08A3C; color: #fff; font-size: 10.5px; font-weight: 900; padding: 1px 8px; border-radius: 99px; white-space: nowrap; box-shadow: 0 2px 0 #C2631C; }
 .mu-seguir { min-height: 48px; border: none; border-radius: 16px; background: linear-gradient(180deg, #FFB23F, #F59A1B); box-shadow: 0 4px 0 #C97F0A; color: #1a1815; font-family: inherit; font-weight: 900; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; margin-top: 4px; }
 .mu-seguir:active { translate: 0 3px; box-shadow: none; }
-.mu-pie { display: flex; justify-content: space-between; gap: 6px; margin-top: 2px; }
-.mu-pie .v3-link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-size: clamp(12.5px, 3.6vw, 15px); white-space: nowrap; }
+.mu-pie { display: flex; justify-content: space-around; gap: 6px; margin-top: 2px; }
+.mu-pie .v3-link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-size: 14px; white-space: nowrap; }
 /* Pantalla chica: la fase abierta va en una sola fila, sin botón. */
 .mu[data-apretado='2'] .mu-zona-cab { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
 .mu[data-apretado='2'] .mu-zona-ico { width: 32px; height: 32px; }

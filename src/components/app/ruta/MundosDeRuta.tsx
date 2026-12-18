@@ -293,11 +293,11 @@ export function MundosDeRuta({
       <div className="mu-pie">
         <button type="button" className="v3-link mu-resumen" onClick={onResumen}>
           <BarChart3 size={17} strokeWidth={2.4} aria-hidden />
-          Resumen de mi avance
+          Mi avance
         </button>
         <button type="button" className="v3-link" onClick={onRecorrido}>
           <MapIcon size={17} strokeWidth={2.4} aria-hidden />
-          Ver recorrido de la app
+          Recorrido de la app
         </button>
       </div>
     </div>
