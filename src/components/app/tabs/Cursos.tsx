@@ -110,7 +110,7 @@ export function Cursos({
   const elegido = cursos.find((m) => m.id === abierto);
 
   return (
-    <div className="mrl-measure lg" style={{ padding: '18px 20px 20px' }}>
+    <div className="mrl-measure lg" style={{ padding: '8px 16px 12px' }}>
       <Chrome
         initial={(state.profile.name || 'T').trim().slice(0, 1).toUpperCase()}
         hasAlerts={hasAlerts}
