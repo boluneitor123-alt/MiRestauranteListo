@@ -72,6 +72,34 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/costeo-04-revisa-margenes-cada-mes.mp4',
     portadaPrivada: 'lecciones/costeo-04-revisa-margenes-cada-mes.jpg',
   },
+  'Lista tu equipo mínimo': {
+    privado: 'lecciones/equipamiento-01-lista-tu-equipo-minimo.mp4',
+    portadaPrivada: 'lecciones/equipamiento-01-lista-tu-equipo-minimo.jpg',
+  },
+  'Cotiza la cocina básica': {
+    privado: 'lecciones/equipamiento-02-cotiza-la-cocina-basica.mp4',
+    portadaPrivada: 'lecciones/equipamiento-02-cotiza-la-cocina-basica.jpg',
+  },
+  'Cotiza refrigeración': {
+    privado: 'lecciones/equipamiento-03-cotiza-refrigeracion.mp4',
+    portadaPrivada: 'lecciones/equipamiento-03-cotiza-refrigeracion.jpg',
+  },
+  'Define tu espacio de servicio': {
+    privado: 'lecciones/equipamiento-04-define-tu-espacio-de-servicio.mp4',
+    portadaPrivada: 'lecciones/equipamiento-04-define-tu-espacio-de-servicio.jpg',
+  },
+  'Define puestos iniciales': {
+    privado: 'lecciones/personal-01-define-puestos-iniciales.mp4',
+    portadaPrivada: 'lecciones/personal-01-define-puestos-iniciales.jpg',
+  },
+  'Calcula tu nómina mensual': {
+    privado: 'lecciones/personal-02-calcula-tu-nomina-mensual.mp4',
+    portadaPrivada: 'lecciones/personal-02-calcula-tu-nomina-mensual.jpg',
+  },
+  'Define turnos': {
+    privado: 'lecciones/personal-03-define-turnos.mp4',
+    portadaPrivada: 'lecciones/personal-03-define-turnos.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
