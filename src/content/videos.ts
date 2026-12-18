@@ -56,6 +56,22 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/menu-03-disena-la-carta.mp4',
     portadaPrivada: 'lecciones/menu-03-disena-la-carta.jpg',
   },
+  'Costea 10 platillos': {
+    privado: 'lecciones/costeo-01-costea-10-platillos.mp4',
+    portadaPrivada: 'lecciones/costeo-01-costea-10-platillos.jpg',
+  },
+  'Define tu food cost objetivo': {
+    privado: 'lecciones/costeo-02-define-tu-food-cost-objetivo.mp4',
+    portadaPrivada: 'lecciones/costeo-02-define-tu-food-cost-objetivo.jpg',
+  },
+  'Fija precios y tu ticket promedio': {
+    privado: 'lecciones/costeo-03-fija-precios-y-tu-ticket-promedio.mp4',
+    portadaPrivada: 'lecciones/costeo-03-fija-precios-y-tu-ticket-promedio.jpg',
+  },
+  'Revisa márgenes cada mes': {
+    privado: 'lecciones/costeo-04-revisa-margenes-cada-mes.mp4',
+    portadaPrivada: 'lecciones/costeo-04-revisa-margenes-cada-mes.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
