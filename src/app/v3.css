@@ -1243,3 +1243,40 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .lg-btn { width: 100%; min-height: 52px; border: none; border-radius: 16px; background: #2C8BE0; box-shadow: 0 5px 0 #17469A; color: #fff; font-family: inherit; font-weight: 900; font-size: 18px; cursor: pointer; margin-top: 4px; }
 .lg-btn:active { translate: 0 4px; box-shadow: none; }
 .lg-tarjeta[data-estado='certificado'] .lg-btn { background: #F7C232; box-shadow: 0 5px 0 #C9950A; }
+
+/* ── Mis números al estilo Duolingo (propuesta de ChatGPT) ─────────────── */
+.mn { display: flex; flex-direction: column; gap: 12px; font-family: var(--font-body); color: #1a1815; }
+.mn-h1 { margin: 2px 0 0; font-family: var(--font-heading); font-size: clamp(28px, 8vw, 34px); font-weight: 900; letter-spacing: -.02em; }
+.mn-seg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 4px; background: #fff; border: 1.5px solid #e7e1d6; border-radius: 16px; padding: 4px; box-shadow: 0 3px 0 #ece5d9; }
+.mn-seg button { min-height: 44px; border: none; border-radius: 12px; background: transparent; font-family: inherit; font-weight: 800; font-size: clamp(12px, 3.4vw, 14px); color: #1a1815; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; padding: 0 6px; }
+.mn-seg button img { width: 26px; height: 26px; object-fit: contain; flex: none; }
+.mn-seg button[aria-pressed='true'] { background: #2FAE7A; color: #fff; box-shadow: 0 3px 0 #1E8A5C; }
+.mn-panel { position: relative; display: flex; align-items: center; gap: 10px; background: linear-gradient(160deg, #3CC48A, #23A06A); border-radius: 20px; padding: 10px 14px 10px 4px; color: #fff; box-shadow: 0 5px 0 #1A7F52; min-height: 112px; }
+.mn-panel-guia { width: 112px; height: 112px; object-fit: contain; flex: none; margin: -14px 0 -10px; }
+.mn-panel-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.mn-panel-txt b { font-family: var(--font-heading); font-size: clamp(19px, 5.4vw, 24px); line-height: 1.05; font-weight: 900; letter-spacing: -.01em; }
+.mn-panel-txt span { font-size: 13.5px; font-weight: 800; }
+.mn-panel-barra { height: 12px; border-radius: 99px; background: rgba(0,0,0,.18); overflow: hidden; margin-top: 2px; }
+.mn-panel-barra span { display: block; height: 100%; border-radius: 99px; background: #FFD43B; }
+.mn-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mn-tarjeta { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; border: none; border-radius: 18px; padding: 10px 12px 12px; cursor: pointer; font-family: inherit; color: #1a1815; min-width: 0; }
+.mn-tarjeta[data-tono='amarillo'] { background: #FFF1B8; box-shadow: 0 4px 0 #F0D56A; }
+.mn-tarjeta[data-tono='azul'] { background: #D3EEFF; box-shadow: 0 4px 0 #9DD2F3; }
+.mn-tarjeta:active, .mn-ancha:active, .mn-fila:active { translate: 0 3px; box-shadow: none; }
+.mn-tarjeta img { width: 72px; height: 72px; object-fit: contain; margin-bottom: 2px; }
+.mn-tarjeta b { font-size: 15px; font-weight: 900; }
+.mn-tarjeta strong { font-family: var(--font-heading); font-size: clamp(19px, 5.4vw, 24px); font-weight: 900; letter-spacing: -.02em; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; }
+.mn-tarjeta small, .mn-ancha small, .mn-fila small { font-size: 12.5px; font-weight: 600; color: #5f5a52; }
+.mn-falta { font-size: 14px; font-weight: 800; color: #8a8378; }
+.mn-ok { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: #3CC46B; color: #fff; display: grid; place-items: center; box-shadow: 0 2px 0 #23964B; }
+.mn-ancha { position: relative; display: flex; align-items: center; gap: 10px; text-align: left; background: #fff; border: 2px solid #3CC48A; border-radius: 18px; padding: 8px 12px 8px 8px; cursor: pointer; font-family: inherit; color: #1a1815; box-shadow: 0 4px 0 #BFE8D3; }
+.mn-ancha img { width: 92px; height: 80px; object-fit: contain; flex: none; }
+.mn-ancha-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mn-ancha b { font-size: 16px; font-weight: 900; }
+.mn-ancha strong { font-family: var(--font-heading); font-size: 22px; font-weight: 900; line-height: 1.1; }
+.mn-cta { align-self: flex-start; margin-top: 4px; min-height: 36px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 12px; background: #2FAE7A; box-shadow: 0 3px 0 #1E8A5C; color: #fff; font-weight: 900; font-size: 13.5px; }
+.mn-fila { display: flex; align-items: center; gap: 10px; text-align: left; background: #fff; border: 1.5px solid #e7e1d6; border-radius: 18px; padding: 6px 14px 6px 6px; cursor: pointer; font-family: inherit; color: #1a1815; box-shadow: 0 3px 0 #ece5d9; min-height: 64px; }
+.mn-fila img { width: 84px; height: 60px; object-fit: contain; flex: none; }
+.mn-fila span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mn-fila b { font-size: 15px; font-weight: 900; }
+.mn-fila svg { color: #2FAE7A; flex: none; }

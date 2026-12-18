@@ -8,6 +8,7 @@ import {
   ChevronDown,
   CookingPot,
   CreditCard,
+  Download,
   Droplet,
   FileText,
   Flame,
@@ -37,7 +38,7 @@ import type { ProjectState } from '@/domain/projectState';
 import { Field } from '@/components/ui';
 import { BUDGET_CONCEPTS } from '@/content/catalog';
 import { Chrome } from '../inicio/Chrome';
-import { Cabecera, CampoGuiado, Pesos, EmpiezaAsi, FilaHerramienta, InterruptorGuiado, ListaDeCampos, Pasos, Portada, Sticker, Tarjeta, Tip, Volver } from '../herramientas/Piezas';
+import { Cabecera, CampoGuiado, Pesos, InterruptorGuiado, ListaDeCampos, Pasos, Portada, Sticker, Tarjeta, Tip, Volver } from '../herramientas/Piezas';
 import { ColinasPie } from '../ruta/Escena';
 
 /**
@@ -181,61 +182,14 @@ export function Numeros({
         onOpenProfile={onOpenProfile}
       />
 
-      <div>
-        <h1 className="hz-titulo">Mis números</h1>
-        <p className="hz-bajada">Herramientas sencillas para que tu negocio sea rentable, paso a paso.</p>
-      </div>
-
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="hz-hero" src="/herramientas/hero.webp" alt="" aria-hidden width={900} height={325} />
-
-      <div className="hz-seg" role="group" aria-label="Mis números">
-        <button type="button" aria-pressed="true">Cuentas claras</button>
-        <button type="button" aria-pressed="false" onClick={onIrACosteador}>Pon precio a tus platillos</button>
-      </div>
-
-      <p className="hz-intro">
-        Estas herramientas te ayudan a saber cuánto necesitas para abrir, cuánto pagarás al mes y cuántos clientes
-        necesitas para vivir de tu negocio.
-      </p>
-
-      <EmpiezaAsi
-        pasos={[
-          { texto: 'Calcula cuánto necesitas para arrancar.', hecho: invest.total > 0 },
-          { texto: 'Apunta lo que pagarás cada mes.', hecho: fixed > 0 },
-          { texto: 'Te digo cuántos clientes necesitas.', hecho: fixed > 0 && state.ownerGoal > 0 },
-        ]}
-      />
-
-      {/*
-        En prueba el presupuesto no lleva candado ni manda al pago: entra a la
-        vista de ejemplo, que se lee completa. Ese bloqueo convierte mejor
-        justo porque deja ver lo que hay dentro.
-      */}
-      <FilaHerramienta
-        sticker="arrancar"
-        titulo="Presupuesto"
-        bajada={can.muestraCifrasDeInversion && invest.total > 0 ? `Llevas ${money(invest.total)} · ${state.budget.length} conceptos` : 'Lo que necesitas para arrancar.'}
-        onClick={() => onChangeView('presupuesto')}
-      />
-      <FilaHerramienta
-        sticker="mes"
-        titulo="Gastos fijos"
-        bajada={fixed > 0 ? `${money(fixed)} al mes` : 'Lo que pagas cada mes.'}
-        onClick={() => onChangeView('fijos')}
-      />
-      <FilaHerramienta
-        sticker="clientes"
-        titulo="Punto de equilibrio"
-        bajada="Cuántos clientes necesitas al día."
-        onClick={() => onChangeView('equilibrio')}
-      />
-      {/* El resumen se genera con los datos reales: es de lo que se abre con el pago. */}
-      <FilaHerramienta
-        sticker="resumen"
-        titulo="Tu resumen para socio o banco"
-        bajada="Genera un resumen fácil de entender y descárgalo en PDF."
-        onClick={() => (alcanceDe(level, 'numeros:resumen') === 'abierto' ? onPrint() : onOpenPaywall())}
+      <MisNumerosPanel
+        state={state}
+        fixed={fixed}
+        invest={invest.total}
+        muestraInversion={can.muestraCifrasDeInversion}
+        onVer={onChangeView}
+        onCosteador={onIrACosteador}
+        onResumen={() => (alcanceDe(level, 'numeros:resumen') === 'abierto' ? onPrint() : onOpenPaywall())}
       />
     </div>
   );
@@ -669,3 +623,117 @@ function Breakeven({
     </div>
   );
 }
+
+/**
+ * Portada de Mis números al estilo Duolingo (propuesta de ChatGPT): un panel
+ * verde con el avance de los tres cálculos, las tarjetas con el resultado a la
+ * vista y el resumen para socio o banco. Los dibujos son de ChatGPT.
+ *
+ * Las cifras salen de lo que la persona capturó; sin dato, no se pone cifra.
+ */
+function MisNumerosPanel({
+  state,
+  fixed,
+  invest,
+  muestraInversion,
+  onVer,
+  onCosteador,
+  onResumen,
+}: {
+  state: ProjectState;
+  fixed: number;
+  invest: number;
+  muestraInversion: boolean;
+  onVer: (view: NumbersView) => void;
+  onCosteador: () => void;
+  onResumen: () => void;
+}) {
+  const be = breakeven({
+    fixedExpenses: fixed,
+    grossMargin: state.margin,
+    ticket: state.ticket,
+    ownerGoal: state.ownerGoal,
+    hours: state.hours,
+    closedOneDay: state.closedOneDay,
+  });
+  const listos = { presupuesto: invest > 0, fijos: fixed > 0, equilibrio: fixed > 0 && state.ownerGoal > 0 };
+  const n = Object.values(listos).filter(Boolean).length;
+  const titulo = n === 3 ? '¡Ya conoces tus números!' : n === 2 ? '¡Ya casi terminas!' : n === 1 ? '¡Vas muy bien!' : 'Empecemos con tus números';
+
+  return (
+    <div className="mn">
+      <h1 className="mn-h1">Mis números</h1>
+
+      <div className="mn-seg" role="group" aria-label="Mis números">
+        <button type="button" aria-pressed="true">Cuentas claras</button>
+        <button type="button" aria-pressed="false" onClick={onCosteador}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/numeros/taco.webp" alt="" aria-hidden />
+          Pon precio a tus platillos
+        </button>
+      </div>
+
+      <section className="mn-panel" aria-label="Tu avance">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/numeros/guia.webp" alt="" className="mn-panel-guia" />
+        <div className="mn-panel-txt">
+          <b>{titulo}</b>
+          <span>{n === 1 ? '1 de 3 cálculos listo' : `${n} de 3 cálculos listos`}</span>
+          <span className="mn-panel-barra" aria-hidden>
+            <span style={{ width: `${Math.round((n / 3) * 100)}%` }} />
+          </span>
+        </div>
+      </section>
+
+      <div className="mn-par">
+        <button type="button" className="mn-tarjeta" data-tono="amarillo" onClick={() => onVer('presupuesto')}>
+          {listos.presupuesto ? <span className="mn-ok" aria-label="Listo"><Check size={14} strokeWidth={4} /></span> : null}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/numeros/presupuesto.webp" alt="" aria-hidden />
+          <b>Presupuesto</b>
+          {listos.presupuesto && muestraInversion ? <strong>{money(invest)}</strong> : <span className="mn-falta">Por calcular</span>}
+          <small>Para abrir</small>
+        </button>
+        <button type="button" className="mn-tarjeta" data-tono="azul" onClick={() => onVer('fijos')}>
+          {listos.fijos ? <span className="mn-ok" aria-label="Listo"><Check size={14} strokeWidth={4} /></span> : null}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/numeros/gastos.webp" alt="" aria-hidden />
+          <b>Gastos fijos</b>
+          {listos.fijos ? <strong>{money(fixed)}</strong> : <span className="mn-falta">Por calcular</span>}
+          <small>Al mes</small>
+        </button>
+      </div>
+
+      <button type="button" className="mn-ancha" data-listo={listos.equilibrio ? 'si' : undefined} onClick={() => onVer('equilibrio')}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/numeros/equilibrio.webp" alt="" aria-hidden />
+        <span className="mn-ancha-txt">
+          <b>Punto de equilibrio</b>
+          {listos.equilibrio ? (
+            <>
+              <strong>{be.goalTicketsPerDay} clientes</strong>
+              <small>al día para tu meta</small>
+            </>
+          ) : (
+            <>
+              <small>¿Cuántos clientes necesitas al día?</small>
+              <span className="mn-cta">Calcular ahora →</span>
+            </>
+          )}
+        </span>
+        {listos.equilibrio ? <span className="mn-ok" aria-label="Listo"><Check size={14} strokeWidth={4} /></span> : null}
+      </button>
+
+      <button type="button" className="mn-fila" onClick={onResumen}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/numeros/resumen.webp" alt="" aria-hidden />
+        <span>
+          <b>Resumen para socio o banco</b>
+          <small>Descargar PDF</small>
+        </span>
+        <Download size={22} strokeWidth={2.6} aria-hidden />
+      </button>
+    </div>
+  );
+}
+
