@@ -278,7 +278,7 @@ export function Ruta({
       <Escena
         tipo="modulo"
         moduloId={current.id}
-        atras="Mi ruta"
+        atras={current.course ? 'Certificaciones' : 'Mi ruta'}
         onAtras={() => {
           onSelectModule(null);
           onOpenTask(null);

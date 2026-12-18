@@ -41,7 +41,9 @@ export interface CelebrationState {
   sub: string;
   /** Módulo de la lección: su icono va en la tarjeta. */
   moduleId: string;
-  /** La siguiente lección pendiente de la ruta, si queda alguna. */
+  /** La lección es de una certificación: se sigue y se vuelve dentro de ella. */
+  curso?: boolean;
+  /** La siguiente lección pendiente (de la ruta, o del mismo curso), si queda alguna. */
   siguiente?: { key: string; moduleId: string; title: string };
 }
 
@@ -67,15 +69,15 @@ export function Celebration({
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="v3-festejo-escena" src="/ruta/festejo.webp" alt="" width={330} height={250} />
-      <h1>{state.moduleDone ? '¡Módulo completo!' : '¡Lección completada!'}</h1>
-      <p>Vas avanzando en el mapa de tu negocio.</p>
+      <h1>{state.moduleDone ? (state.curso ? '¡Terminaste las lecciones!' : '¡Módulo completo!') : '¡Lección completada!'}</h1>
+      <p>{state.curso ? 'Vas avanzando en tu certificación.' : 'Vas avanzando en el mapa de tu negocio.'}</p>
       <div className="v3-festejo-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/ruta/mod-${state.moduleId}.webp`} alt="" onError={(e) => { e.currentTarget.src = `/ruta/curso-${state.moduleId}.webp`; }} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <b style={{ display: 'block', fontSize: 15, lineHeight: 1.25 }}>{state.task}</b>
           <small style={{ display: 'block', marginTop: 2, fontSize: 13, color: '#5f5f5a' }}>{state.sub}</small>
-          {state.to > state.from ? (
+          {!state.curso && state.to > state.from ? (
             <small style={{ display: 'block', marginTop: 2, fontSize: 12.5, color: '#5f5f5a' }}>
               Tu ruta va en {state.to}%
             </small>
@@ -88,11 +90,11 @@ export function Celebration({
       <div className="v3-acciones">
         {state.siguiente ? (
           <button type="button" className="v3-btn" onClick={onSiguiente}>
-            Siguiente parada <Icono n="flecha" size={18} />
+            {state.curso ? 'Siguiente lección' : 'Siguiente parada'} <Icono n="flecha" size={18} />
           </button>
         ) : null}
         <button type="button" className={state.siguiente ? 'v3-btn v3-btn-ghost' : 'v3-btn'} onClick={onMapa}>
-          Ver mi mapa
+          {state.curso ? 'Volver a la certificación' : 'Ver mi mapa'}
         </button>
       </div>
     </div>

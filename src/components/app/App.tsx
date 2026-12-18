@@ -39,11 +39,12 @@ export type Tab = 'inicio' | 'ruta' | 'cursos' | 'costeador' | 'numeros' | 'mas'
  * La barra de abajo de la variante 3: la app se centra en la ruta y los
  * cursos; las calculadoras viven en Mis números (Cuentas claras y Pon precio a tus platillos).
  */
-const TABS: Array<{ id: Tab; label: string; ico: string; tambien?: Tab[] }> = [
+const TABS: Array<{ id: Tab; label: string; ico: string; tambien?: Tab[]; herramienta?: boolean }> = [
   { id: 'inicio', label: 'Inicio', ico: 'ruta' },
-  { id: 'ruta', label: 'Mi ruta', ico: 'mapa' },
-  { id: 'cursos', label: 'Certificaciones', ico: 'cursos' },
-  { id: 'numeros', label: 'Mis números', ico: 'herramientas', tambien: ['costeador'] },
+  // Las tres herramientas de MiRestauranteListo: van destacadas, cada una con su color.
+  { id: 'ruta', label: 'Mi ruta', ico: 'mapa', herramienta: true },
+  { id: 'cursos', label: 'Certificaciones', ico: 'cursos', herramienta: true },
+  { id: 'numeros', label: 'Mis números', ico: 'herramientas', tambien: ['costeador'], herramienta: true },
   { id: 'mas', label: 'Mi cuenta', ico: 'cuenta' },
 ];
 
@@ -140,7 +141,11 @@ export function App() {
     const tarea = modulo?.tasks.find((t) => t.key === key);
     if (!modulo || !tarea) return;
     const completo = modulo.done >= modulo.total;
+    // En una certificación, lo que sigue es la próxima lección del mismo curso.
+    const sigCurso = modulo.course ? modulo.tasks.find((t) => !t.fueraDeFormato && t.key !== key && !state.done[t.key]) : undefined;
+    const sig = modulo.course ? sigCurso : despues.nextTask;
     setCelebration({
+      curso: modulo.course,
       task: tarea.title,
       from: antes.pct,
       to: despues.pct,
@@ -149,9 +154,7 @@ export function App() {
         ? `Terminaste el módulo ${modulo.name} completo`
         : `${modulo.done} de ${modulo.total} en ${modulo.name}`,
       moduleId: modulo.id,
-      siguiente: despues.nextTask
-        ? { key: despues.nextTask.key, moduleId: despues.nextTask.moduleId, title: despues.nextTask.title }
-        : undefined,
+      siguiente: sig ? { key: sig.key, moduleId: sig.moduleId, title: sig.title } : undefined,
     });
   };
 
@@ -282,10 +285,12 @@ export function App() {
   const hasAlerts = diagnosis.recommendations.some((r) => r.severity === 'alta');
 
   const scrollTop = () => scrollRef.current?.scrollTo({ top: 0 });
+  /** Los cursos (certificaciones) viven en su propia pestaña, aparte de Mi ruta. */
+  const esCurso = (id: string | null | undefined) => !!id && !!ROUTE_MODULES.find((m) => m.id === id)?.course;
 
   const go = (target: Target) => {
     setScreen('app');
-    setTab(target.tab);
+    setTab(target.tab === 'ruta' && esCurso(target.module) ? 'cursos' : target.tab);
     setVerPlan(false);
     setFabOpen(false);
     setSubScreen(null);
@@ -505,7 +510,8 @@ export function App() {
 
     if (!accessReady && tab !== 'mas') return <ValidandoAcceso />;
 
-    const vista: Tab = tab;
+    // Un curso abierto se pinta con la misma pantalla de módulo, pero dentro de Certificaciones.
+    const vista: Tab | 'cursos-modulo' = tab === 'cursos' && esCurso(moduleId) ? 'cursos-modulo' : tab;
     switch (vista) {
       case 'inicio':
         if (verPlan) return <MiPlan state={state} level={level} onVolver={() => { setVerPlan(false); scrollTop(); }} />;
@@ -534,11 +540,12 @@ export function App() {
           />
         );
       case 'ruta':
+      case 'cursos-modulo':
         return (
           <Ruta
             state={state}
             level={level}
-            moduleId={moduleId}
+            moduleId={tab === 'ruta' && esCurso(moduleId) ? null : moduleId}
             openTaskKey={openTaskKey}
             formOpen={formOpen}
             onSelectModule={(id) => {
@@ -631,7 +638,7 @@ export function App() {
               scrollTop();
             }}
             onSelect={(id) => {
-              setTab('ruta');
+              setTab('cursos');
               setModuleId(id);
               setOpenTaskKey(null);
               scrollTop();
@@ -768,7 +775,7 @@ export function App() {
       {screen === 'app' ? (
         <>
           <nav className="mrl-nav" aria-label="Navegación principal">
-            {TABS.map(({ id, label, ico, tambien }) => {
+            {TABS.map(({ id, label, ico, tambien, herramienta }) => {
               const active = tab === id || !!tambien?.includes(tab);
               const disabled = !accessReady && id !== 'mas';
               return (
@@ -776,6 +783,7 @@ export function App() {
                   key={id}
                   type="button"
                   className={active ? 'v3-tab-on' : undefined}
+                  data-herramienta={herramienta ? id : undefined}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => {
                     setTab(id);
@@ -783,7 +791,7 @@ export function App() {
                     setSubScreen(null);
                     setNumbersView('home');
                     setFormOpen(false);
-                    if (id === 'ruta') {
+                    if (id === 'ruta' || id === 'cursos') {
                       setModuleId(null);
                       setOpenTaskKey(null);
                     }
@@ -799,7 +807,7 @@ export function App() {
                     minHeight: 56,
                     cursor: 'pointer',
                     opacity: disabled ? 0.4 : 1,
-                    color: active ? 'var(--color-text)' : text(55),
+                    color: active || herramienta ? 'var(--color-text)' : text(55),
                     fontFamily: 'var(--font-body)',
                   }}
                 >
@@ -899,12 +907,14 @@ export function App() {
           onSiguiente={() => {
             const sig = celebration.siguiente;
             setCelebration(null);
-            if (sig) go({ tab: 'ruta', module: sig.moduleId, task: sig.key });
+            if (sig) go({ tab: 'ruta', module: sig.moduleId, task: sig.key }); // go() lo pasa a Certificaciones si es curso
           }}
           onMapa={() => {
+            const curso = celebration.curso ? celebration.moduleId : null;
             setCelebration(null);
-            setTab('ruta');
-            setModuleId(null);
+            // Desde una certificación se vuelve a ella; desde la ruta, a los mundos.
+            setTab(curso ? 'cursos' : 'ruta');
+            setModuleId(curso);
             setOpenTaskKey(null);
             scrollTop();
           }}

@@ -349,6 +349,18 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
   place-items: center;
 }
 .v3-tab-on .v3-tab-ico { background: var(--v3-y); color: var(--v3-ink); }
+/*
+  Mi ruta, Certificaciones y Mis números son las tres herramientas de
+  MiRestauranteListo: siempre llevan su color (como las zonas de los mundos) y,
+  al estar abiertas, el botón se llena con su color y su sombra.
+*/
+.mrl-nav [data-herramienta='ruta'] { --h: #F5A623; --h-sombra: #C97F0A; --h-suave: #FEF0D6; }
+.mrl-nav [data-herramienta='cursos'] { --h: #3FA9E6; --h-sombra: #2681B6; --h-suave: #E2F2FC; }
+.mrl-nav [data-herramienta='numeros'] { --h: #43B98C; --h-sombra: #2B8E68; --h-suave: #E0F5EC; }
+.mrl-nav [data-herramienta] .v3-tab-ico { background: var(--h-suave); color: var(--h-sombra); box-shadow: inset 0 0 0 1.5px var(--h); }
+.mrl-nav [data-herramienta] > span:last-child { color: var(--h-sombra); font-weight: 800 !important; }
+.mrl-nav .v3-tab-on[data-herramienta] .v3-tab-ico { background: var(--h); color: #fff; box-shadow: 0 3px 0 var(--h-sombra); }
+.mrl-nav .v3-tab-on[data-herramienta] > span:last-child { color: var(--color-text, #1a1815); }
 
 /* ── Lección ─────────────────────────────────────────────────────────────── */
 .v3-lec-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
