@@ -105,7 +105,7 @@ export function MundosDeRuta({
   const [sentido, setSentido] = useState<'izq' | 'der'>('der');
   const toque = useRef<{ x: number; y: number } | null>(null);
   const caja = useRef<HTMLDivElement | null>(null);
-  // 0: todo; 1: sin portada; 2: sin portada y la fase abierta en una fila.
+  // 0: todo; 1: sin portada; 2: la fase abierta en una fila; 3: las plegadas de dos en dos.
   const [apretado, setApretado] = useState(0);
 
   // Se vuelve a medir desde cero al cambiar de etapa o de fase, al cambiar el
@@ -121,7 +121,7 @@ export function MundosDeRuta({
     if (!el) return;
     const nav = document.querySelector('.mrl-nav');
     const limite = (nav ? nav.getBoundingClientRect().top : window.innerHeight) - 6;
-    if (el.getBoundingClientRect().bottom > limite && apretado < 2) setApretado(apretado + 1);
+    if (el.getBoundingClientRect().bottom > limite && apretado < 3) setApretado(apretado + 1);
   });
 
   useLayoutEffect(() => {
