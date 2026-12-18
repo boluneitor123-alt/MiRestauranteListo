@@ -568,6 +568,54 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/finanzas-07-revisa-tus-numeros-cada-mes.mp4',
     portadaPrivada: 'lecciones/finanzas-07-revisa-tus-numeros-cada-mes.jpg',
   },
+  'Dibuja el recorrido de la comida': {
+    privado: 'lecciones/diseno-01-dibuja-el-recorrido-de-la-comida.mp4',
+    portadaPrivada: 'lecciones/diseno-01-dibuja-el-recorrido-de-la-comida.jpg',
+  },
+  'Mide tus pasillos': {
+    privado: 'lecciones/diseno-02-mide-tus-pasillos.mp4',
+    portadaPrivada: 'lecciones/diseno-02-mide-tus-pasillos.jpg',
+  },
+  'Elige tus mesas de trabajo': {
+    privado: 'lecciones/diseno-03-elige-tus-mesas-de-trabajo.mp4',
+    portadaPrivada: 'lecciones/diseno-03-elige-tus-mesas-de-trabajo.jpg',
+  },
+  'Planea tu campana': {
+    privado: 'lecciones/diseno-04-planea-tu-campana.mp4',
+    portadaPrivada: 'lecciones/diseno-04-planea-tu-campana.jpg',
+  },
+  'Acomoda freidoras y fuego sin accidentes': {
+    privado: 'lecciones/diseno-05-acomoda-freidoras-y-fuego-sin-accidentes.mp4',
+    portadaPrivada: 'lecciones/diseno-05-acomoda-freidoras-y-fuego-sin-accidentes.jpg',
+  },
+  'Conoce los equipos de refrigeración': {
+    privado: 'lecciones/diseno-06-conoce-los-equipos-de-refrigeracion.mp4',
+    portadaPrivada: 'lecciones/diseno-06-conoce-los-equipos-de-refrigeracion.jpg',
+  },
+  'Ahorra espacio con mesas frías': {
+    privado: 'lecciones/diseno-07-ahorra-espacio-con-mesas-frias.mp4',
+    portadaPrivada: 'lecciones/diseno-07-ahorra-espacio-con-mesas-frias.jpg',
+  },
+  'Arma tus estantes y tu almacén': {
+    privado: 'lecciones/diseno-08-arma-tus-estantes-y-tu-almacen.mp4',
+    portadaPrivada: 'lecciones/diseno-08-arma-tus-estantes-y-tu-almacen.jpg',
+  },
+  'Elige el piso correcto': {
+    privado: 'lecciones/diseno-09-elige-el-piso-correcto.mp4',
+    portadaPrivada: 'lecciones/diseno-09-elige-el-piso-correcto.jpg',
+  },
+  'Muros y techo: azulejo blanco brillante': {
+    privado: 'lecciones/diseno-10-muros-y-techo-azulejo-blanco-brillante.mp4',
+    portadaPrivada: 'lecciones/diseno-10-muros-y-techo-azulejo-blanco-brillante.jpg',
+  },
+  'Planea tarjas, lavado y lavamanos': {
+    privado: 'lecciones/diseno-11-planea-tarjas-lavado-y-lavamanos.mp4',
+    portadaPrivada: 'lecciones/diseno-11-planea-tarjas-lavado-y-lavamanos.jpg',
+  },
+  'Arma tu plano a escala': {
+    privado: 'lecciones/diseno-12-arma-tu-plano-a-escala.mp4',
+    portadaPrivada: 'lecciones/diseno-12-arma-tu-plano-a-escala.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
