@@ -1308,3 +1308,10 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
   .mn-tarjeta img { width: 42px; height: 42px; }
   .mn-ancha img { width: 64px; height: 54px; }
 }
+@media (max-height: 680px) {
+  .mn-pagina { padding-top: 4px; }
+  .mn-panel { padding-top: 6px; padding-bottom: 6px; }
+  .mn-tarjeta { padding: 6px 10px 8px; }
+  .mn-ancha { padding-top: 4px; padding-bottom: 4px; }
+  .mn-fila { padding-top: 3px; padding-bottom: 3px; }
+}
