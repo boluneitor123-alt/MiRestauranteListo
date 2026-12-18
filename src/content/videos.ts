@@ -336,6 +336,54 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/metaads-27-tu-reporte-del-mes-cuanto-te-costo-cada-cliente.mp4',
     portadaPrivada: 'lecciones/metaads-27-tu-reporte-del-mes-cuanto-te-costo-cada-cliente.jpg',
   },
+  'Define el puesto antes de buscar': {
+    privado: 'lecciones/contratar-01-define-el-puesto-antes-de-buscar.mp4',
+    portadaPrivada: 'lecciones/contratar-01-define-el-puesto-antes-de-buscar.jpg',
+  },
+  'Pon tus tres filtros obligatorios': {
+    privado: 'lecciones/contratar-02-pon-tus-tres-filtros-obligatorios.mp4',
+    portadaPrivada: 'lecciones/contratar-02-pon-tus-tres-filtros-obligatorios.jpg',
+  },
+  'Publica en los grupos de bolsa de trabajo': {
+    privado: 'lecciones/contratar-03-publica-en-los-grupos-de-bolsa-de-trabajo.mp4',
+    portadaPrivada: 'lecciones/contratar-03-publica-en-los-grupos-de-bolsa-de-trabajo.jpg',
+  },
+  'Pide la solicitud de empleo de papelería': {
+    privado: 'lecciones/contratar-04-pide-la-solicitud-de-empleo-de-papeleria.mp4',
+    portadaPrivada: 'lecciones/contratar-04-pide-la-solicitud-de-empleo-de-papeleria.jpg',
+  },
+  'Verifica que viva a 5 km': {
+    privado: 'lecciones/contratar-05-verifica-que-viva-a-5-km.mp4',
+    portadaPrivada: 'lecciones/contratar-05-verifica-que-viva-a-5-km.jpg',
+  },
+  'Confirma sus 6 meses de cocina': {
+    privado: 'lecciones/contratar-06-confirma-sus-6-meses-de-cocina.mp4',
+    portadaPrivada: 'lecciones/contratar-06-confirma-sus-6-meses-de-cocina.jpg',
+  },
+  'Haz la entrevista corta': {
+    privado: 'lecciones/contratar-07-haz-la-entrevista-corta.mp4',
+    portadaPrivada: 'lecciones/contratar-07-haz-la-entrevista-corta.jpg',
+  },
+  'Ponle prueba en cocina de una hora': {
+    privado: 'lecciones/contratar-08-ponle-prueba-en-cocina-de-una-hora.mp4',
+    portadaPrivada: 'lecciones/contratar-08-ponle-prueba-en-cocina-de-una-hora.jpg',
+  },
+  'Deja claro el sueldo y el horario': {
+    privado: 'lecciones/contratar-09-deja-claro-el-sueldo-y-el-horario.mp4',
+    portadaPrivada: 'lecciones/contratar-09-deja-claro-el-sueldo-y-el-horario.jpg',
+  },
+  'Dale de alta como se debe': {
+    privado: 'lecciones/contratar-10-dale-de-alta-como-se-debe.mp4',
+    portadaPrivada: 'lecciones/contratar-10-dale-de-alta-como-se-debe.jpg',
+  },
+  'Enséñale su primera semana': {
+    privado: 'lecciones/contratar-11-ensenale-su-primera-semana.mp4',
+    portadaPrivada: 'lecciones/contratar-11-ensenale-su-primera-semana.jpg',
+  },
+  'Evalúa a los 30 días': {
+    privado: 'lecciones/contratar-12-evalua-a-los-30-dias.mp4',
+    portadaPrivada: 'lecciones/contratar-12-evalua-a-los-30-dias.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
