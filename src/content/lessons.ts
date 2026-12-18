@@ -25,6 +25,8 @@ export type Lesson = {
   x?: LessonExample;
   /** Capturas reales de la herramienta (por ahora solo el Administrador de anuncios de Meta). */
   capturas?: LessonCaptura[];
+  /** Título de la sección de fotos; si falta, es la de capturas de pantalla. */
+  capturasTitulo?: string;
   /** Cuándo se tomaron las capturas: las pantallas de Meta cambian seguido. */
   capturadasEl?: string;
 };
@@ -3755,6 +3757,17 @@ export const LESSONS: Record<string, Lesson> = {
     }
   },
   "Dibuja el recorrido de la comida": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.unsplash.com/photo-1790156591172-ea5f8427bbbc?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Cocina con todo en línea: de un lado se prepara, del otro se cocina, y los carros de charolas quedan fuera del paso. Foto: Unsplash."
+      },
+      {
+        "src": "https://images.pexels.com/photos/5490976/pexels-photo-5490976.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        "pie": "El pase con lámparas de calor: el último punto del recorrido, de donde sale la comida al cliente. Foto: Pexels."
+      }
+    ],
     "m": 30,
     "img": "Plano de una cocina con flechas que van de la entrada de mercancía al pase",
     "s": [
@@ -3794,6 +3807,13 @@ export const LESSONS: Record<string, Lesson> = {
     }
   },
   "Mide tus pasillos": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.unsplash.com/photo-1790156591731-09dbf6aee75a?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Pasillo de trabajo con mesas de un lado y refrigeradores del otro: ahí las puertas abiertas se comen el paso. Foto: Unsplash."
+      }
+    ],
     "m": 20,
     "img": "Dos cocineros cruzándose en un pasillo de cocina con la medida marcada en el piso",
     "s": [
@@ -3833,6 +3853,13 @@ export const LESSONS: Record<string, Lesson> = {
     }
   },
   "Elige tus mesas de trabajo": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.pexels.com/photos/6375553/pexels-photo-6375553.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        "pie": "Mesa de acero inoxidable corrida, contra un muro de azulejo blanco. Foto: Pexels."
+      }
+    ],
     "m": 25,
     "img": "Mesa de trabajo de acero inoxidable con entrepaño abajo y salpicadero en la pared",
     "s": [
@@ -3872,6 +3899,17 @@ export const LESSONS: Record<string, Lesson> = {
     }
   },
   "Planea tu campana": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.unsplash.com/photo-1790156591384-dbb7c31b0062?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Campana corrida que cubre toda la línea de equipos y sobresale por los lados. Foto: Unsplash."
+      },
+      {
+        "src": "https://images.pexels.com/photos/40197915/pexels-photo-40197915.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        "pie": "Cocinero bajo la campana: los filtros de laminillas se ven en la parte de arriba. Foto: Pexels."
+      }
+    ],
     "m": 30,
     "img": "Campana de acero inoxidable sobre una plancha, una estufa y una freidora",
     "s": [
@@ -3920,6 +3958,13 @@ export const LESSONS: Record<string, Lesson> = {
     }
   },
   "Acomoda freidoras y fuego sin accidentes": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.pexels.com/photos/10648379/pexels-photo-10648379.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        "pie": "Freidora de acero con su canastilla: el aceite caliente siempre lejos del agua. Foto: Pexels."
+      }
+    ],
     "m": 25,
     "img": "Freidora separada de una estufa por una mampara de acero",
     "s": [
@@ -3967,6 +4012,13 @@ export const LESSONS: Record<string, Lesson> = {
     }
   },
   "Conoce los equipos de refrigeración": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.pexels.com/photos/33685474/pexels-photo-33685474.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        "pie": "Refrigeradores verticales de acero en una cocina de restaurante, con muro y piso de azulejo. Foto: Pexels."
+      }
+    ],
     "m": 30,
     "img": "Refrigerador vertical, refrigerador bajo barra, mesa fría y congelador horizontal lado a lado",
     "s": [
@@ -4008,6 +4060,17 @@ export const LESSONS: Record<string, Lesson> = {
     }
   },
   "Ahorra espacio con mesas frías": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.unsplash.com/photo-1564936281440-2c36f57db305?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Mesa de preparación con recipientes de ingredientes al frente: todo a la mano en la línea. Foto: Unsplash."
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1785272161537-5e326bea2f59?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Recipientes de acero (insertos) como los que van arriba de una mesa fría. Foto: Unsplash."
+      }
+    ],
     "m": 25,
     "img": "Mesa fría con recipientes de ingredientes arriba y puertas refrigeradas abajo",
     "s": [
@@ -4048,6 +4111,17 @@ export const LESSONS: Record<string, Lesson> = {
     }
   },
   "Arma tus estantes y tu almacén": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.unsplash.com/photo-1674936693139-5b97e728714d?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Estantes de acero sobre la línea, con lo que se usa a cada rato a la mano. Foto: Unsplash."
+      },
+      {
+        "src": "https://images.unsplash.com/photo-1682071308247-04c65c28bba5?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Carro de charolas de acero: guarda en vertical y se mueve a donde se necesita. Foto: Unsplash."
+      }
+    ],
     "m": 25,
     "img": "Estantes metálicos con cajas etiquetadas separadas del piso y de la pared",
     "s": [
@@ -4066,6 +4140,13 @@ export const LESSONS: Record<string, Lesson> = {
     ]
   },
   "Elige el piso correcto": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.unsplash.com/photo-1790156591172-ea5f8427bbbc?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Piso claro, liso y lavable, con los equipos sobre patas para poder limpiar debajo. Foto: Unsplash."
+      }
+    ],
     "m": 25,
     "img": "Piso de loseta antiderrapante con coladera y media caña en la unión con el muro",
     "s": [
@@ -4083,6 +4164,17 @@ export const LESSONS: Record<string, Lesson> = {
     ]
   },
   "Muros y techo: azulejo blanco brillante": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.unsplash.com/photo-1781445781804-dff17e05bd53?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Azulejo blanco brillante con junta delgada: liso, lavable y la mancha se ve. Foto: Unsplash."
+      },
+      {
+        "src": "https://images.pexels.com/photos/6375553/pexels-photo-6375553.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        "pie": "Azulejo blanco en el muro detrás de la línea de trabajo. Foto: Pexels."
+      }
+    ],
     "m": 25,
     "img": "Muro de cocina con azulejo blanco brillante del piso al techo",
     "s": [
@@ -4101,6 +4193,13 @@ export const LESSONS: Record<string, Lesson> = {
     ]
   },
   "Planea tarjas, lavado y lavamanos": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.unsplash.com/photo-1671656200343-d2a322492223?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Tarja de acero para loza y, a un lado, un lavamanos aparte solo para manos. Foto: Unsplash."
+      }
+    ],
     "m": 25,
     "img": "Tarja de tres tinas con escurridor y lavamanos aparte con jabón",
     "s": [
@@ -4118,6 +4217,13 @@ export const LESSONS: Record<string, Lesson> = {
     ]
   },
   "Arma tu plano a escala": {
+    "capturasTitulo": "Así se ve en una cocina de verdad",
+    "capturas": [
+      {
+        "src": "https://images.unsplash.com/photo-1735795798441-89cb505e1970?w=1200&q=80&auto=format&fit=crop",
+        "pie": "Plano de un local dibujado a escala: primero en papel, luego se compra. Foto: Unsplash."
+      }
+    ],
     "m": 40,
     "img": "Plano de cocina a escala en papel cuadriculado con equipos y medidas",
     "s": [

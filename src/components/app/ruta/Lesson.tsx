@@ -368,7 +368,7 @@ export function Lesson({
 
       {lesson?.capturas?.length ? (
         <section className="v3-capturas">
-          <Kicker>Así se ve en la pantalla</Kicker>
+          <Kicker>{lesson.capturasTitulo ?? 'Así se ve en la pantalla'}</Kicker>
           {lesson.capturas.map((c) => (
             <figure key={c.src}>
               <a href={c.src} target="_blank" rel="noreferrer" aria-label={`Ver en grande: ${c.pie}`}>
