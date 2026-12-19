@@ -6,7 +6,7 @@ import { minutosDeLeccion } from '@/content/leccionesMeta';
 import { IMAGENES_LECCIONES } from '@/content/imagenesLecciones';
 import { avanceDelPlan } from '@/domain/avancePlan';
 import { breakeven, fixedExpensesTotal } from '@/domain/finance';
-import { alcanceDeModulo, avisoDePrueba, type AccessLevel } from '@/domain/access';
+import { alcanceDeModulo, avisoDePrueba, fechaDeVencimiento, type AccessLevel, type CierreDePrueba } from '@/domain/access';
 import { projectProgress } from '@/domain/progress';
 import type { Target } from '@/domain/diagnosis';
 import type { ProjectState } from '@/domain/projectState';
@@ -24,6 +24,7 @@ export function Inicio({
   state,
   level,
   trial,
+  cierre = null,
   hasAlerts,
   onGo,
   onOpenPlan,
@@ -34,6 +35,8 @@ export function Inicio({
   state: ProjectState;
   level: AccessLevel;
   trial: { daysLeft: number; expired: boolean } | null;
+  /** Penúltimo o último día de prueba: aviso con la fecha y hora reales. */
+  cierre?: CierreDePrueba | null;
   hasAlerts: boolean;
   onGo: (target: Target) => void;
   onOpenPlan: () => void;
@@ -81,6 +84,13 @@ export function Inicio({
           </button>
         ) : null}
       </div>
+
+      {cierre ? (
+        <button type="button" className="ini-cierre" onClick={onOpenPaywall}>
+          <b>{cierre.fase === 'ultimo' ? 'Hoy es tu último día de prueba.' : 'Tu prueba está por terminar.'}</b> Termina{' '}
+          {fechaDeVencimiento(cierre.vence)}. No hay cobro automático.
+        </button>
+      ) : null}
 
       <section className="ini-plan" aria-label={`Tu plan de apertura: ${plan.pct}% listo`}>
         <div className="ini-plan-cab">

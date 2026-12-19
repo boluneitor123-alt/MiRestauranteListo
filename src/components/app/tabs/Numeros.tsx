@@ -40,6 +40,7 @@ import { BUDGET_CONCEPTS } from '@/content/catalog';
 import { Chrome } from '../inicio/Chrome';
 import { Cabecera, CampoGuiado, Pesos, InterruptorGuiado, ListaDeCampos, Pasos, Portada, Sticker, Tarjeta, Tip, Volver } from '../herramientas/Piezas';
 import { ColinasPie } from '../ruta/Escena';
+import { InvitacionCurso } from '../numeros/InvitacionCurso';
 
 /**
  * El presupuesto que se enseña durante la prueba: los 13 conceptos de una
@@ -76,6 +77,7 @@ export function Numeros({
   onOpenAlerts,
   onIrACosteador,
   hasAlerts,
+  precio = null,
 }: {
   state: ProjectState;
   view: NumbersView;
@@ -93,12 +95,22 @@ export function Numeros({
   onIrACosteador: () => void;
   /** Hay una alerta que merece el punto naranja de la campana. */
   hasAlerts: boolean;
+  /** Pesos, del panel vía el entitlement. */
+  precio?: number | null;
 }) {
   /** Cuántos valores de ese grupo siguen siendo estimación. */
   const estimadosDe = (grupo: string) => state.estimados.filter((r) => r.startsWith(`${grupo}:`)).length;
   const sello = state.selloEstimado ?? '';
 
   const volver = () => onChangeView('home');
+  /** Solo en prueba y con una cuenta suya hecha: la invitación al curso. */
+  const enPrueba = level !== 'licencia';
+  const invitar = (clientes?: number | null) =>
+    enPrueba ? (
+      <div style={{ padding: '0 20px 24px' }}>
+        <InvitacionCurso clientes={clientes} precio={precio} onVerCurso={onOpenPaywall} onSeguir={volver} />
+      </div>
+    ) : null;
 
   if (view === 'presupuesto') {
     // Durante la prueba el presupuesto NO lleva candado: se ve completo, con
@@ -118,6 +130,10 @@ export function Numeros({
         onFlash={onFlash}
         onOpenPaywall={onOpenPaywall}
       />
+      {can.alcances['numeros:presupuesto'] === 'abierto' &&
+      investment({ concepts: state.budget, subconcepts: state.budgetSub, budgetCap: state.project.budgetCap }).total > 0
+        ? invitar()
+        : null}
       </>
     );
   }
@@ -162,6 +178,18 @@ export function Numeros({
       >
         <Breakeven state={state} onIrAGastos={() => onChangeView('fijos')} onPatch={onPatch} />
       </SoloLectura>
+      {alcanceDe(level, 'numeros:equilibrio') === 'abierto' && fixedExpensesTotal(state.fixed) > 0
+        ? invitar(
+            breakeven({
+              fixedExpenses: fixedExpensesTotal(state.fixed),
+              grossMargin: state.margin,
+              ticket: state.ticket,
+              ownerGoal: state.ownerGoal,
+              hours: state.hours,
+              closedOneDay: state.closedOneDay,
+            }).ticketsPerDay,
+          )
+        : null}
       </>
     );
   }

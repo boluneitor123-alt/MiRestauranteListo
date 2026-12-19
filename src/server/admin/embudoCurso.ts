@@ -227,6 +227,8 @@ const NOMBRES: Record<string, string> = {
   [EVENTOS.diagnosticoCompletado]: 'Contestó el diagnóstico',
   [EVENTOS.appInstalada]: 'Instaló la app',
   [EVENTOS.entroPorWhatsapp]: 'Entró con el botón de WhatsApp',
+  [EVENTOS.primerCalculoPropio]: 'Hizo su primera cuenta',
+  [EVENTOS.cierreDePruebaVisto]: 'Vio el cierre de su prueba',
   [EVENTOS.calculadoraUsada]: 'Usó la calculadora',
 };
 

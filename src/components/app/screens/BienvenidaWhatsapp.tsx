@@ -12,9 +12,12 @@ export function BienvenidaWhatsapp({
   telefono,
   diasDePrueba,
   onEmpezar,
+  boton = 'Empezar mi 1.ª lección',
 }: {
   telefono: string;
   diasDePrueba: number | null;
+  /** Lo que dice el botón; cambia si el botón de WhatsApp lo manda a una herramienta. */
+  boton?: string;
   onEmpezar: () => void;
 }) {
   return (
@@ -34,7 +37,7 @@ export function BienvenidaWhatsapp({
           {diasDePrueba ? ` Tienes ${diasDePrueba} días gratis, sin tarjeta.` : ''}
         </p>
         <button type="button" className="hz-boton-amarillo bwa-boton" onClick={onEmpezar} autoFocus>
-          Empezar mi 1.ª lección
+          {boton}
         </button>
       </div>
     </div>

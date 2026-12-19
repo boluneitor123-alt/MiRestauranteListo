@@ -40,6 +40,9 @@ import { instalarMusica } from '@/lib/musica';
 import { DishEditor } from './costeador/DishEditor';
 import { SubrecipeEditor } from './costeador/SubrecipeEditor';
 import { EVENTOS, medir } from '@/content/medicion';
+import { calculoPropio } from '@/domain/primerCalculo';
+import { cierreDePrueba } from '@/domain/access';
+import { CierreDePrueba } from './screens/CierreDePrueba';
 
 type Screen = 'onboarding' | 'result' | 'app' | 'dish' | 'subedit' | 'paywall';
 export type Tab = 'inicio' | 'ruta' | 'cursos' | 'costeador' | 'numeros' | 'mas';
@@ -106,11 +109,18 @@ export function App() {
   const [recorrido, setRecorrido] = useState(false);
   /** Entró con el botón de WhatsApp (`/entrar/<token>` → `/app?wa=…`): su bienvenida va antes que todo. */
   const [bienvenidaWa, setBienvenidaWa] = useState(false);
+  const [irDesdeWa, setIrDesdeWa] = useState<'presupuesto' | null>(null);
+  /** Llegó por el botón de WhatsApp en esta carga: no se le encima el cierre de la prueba. */
+  const vinoDeWa = useRef(false);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (!params.has('wa')) return;
+    vinoDeWa.current = true;
     setBienvenidaWa(true);
+    // El seguimiento «Calcular inversión» manda directo a su presupuesto.
+    if (params.get('ir') === 'presupuesto') setIrDesdeWa('presupuesto');
     params.delete('wa');
+    params.delete('ir');
     const q = params.toString();
     window.history.replaceState(null, '', `${window.location.pathname}${q ? `?${q}` : ''}${window.location.hash}`);
   }, []);
@@ -164,6 +174,38 @@ export function App() {
   useEffect(() => {
     if (moduleId && ROUTE_MODULES.find((m) => m.id === moduleId)?.course) medir(EVENTOS.certificacionAbierta, { curso: moduleId });
   }, [moduleId]);
+  /* Activación: su primer resultado con sus datos. Una vez por cuenta (marca en este navegador). */
+  const calculo = calculoPropio(state);
+  useEffect(() => {
+    if (!calculo || !user) return;
+    const llave = `mrl.primerCalculo.${user.id}`;
+    try {
+      if (window.localStorage.getItem(llave)) return;
+      window.localStorage.setItem(llave, calculo);
+    } catch {
+      return;
+    }
+    medir(EVENTOS.primerCalculoPropio, { tipo: calculo });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [calculo, user?.id]);
+
+  /* El último día de prueba: su pantalla de cierre, una vez al día. */
+  const cierre = cierreDePrueba(entitlement?.level ?? 'bloqueado', entitlement?.trial ?? null);
+  const [cierreAbierto, setCierreAbierto] = useState(false);
+  useEffect(() => {
+    if (cierre?.fase !== 'ultimo' || vinoDeWa.current || !user || screen !== 'app' || !accessReady || recorrido || bienvenidaWa) return;
+    const llave = `mrl.cierre.${user.id}.${new Date().toISOString().slice(0, 10)}`;
+    try {
+      if (window.localStorage.getItem(llave)) return;
+      window.localStorage.setItem(llave, '1');
+    } catch {
+      return;
+    }
+    setCierreAbierto(true);
+    medir(EVENTOS.cierreDePruebaVisto, { conCalculo: !!calculo });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cierre?.fase, user?.id, screen, accessReady, recorrido, bienvenidaWa]);
+
   useEffect(() => {
     if (screen === 'paywall') medir(EVENTOS.pagoUnicoVisto, { nivel: entitlement?.level ?? '' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -393,6 +435,17 @@ export function App() {
   /** «Empezar mi 1.ª lección»: si es nuevo sale el recorrido (que termina en la lección 1); si no, su siguiente lección. */
   const empezarDesdeWhatsapp = () => {
     setBienvenidaWa(false);
+    if (irDesdeWa) {
+      // Viene a hacer su cuenta: no se le encima el recorrido (lo puede ver luego desde Más).
+      try {
+        window.localStorage.setItem(llaveDeRecorrido(user?.id), '1');
+      } catch {
+        /* sin almacenamiento, el recorrido saldrá; no pasa nada */
+      }
+      go({ tab: 'numeros', view: irDesdeWa });
+      setIrDesdeWa(null);
+      return;
+    }
     let visto = true;
     try {
       visto = !!window.localStorage.getItem(llaveDeRecorrido(user?.id));
@@ -646,6 +699,7 @@ export function App() {
           <Inicio
             state={state}
             level={level}
+            cierre={cierre}
             trial={entitlement?.trial ?? null}
             hasAlerts={hasAlerts}
             onGo={go}
@@ -747,6 +801,7 @@ export function App() {
               scrollTop();
             }}
             hasAlerts={hasAlerts}
+            precio={entitlement?.price ?? null}
             onOpenPaywall={() => setScreen('paywall')}
             onOpenOverview={() => {
               setTab('mas');
@@ -867,6 +922,7 @@ export function App() {
             }}
             hasAlerts={hasAlerts}
             onPatch={patch}
+            precio={entitlement?.price ?? null}
             onOpenPaywall={() => setScreen('paywall')}
             onPrint={() => window.open('/print/resumen-financiero', '_blank', 'noopener')}
             onFlash={flash}
@@ -1059,8 +1115,30 @@ export function App() {
         />
       ) : null}
 
+      {cierreAbierto && cierre ? (
+        <CierreDePrueba
+          vence={cierre.vence}
+          precio={entitlement?.price ?? null}
+          conCalculo={!!calculo}
+          onComprar={() => {
+            setCierreAbierto(false);
+            setScreen('paywall');
+          }}
+          onDuda={() => {
+            setCierreAbierto(false);
+            setTab('mas');
+            setSubScreen('ayuda');
+            scrollTop();
+          }}
+          onPrimeraCuenta={() => {
+            setCierreAbierto(false);
+            go({ tab: 'numeros', view: 'presupuesto' });
+          }}
+          onCerrar={() => setCierreAbierto(false)}
+        />
+      ) : null}
       {bienvenidaWa && authReady && user ? (
-        <BienvenidaWhatsapp telefono={telefonoDeMarcador(user.email)} diasDePrueba={LAUNCH.trialDays} onEmpezar={empezarDesdeWhatsapp} />
+        <BienvenidaWhatsapp telefono={telefonoDeMarcador(user.email)} diasDePrueba={LAUNCH.trialDays} onEmpezar={empezarDesdeWhatsapp} boton={irDesdeWa ? 'Calcular mi inversión' : undefined} />
       ) : null}
 
       {recorrido && screen === 'app' ? (

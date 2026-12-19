@@ -57,6 +57,10 @@ export const EVENTOS = {
   appInstalada: 'AppInstalada',
   /* Entró con el botón de WhatsApp (su teléfono es su usuario). */
   entroPorWhatsapp: 'EntroPorWhatsapp',
+  /* Su primer resultado con SUS datos (inversión, clientes al día o un platillo): la activación que cuenta. */
+  primerCalculoPropio: 'PrimerCalculoPropio',
+  /* Vio la pantalla del último día de prueba. */
+  cierreDePruebaVisto: 'CierreDePruebaVisto',
 } as const;
 
 export type EventoMedicion = (typeof EVENTOS)[keyof typeof EVENTOS];

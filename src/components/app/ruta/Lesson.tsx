@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Camera, Check, ChevronDown, Clock } from 'lucide-react';
+import { ArrowLeft, Camera, Check, ChevronDown, Clock, Lock } from 'lucide-react';
 import { minutosDeLeccion } from '@/content/leccionesMeta';
 import { useLeccion } from './useLeccion';
-import { type Alcance, type AccessLevel } from '@/domain/access';
+import { textoDeCandado, type Alcance, type AccessLevel } from '@/domain/access';
+import { money } from '@/domain/format';
 import { Candado } from '@/components/app/Candado';
 import { RADIUS, text } from '@/components/ui';
 import { IMAGENES_LECCIONES } from '@/content/imagenesLecciones';
@@ -198,6 +199,7 @@ export function Lesson({
   onDejarPendiente,
   onOpenPaywall,
   onDelete,
+  precio = null,
 }: {
   /** Se muestra como pantalla propia (rediseño): con su encabezado y su título. */
   pantalla?: boolean;
@@ -245,6 +247,8 @@ export function Lesson({
   onDejarPendiente?: () => void;
   onOpenPaywall: () => void;
   onDelete?: () => void;
+  /** Pesos, del panel vía el entitlement. Para el botón del candado. */
+  precio?: number | null;
 }) {
   /*
     El contenido no viaja en el paquete: se pide a `/api/lecciones`, que revisa
@@ -354,12 +358,23 @@ export function Lesson({
     return (
       <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
         {encabezado}
-        <Candado
-          level={level}
-          motivo="contenido"
-          detalle={`Toma ${minutos} min y trae sus pasos, el error típico y el checklist.`}
-          onOpenPaywall={onOpenPaywall}
-        />
+        {textoDeCandado(level, 'contenido') ? (
+          // El candado vende la lección (embudo, 19 dic 2026): qué gana con ella y el precio a la vista.
+          <div className="cdl">
+            <p className="cdl-txt">
+              <Lock size={15} strokeWidth={2.8} aria-label="Lección cerrada" className="cdl-ico" />
+              <b>{why}</b> Incluye los pasos, un error común y una lista para revisar tu decisión. Toma {minutos} min.
+            </p>
+            <button type="button" className="hz-boton-negro cdl-boton" onClick={onOpenPaywall}>
+              {precio ? `Ver curso completo · ${money(precio)}` : 'Ver curso completo'}
+            </button>
+            {onAtras ? (
+              <button type="button" className="cdp-secundario" onClick={onAtras}>
+                Volver a mi prueba
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     );
   }

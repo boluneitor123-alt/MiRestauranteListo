@@ -63,6 +63,7 @@ export const PASOS = [
   'Tocó el botón',
   'Entró a la app',
   'Terminó el recorrido',
+  'Primer cálculo',
   '1.ª lección',
   '5 lecciones',
   'Vio el pago único',
@@ -113,7 +114,7 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
     ? await prisma.appEvent.findMany({
         where: {
           userId: { in: usuarios.map((u) => u.id) },
-          name: { in: [EVENTOS.entroPorWhatsapp, EVENTOS.appAbierta, EVENTOS.recorridoTerminado, EVENTOS.leccionTerminada, EVENTOS.pagoUnicoVisto] },
+          name: { in: [EVENTOS.entroPorWhatsapp, EVENTOS.appAbierta, EVENTOS.recorridoTerminado, EVENTOS.primerCalculoPropio, EVENTOS.leccionTerminada, EVENTOS.pagoUnicoVisto] },
         },
         select: { userId: true, name: true, createdAt: true },
         orderBy: { createdAt: 'asc' },
@@ -135,6 +136,7 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
       { label: 'Tocó el botón', hecho: !!p.toco || !!u, cuando: iso(p.toco) },
       { label: 'Entró a la app', hecho: !!u, cuando: iso(entro) },
       { label: 'Terminó el recorrido', hecho: !!u && !!primero(u.id, EVENTOS.recorridoTerminado), cuando: iso(u ? primero(u.id, EVENTOS.recorridoTerminado) : undefined) },
+      { label: 'Primer cálculo', hecho: !!u && !!primero(u.id, EVENTOS.primerCalculoPropio), cuando: iso(u ? primero(u.id, EVENTOS.primerCalculoPropio) : undefined) },
       { label: '1.ª lección', hecho: lecciones >= 1, cuando: iso(u ? enesimo(u.id, EVENTOS.leccionTerminada, 1) : undefined) },
       { label: '5 lecciones', hecho: lecciones >= 5, cuando: iso(u ? enesimo(u.id, EVENTOS.leccionTerminada, 5) : undefined) },
       { label: 'Vio el pago único', hecho: !!u && !!primero(u.id, EVENTOS.pagoUnicoVisto), cuando: iso(u ? primero(u.id, EVENTOS.pagoUnicoVisto) : undefined) },

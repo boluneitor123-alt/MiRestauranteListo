@@ -401,3 +401,33 @@ export function resolveAccess(input: AccessInput): AccessState {
     licensed,
   };
 }
+
+/**
+ * El cierre de la prueba (embudo, 19 dic 2026): el penúltimo día, un aviso con
+ * la fecha y hora reales; el último, la pantalla de cierre. Igual que
+ * `avisoDePrueba`, con licencia no existe.
+ *
+ * Se mide en horas que faltan, no en `daysLeft`: con `Math.ceil` el día 7
+ * entero se lee como «1 día», y lo que importa es cuánto falta de verdad.
+ */
+export type CierreDePrueba = { fase: 'aviso' | 'ultimo'; vence: Date };
+const HORA_MS = 3_600_000;
+export function cierreDePrueba(
+  level: AccessLevel,
+  trial: { expiresAt: number; expired: boolean } | null,
+  now = Date.now(),
+): CierreDePrueba | null {
+  if (level === 'licencia' || !trial || trial.expired) return null;
+  const falta = trial.expiresAt - now;
+  if (falta <= 0) return null;
+  if (falta <= 24 * HORA_MS) return { fase: 'ultimo', vence: new Date(trial.expiresAt) };
+  if (falta <= 48 * HORA_MS) return { fase: 'aviso', vence: new Date(trial.expiresAt) };
+  return null;
+}
+
+/** «el sábado 26 de diciembre a las 4:46 p. m.», en la hora de su teléfono. */
+export function fechaDeVencimiento(d: Date): string {
+  const dia = d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+  const hora = d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }).replace(/\.$/, '');
+  return `el ${dia} a las ${hora}`;
+}

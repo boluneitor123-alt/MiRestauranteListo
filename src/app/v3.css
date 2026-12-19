@@ -1640,3 +1640,26 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .bwa-sub { margin: 0; font-size: 14.5px; line-height: 1.45; color: #4a443b; }
 .bwa-boton { margin-top: 10px; min-height: 52px; }
 @media (prefers-reduced-motion: reduce) { .bwa-fondo, .bwa-tarjeta { animation: none; } }
+
+/* ── Cierre de la prueba, candado que vende e invitación tras la primera cuenta (19 dic 2026) ── */
+.cdp-fondo { position: fixed; z-index: 90; overflow-y: auto; align-content: start; padding: 16px; }
+@media (min-height: 760px) { .cdp-fondo { align-content: center; } }
+.cdp-tarjeta { gap: 10px; }
+.cdp-pill, .cdl-pill, .inv-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: #FDEBC8; color: #8a5a00; font-size: 11.5px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; }
+.cdp-lista { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 7px; width: 100%; text-align: left; font-size: 14.5px; font-weight: 700; }
+.cdp-lista li { display: flex; align-items: flex-start; gap: 9px; line-height: 1.35; }
+.cdp-lista svg { flex: none; margin-top: 2px; color: #1d7a3e; }
+.cdp-precio { margin-top: 6px; font-family: var(--font-heading); font-size: 32px; font-weight: 900; letter-spacing: -.02em; line-height: 1; }
+.cdp-nota { margin: 0; font-size: 13.5px; color: #4a443b; }
+.cdp-boton, .cdl-boton, .inv-boton { width: 100%; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.cdp-secundario { width: 100%; min-height: 46px; border: 0; background: none; color: #1a1815; font-family: var(--font-body); font-size: 14.5px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cdp-fecha { margin: 2px 0 0; font-size: 13.5px; font-weight: 800; }
+.cdl { display: grid; justify-items: start; gap: 10px; padding: 16px; border-radius: 18px; background: #FFF6D6; animation: mrlUp .2s ease both; }
+.cdl-txt { margin: 0; font-size: 14.5px; line-height: 1.5; color: #1a1815; }
+.inv { display: grid; gap: 10px; }
+.inv-res { display: grid; justify-items: start; gap: 8px; padding: 14px 16px; border-radius: 18px; background: #E4F4E8; }
+.inv-res .inv-pill { background: #CDEBD6; color: #135e28; }
+.inv-res p, .inv-card { margin: 0; font-size: 14.5px; line-height: 1.5; color: #1a1815; }
+.inv-card { padding: 14px 16px; border-radius: 18px; background: #fff; border: 1px solid rgba(26,24,21,.1); }
+.ini-cierre { display: block; width: 100%; min-height: 48px; margin: 0 0 14px; padding: 12px 14px; border: 0; border-radius: 16px; background: #FDEBC8; color: #1a1815; font-family: var(--font-body); font-size: 14px; line-height: 1.45; text-align: left; cursor: pointer; }
+.cdl-ico { display: inline-block; vertical-align: -2px; margin-right: 6px; color: #8a5a00; }
