@@ -17,7 +17,7 @@ import { sePuedeGuardarOtro } from '@/domain/access';
 import { SoloLectura } from './SoloLectura';
 import { OfflineGate, Paywall, ValidandoAcceso } from './screens/Gates';
 import { Tour } from './screens/Tour';
-import { RecorridoGuiado, RECORRIDO_VISTO, PRIMERA_LECCION } from './RecorridoGuiado';
+import { RecorridoGuiado, RECORRIDO_VISTO, PRIMERA_LECCION, llaveDeRecorrido } from './RecorridoGuiado';
 import { diaLocal } from '@/domain/logros';
 import { Celebration, type CelebrationState } from './ruta/Celebration';
 import { InstallSheet, shouldShowInstallSheet } from './screens/InstallSheet';
@@ -312,7 +312,11 @@ export function App() {
     if (screen !== 'app' || !accessReady || recorrido) return;
     let visto = true;
     try {
-      visto = !!window.localStorage.getItem(RECORRIDO_VISTO);
+      // Por cuenta: una cuenta nueva en este mismo navegador también lo ve. La
+      // marca vieja, sin cuenta, vale sólo si esta cuenta ya trae avance.
+      visto =
+        !!window.localStorage.getItem(llaveDeRecorrido(user?.id)) ||
+        (!!window.localStorage.getItem(RECORRIDO_VISTO) && leccionesHechas > 0);
     } catch {
       visto = true;
     }
@@ -967,6 +971,7 @@ export function App() {
 
       {recorrido && screen === 'app' ? (
         <RecorridoGuiado
+          cuenta={user?.id}
           onTerminar={(empezar) => {
             setRecorrido(false);
             if (!empezar) return;

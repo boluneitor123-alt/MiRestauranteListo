@@ -31,6 +31,8 @@ import { emptyProjectState, importBackup, type ProjectState } from '@/domain/pro
 import { getDeviceId } from '@/lib/device';
 
 const STATE_KEY = 'mrl.state.v3';
+/** De qué cuenta es el caché local: una cuenta nueva en el mismo navegador no hereda el avance de otra. */
+const STATE_OWNER_KEY = 'mrl.state.dueno';
 
 export type { Entitlement };
 
@@ -163,6 +165,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const response = await fetch('/api/auth/me');
         const data = (await response.json()) as { user: SessionUser | null };
         if (data.user) {
+          try {
+            const dueno = window.localStorage.getItem(STATE_OWNER_KEY);
+            if (dueno && dueno !== data.user.id) dispatch({ type: 'replace', state: emptyProjectState() });
+            window.localStorage.setItem(STATE_OWNER_KEY, data.user.id);
+          } catch {
+            // Sin almacenamiento no hay caché que se pueda mezclar.
+          }
           setUser(data.user);
           const cargado = await loadProject();
           // Cuenta recién creada: todavía no hay proyecto en el servidor, así
@@ -406,6 +415,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     loadedFromServer.current = false;
     try {
       window.localStorage.removeItem(STATE_KEY);
+      window.localStorage.removeItem(STATE_OWNER_KEY);
     } catch {
       // Sin caché que limpiar.
     }

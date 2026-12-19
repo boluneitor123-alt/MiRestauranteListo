@@ -18,6 +18,15 @@ export const PRIMERA_LECCION = { modulo: 'concepto', key: 'concepto0' } as const
 
 export const RECORRIDO_VISTO = 'mrl.recorrido.v1';
 
+/**
+ * El recorrido se ve una vez por **cuenta**, no por navegador: si alguien crea
+ * otra cuenta en el mismo equipo, también le sale. La llave vieja (sin cuenta)
+ * sólo cuenta para quien ya traía avance.
+ */
+export function llaveDeRecorrido(cuenta?: string | null): string {
+  return cuenta ? `${RECORRIDO_VISTO}:${cuenta}` : RECORRIDO_VISTO;
+}
+
 type Pose = 'saluda' | 'abajo' | 'estrella' | 'festeja' | 'birrete' | 'dinero';
 
 interface Paso {
@@ -102,7 +111,7 @@ function buscar(objetivo: Paso['objetivo']): HTMLElement | null {
 
 type Caja = { top: number; left: number; width: number; height: number; radio: string };
 
-export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean) => void }) {
+export function RecorridoGuiado({ onTerminar, cuenta }: { onTerminar: (empezar: boolean) => void; cuenta?: string | null }) {
   const [i, setI] = useState(0);
   const [caja, setCaja] = useState<Caja | null>(null);
   const paso = PASOS[i];
@@ -150,6 +159,7 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean)
 
   const terminar = (empezar: boolean) => {
     try {
+      window.localStorage.setItem(llaveDeRecorrido(cuenta), '1');
       window.localStorage.setItem(RECORRIDO_VISTO, '1');
     } catch {
       // Sin almacenamiento, el recorrido simplemente podrá volver a salir.
