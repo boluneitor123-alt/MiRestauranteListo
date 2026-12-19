@@ -1,0 +1,159 @@
+/*
+ * Panel del curso con el sistema visual del panel del Club (mesa · src/app/globals.css), 1:1:
+ * blanco, amarillo y negro. El amarillo marca lo activo y lo importante; el negro da peso.
+ * Todo vive bajo .mesa para no tocar la app del curso.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+.mesa {
+  --color-page: #f7f7f5;
+  --color-card: #ffffff;
+  --color-text: #111111;
+  --color-ink: #0a0a0a;
+  --color-accent: #FFC642;
+  --color-accent-soft: #fff6c2;
+  --color-danger: #c4320a;
+  --line: #e7e7e4;
+  --n-50: #fafaf9; --n-100: #f4f4f2; --n-200: #ececea; --n-300: #dcdcd8; --n-400: #b5b5b0;
+  --n-500: #8a8a85; --n-600: #6b6b66; --n-700: #4a4a46; --n-800: #2a2a28;
+  --m-heading: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --m-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 100dvh;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--m-body);
+}
+.mesa *, .mesa *::before, .mesa *::after { box-sizing: border-box; }
+.mesa h1, .mesa h2, .mesa h3 { font-family: var(--m-heading); font-weight: 700; letter-spacing: -0.01em; margin: 0; color: inherit; }
+.mesa a { color: inherit; }
+.mesa ::selection { background: var(--color-accent); color: #111; }
+
+/* Barra de arriba */
+.m-top { position: sticky; top: 0; z-index: 30; background: #0a0a0a; color: #fff; }
+.m-top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; }
+.m-badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 4px 12px; font-size: 12px; }
+.m-me { margin-left: auto; display: none; font-size: 13px; color: #d8d8d4; }
+.m-top .btn { margin-left: auto; }
+.m-me + .btn { margin-left: 0; }
+
+/* Cuerpo */
+.m-body { max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; padding: 24px 16px; }
+.m-aside { min-width: 0; }
+.m-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding-bottom: 64px; }
+.m-nav { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 8px; }
+.side-group { display: none; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--n-500); font-weight: 700; padding: 14px 12px 6px; }
+.side-link { display: flex; align-items: center; gap: 10px; flex: none; min-height: 44px; padding: 9px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--n-700); text-decoration: none; border: none; background: transparent; cursor: pointer; text-align: left; font-family: inherit; white-space: nowrap; }
+.side-link:hover { background: var(--n-100); color: #111; }
+.side-link-on, .side-link-on:hover { background: var(--color-accent); color: #111; }
+@media (min-width: 640px) { .m-me { display: inline; } }
+@media (min-width: 768px) {
+  .m-top-in { padding: 12px 24px; }
+  .m-body { flex-direction: row; gap: 28px; padding: 24px; }
+  .m-aside { position: sticky; top: 76px; height: fit-content; width: 240px; flex: none; }
+  .m-nav { flex-direction: column; gap: 2px; overflow: visible; padding-bottom: 0; }
+  .side-group { display: block; }
+  .side-link { white-space: normal; }
+}
+
+/* Encabezado de página */
+.m-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.m-head h1 { font-size: 30px; line-height: 1.15; }
+.m-head p { margin: 4px 0 0; max-width: 48rem; font-size: 14px; line-height: 1.6; }
+.m-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Piezas (idénticas a las del Club) */
+.mesa .card { background: var(--color-card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: 0 1px 2px rgba(17,17,17,.05); min-width: 0; }
+.mesa .card-accent { background: var(--color-accent); border-color: var(--color-accent); }
+.mesa .card-ink { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+.mesa .soft { background: var(--n-100); border-radius: 14px; padding: 12px 14px; }
+.mesa .muted { color: var(--n-600); }
+.mesa .eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--n-600); font-weight: 600; }
+.mesa .kpi-value { font-family: var(--m-heading); font-weight: 700; font-size: 32px; line-height: 1.1; margin-top: 6px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.mesa .sec-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.mesa .sec-head h2 { font-size: 18px; }
+.mesa .sec-head p { margin: 2px 0 0; font-size: 13px; }
+
+.mesa .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 700; font-size: 14px; border: 1.5px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap; font-family: inherit; transition: background .15s, border-color .15s, transform .05s; }
+.mesa .btn:active { transform: translateY(1px); }
+.mesa .btn:disabled { opacity: .45; cursor: not-allowed; }
+.mesa .btn-primary { background: var(--color-ink); color: #fff; }
+.mesa .btn-primary:hover { background: #2a2a28; }
+.mesa .btn-accent { background: var(--color-accent); color: #111; }
+.mesa .btn-ghost { background: #fff; border-color: var(--color-ink); color: #111; }
+.mesa .btn-ghost:hover { background: var(--n-100); }
+.mesa .btn-danger { background: #fff; border-color: var(--color-danger); color: var(--color-danger); }
+.mesa .btn-sm { min-height: 44px; padding: 0 14px; font-size: 13px; }
+.mesa .btn-top { border-color: rgba(255,255,255,.3); background: transparent; color: #fff; min-height: 44px; }
+.mesa .btn-top:hover { background: rgba(255,255,255,.1); }
+
+.mesa .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--n-300); color: #111; background: #fff; text-decoration: none; cursor: pointer; font-family: inherit; white-space: nowrap; }
+.mesa .pill:hover { border-color: #111; }
+.mesa .pill-on, .mesa .pill-on:hover { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+.mesa .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.mesa .tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.mesa .tag-accent { background: var(--color-accent); color: #111; }
+.mesa .tag-ink { background: var(--color-ink); color: #fff; }
+.mesa .tag-soft { background: var(--n-200); color: #111; }
+.mesa .tag-ok { background: #dcf3e1; color: #135e28; }
+.mesa .tag-bad { background: #fde3d8; color: #9a2706; }
+
+.mesa .chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--n-100); color: var(--n-500); white-space: nowrap; }
+.mesa .chip-on { background: var(--color-accent); color: #111; }
+
+.mesa .input { width: 100%; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--n-300); background: #fff; font: inherit; color: #111; }
+.mesa .input:focus { outline: none; border-color: #111; box-shadow: 0 0 0 3px var(--color-accent-soft); }
+.mesa .label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; color: #111; }
+.mesa .hint { display: block; font-size: 12px; color: var(--n-600); margin-top: 4px; }
+
+.mesa .table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.mesa .table th { text-align: left; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--n-600); padding: 10px 12px; font-weight: 600; white-space: nowrap; }
+.mesa .table td { padding: 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+.mesa .table tr:hover td { background: var(--n-50); }
+
+.mesa .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.mesa .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+
+/* Barras de embudo como en Ventas y Activación del Club */
+.mesa .fun { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mesa .fun li { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.mesa .fun-l { width: 150px; flex: none; }
+.mesa .fun-t { flex: 1; height: 12px; border-radius: 999px; background: var(--n-100); overflow: hidden; min-width: 40px; }
+.mesa .fun-t > span { display: block; height: 100%; border-radius: 999px; background: var(--color-accent); }
+.mesa .fun-ink .fun-t > span { background: var(--color-ink); }
+.mesa .fun-n { width: 76px; flex: none; text-align: right; font-weight: 700; }
+@media (min-width: 640px) { .mesa .fun-l { width: 230px; } }
+
+/* Listas con separador */
+.mesa .rows { list-style: none; margin: 0; padding: 0; }
+.mesa .rows > li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); min-height: 44px; }
+.mesa .rows > li:first-child { border-top: none; }
+.mesa .grow { flex: 1; min-width: 0; }
+.mesa .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+
+/* Persona (como cada restaurante en Activación del Club) */
+.mesa .persona { border: 1px solid var(--line); border-radius: 18px; padding: 14px 14px 16px; display: grid; gap: 10px; }
+.mesa .atorado { display: flex; align-items: flex-start; gap: 8px; background: var(--color-accent-soft); border-radius: 10px; padding: 9px 14px; font-size: 13.5px; }
+.mesa .wa-chat { background: #efe7dc; border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+.mesa .wa-chat > div { max-width: 88%; white-space: pre-wrap; border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+.mesa .wa-in { background: #fff; justify-self: start; }
+.mesa .wa-out { background: #d9fdd3; justify-self: end; }
+.mesa .wa-sis { background: #fff6c2; justify-self: center; }
+.mesa details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 14px; font-weight: 600; }
+
+/* Fila desplegable de Clientes */
+.mesa .row-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; background: transparent; border: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.mesa .row-btn:hover { background: var(--n-50); }
+.mesa .row-wrap + .row-wrap { border-top: 1px solid var(--line); }
+.mesa .detail { padding: 4px 16px 18px; background: var(--n-50); }
+.mesa .dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 14px; }
+.mesa .dl dt { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--n-600); font-weight: 600; }
+.mesa .dl dd { margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.mesa .hide-sm { display: none; }
+@media (min-width: 640px) { .mesa .dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mesa .hide-sm { display: block; } }
+@media (min-width: 1180px) { .mesa .dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.mesa .search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid var(--n-300); border-radius: 999px; padding: 0 14px; min-height: 46px; }
+.mesa .search input { flex: 1; min-width: 0; border: none; outline: none; font: inherit; font-size: 15px; background: transparent; min-height: 44px; }
+.mesa .flash { border-radius: 14px; padding: 12px 16px; font-size: 14px; font-weight: 600; background: #dcf3e1; color: #135e28; }
+.mesa .alerta { border-radius: 14px; padding: 12px 16px; font-size: 14px; background: var(--color-accent-soft); }

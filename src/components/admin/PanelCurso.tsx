@@ -1,21 +1,23 @@
 'use client';
 
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Clock, MessageCircle, Users } from 'lucide-react';
 import type { Embudo, FilaActivacion, FilaActividad } from '@/server/admin/embudoCurso';
 import type { VentasWhatsapp } from '@/server/admin/ventasWhatsapp';
+import { Camino, Dias, Embudo as Barras, PageHeader, Section, Stat } from './mesa';
 
 /**
- * Secciones del panel del curso iguales a las del Club: embudo, activación,
- * actividad en vivo y ventas por WhatsApp. Todo sale de la bitácora real.
+ * Las pestañas del panel del curso que se arman con la bitácora real, con el
+ * mismo acomodo que sus equivalentes del Club: Ventas por WhatsApp, Activación,
+ * Embudo de la página y Bitácora.
  */
 
 type Llamar = (path: string, init?: RequestInit) => Promise<Record<string, unknown>>;
+type Encabezado = { llamar: Llamar; titulo: string; subtitulo: string };
 
-const card: CSSProperties = { background: '#fff', border: '1px solid #ebe5dc', borderRadius: 18, padding: 18 };
 const fecha = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
-    : '—';
+  iso ? new Date(iso).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' }) : '—';
+const fechaCorta = (iso: string) => new Date(iso).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'America/Mexico_City' });
 const hace = (iso: string | null) => {
   if (!iso) return 'nunca';
   const min = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -26,47 +28,7 @@ const hace = (iso: string | null) => {
   const d = Math.round(h / 24);
   return d === 1 ? 'ayer' : `hace ${d} días`;
 };
-
-function Seccion({ titulo, subtitulo, accion, children }: { titulo: string; subtitulo?: string; accion?: ReactNode; children: ReactNode }) {
-  return (
-    <section style={card}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-        <div>
-          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 17, margin: 0 }}>{titulo}</h2>
-          {subtitulo ? <p style={{ margin: '4px 0 0', fontSize: 13, color: '#6b645a' }}>{subtitulo}</p> : null}
-        </div>
-        {accion}
-      </div>
-      <div style={{ marginTop: 14 }}>{children}</div>
-    </section>
-  );
-}
-
-function Dias({ dias, onDias }: { dias: number; onDias: (d: number) => void }) {
-  return (
-    <div style={{ display: 'flex', gap: 6 }}>
-      {[1, 7, 30, 90].map((d) => (
-        <button
-          key={d}
-          type="button"
-          onClick={() => onDias(d)}
-          style={{
-            minHeight: 44,
-            padding: '0 14px',
-            borderRadius: 99,
-            border: '1px solid #e3dccf',
-            background: d === dias ? '#1a1815' : '#fff',
-            color: d === dias ? '#fff' : '#1a1815',
-            fontWeight: 800,
-            cursor: 'pointer',
-          }}
-        >
-          {d === 1 ? 'Hoy' : `${d} días`}
-        </button>
-      ))}
-    </div>
-  );
-}
+const wa = (tel: string) => `https://wa.me/${tel.replace(/\D/g, '')}`;
 
 /** Se recarga sola cada `cada` ms mientras la pestaña está a la vista. */
 function useVivo(cargar: () => Promise<void>, cada: number) {
@@ -79,214 +41,10 @@ function useVivo(cargar: () => Promise<void>, cada: number) {
   }, [cargar, cada]);
 }
 
-/* ── Embudo ─────────────────────────────────────────────────────────── */
-export function EmbudoCurso({ llamar }: { llamar: Llamar }) {
-  const [dias, setDias] = useState(7);
-  const [datos, setDatos] = useState<Embudo | null>(null);
-  const [error, setError] = useState('');
-  const cargar = useCallback(async () => {
-    try {
-      const r = await llamar(`/api/admin/curso?vista=embudo&dias=${dias}`);
-      if (r.ok) setDatos(r.embudo as Embudo);
-      else setError('No se pudo leer el embudo.');
-    } catch {
-      setError('No se pudo leer el embudo.');
-    }
-  }, [llamar, dias]);
-  useVivo(cargar, 60_000);
-  const max = Math.max(1, ...(datos?.pasos.map((p) => p.n) ?? [1]));
-  return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <Seccion titulo="Del anuncio a la compra" subtitulo="Personas distintas en cada paso, del sitio a la app y al pago." accion={<Dias dias={dias} onDias={setDias} />}>
-        {error ? <p style={{ color: '#b3261e' }}>{error}</p> : null}
-        {!datos ? <p style={{ color: '#6b645a' }}>Cargando…</p> : null}
-        <div style={{ display: 'grid', gap: 8 }}>
-          {datos?.pasos.map((p, i) => {
-            const prev = i > 0 ? datos.pasos[i - 1].n : 0;
-            return (
-              <div key={p.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(150px, 230px) 1fr 90px', gap: 10, alignItems: 'center' }}>
-                <span style={{ fontSize: 13.5, fontWeight: 700 }}>{p.label}</span>
-                <span style={{ height: 26, borderRadius: 8, background: '#f3eee6', overflow: 'hidden' }}>
-                  <i style={{ display: 'block', height: '100%', width: `${(p.n / max) * 100}%`, background: p.id === 'compra' ? '#3CC46B' : '#F5A623', borderRadius: 8 }} />
-                </span>
-                <span style={{ fontSize: 13.5, fontWeight: 800, textAlign: 'right' }}>
-                  {p.n}
-                  {i > 0 && prev ? <small style={{ color: '#8f877b', fontWeight: 600 }}> · {Math.round((p.n / prev) * 100)}%</small> : null}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </Seccion>
-      <Seccion titulo="Por fuente" subtitulo="De dónde llegaron (utm_source; «meta» si traía fbclid).">
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
-            <thead>
-              <tr style={{ textAlign: 'left', color: '#6b645a' }}>
-                <th style={{ padding: 8 }}>Fuente</th>
-                <th style={{ padding: 8 }}>Visitas</th>
-                <th style={{ padding: 8 }}>Cuentas</th>
-                <th style={{ padding: 8 }}>Compras</th>
-              </tr>
-            </thead>
-            <tbody>
-              {datos?.fuentes.map((f) => (
-                <tr key={f.fuente} style={{ borderTop: '1px solid #f0ebe3' }}>
-                  <td style={{ padding: 8, fontWeight: 700 }}>{f.fuente}</td>
-                  <td style={{ padding: 8 }}>{f.visitas}</td>
-                  <td style={{ padding: 8 }}>{f.registros}</td>
-                  <td style={{ padding: 8 }}>{f.compras}</td>
-                </tr>
-              ))}
-              {datos && !datos.fuentes.length ? (
-                <tr>
-                  <td colSpan={4} style={{ padding: 8, color: '#6b645a' }}>
-                    Todavía no hay visitas registradas en este periodo.
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
-      </Seccion>
-    </div>
-  );
-}
+const Cargando = () => <p className="muted" style={{ margin: 0, fontSize: 14 }}>Cargando…</p>;
 
-/* ── Activación ─────────────────────────────────────────────────────── */
-export function ActivacionCurso({ llamar }: { llamar: Llamar }) {
-  const [filas, setFilas] = useState<FilaActivacion[] | null>(null);
-  const [copiado, setCopiado] = useState('');
-  const cargar = useCallback(async () => {
-    const r = await llamar('/api/admin/curso?vista=activacion').catch(() => null);
-    if (r?.ok) setFilas(r.filas as FilaActivacion[]);
-  }, [llamar]);
-  useVivo(cargar, 60_000);
-  const enPrueba = filas?.filter((f) => !f.pagado) ?? [];
-  const pagados = filas?.filter((f) => f.pagado) ?? [];
-  const copiar = async (f: FilaActivacion) => {
-    try {
-      await navigator.clipboard.writeText(f.mensaje);
-      setCopiado(f.userId);
-      window.setTimeout(() => setCopiado(''), 2000);
-    } catch {
-      window.prompt('Copia el mensaje:', f.mensaje);
-    }
-  };
-  const Tabla = ({ lista }: { lista: FilaActivacion[] }) => (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
-        <thead>
-          <tr style={{ textAlign: 'left', color: '#6b645a' }}>
-            <th style={{ padding: 8 }}>Alumno</th>
-            <th style={{ padding: 8 }}>Dónde va</th>
-            <th style={{ padding: 8 }}>Lecciones</th>
-            <th style={{ padding: 8 }}>Videos</th>
-            <th style={{ padding: 8 }}>Prueba</th>
-            <th style={{ padding: 8 }}>Último movimiento</th>
-            <th style={{ padding: 8 }} />
-          </tr>
-        </thead>
-        <tbody>
-          {lista.map((f) => (
-            <tr key={f.userId} style={{ borderTop: '1px solid #f0ebe3', verticalAlign: 'top' }}>
-              <td style={{ padding: 8 }}>
-                <b>{f.nombre || '—'}</b>
-                <div style={{ color: '#6b645a', fontSize: 12.5 }}>{f.whatsapp ? `WhatsApp ${f.whatsapp}` : f.email}</div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }} aria-label="Su camino">
-                  {f.camino.map((c) => (
-                    <span key={c.label} style={{ padding: '2px 8px', borderRadius: 99, fontSize: 11.5, fontWeight: 700, background: c.hecho ? '#F5A623' : '#f3eee6', color: c.hecho ? '#1a1815' : '#8f877b', whiteSpace: 'nowrap' }}>
-                      {c.hecho ? '✓ ' : ''}
-                      {c.label}
-                    </span>
-                  ))}
-                </div>
-              </td>
-              <td style={{ padding: 8, fontWeight: 700 }}>{f.atorado}</td>
-              <td style={{ padding: 8 }}>{f.lecciones}</td>
-              <td style={{ padding: 8 }}>{f.videos}</td>
-              <td style={{ padding: 8 }}>{f.pagado ? 'Pagado' : `${f.diasDePrueba} días`}</td>
-              <td style={{ padding: 8 }}>{hace(f.ultimaVez)}</td>
-              <td style={{ padding: 8 }}>
-                <button
-                  type="button"
-                  onClick={() => copiar(f)}
-                  title={f.mensaje}
-                  style={{ minHeight: 44, padding: '0 12px', borderRadius: 12, border: '1px solid #e3dccf', background: copiado === f.userId ? '#e3f3ea' : '#fff', fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                >
-                  {copiado === f.userId ? '¡Copiado!' : 'Copiar mensaje'}
-                </button>
-              </td>
-            </tr>
-          ))}
-          {!lista.length ? (
-            <tr>
-              <td colSpan={7} style={{ padding: 8, color: '#6b645a' }}>
-                Nadie por ahora.
-              </td>
-            </tr>
-          ) : null}
-        </tbody>
-      </table>
-    </div>
-  );
-  return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <Seccion titulo={`En prueba (${enPrueba.length})`} subtitulo="Qué ha hecho cada alumno y el mensaje sugerido según dónde se atoró. Se actualiza cada minuto.">
-        {!filas ? <p style={{ color: '#6b645a' }}>Cargando…</p> : <Tabla lista={enPrueba} />}
-      </Seccion>
-      <Seccion titulo={`Ya pagaron (${pagados.length})`}>{filas ? <Tabla lista={pagados} /> : null}</Seccion>
-    </div>
-  );
-}
-
-/* ── Actividad en vivo ──────────────────────────────────────────────── */
-export function ActividadCurso({ llamar }: { llamar: Llamar }) {
-  const [filas, setFilas] = useState<FilaActividad[] | null>(null);
-  const cargar = useCallback(async () => {
-    const r = await llamar('/api/admin/curso?vista=actividad').catch(() => null);
-    if (r?.ok) setFilas(r.filas as FilaActividad[]);
-  }, [llamar]);
-  useVivo(cargar, 15_000);
-  return (
-    <Seccion titulo="En vivo" subtitulo="Lo último que hicieron dentro del sitio y la app. Se actualiza cada 15 segundos.">
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
-          <thead>
-            <tr style={{ textAlign: 'left', color: '#6b645a' }}>
-              <th style={{ padding: 8 }}>Cuándo</th>
-              <th style={{ padding: 8 }}>Quién</th>
-              <th style={{ padding: 8 }}>Qué hizo</th>
-              <th style={{ padding: 8 }}>Detalle</th>
-              <th style={{ padding: 8 }}>Fuente</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filas?.map((f, i) => (
-              <tr key={i} style={{ borderTop: '1px solid #f0ebe3' }}>
-                <td style={{ padding: 8, whiteSpace: 'nowrap' }}>{fecha(f.cuando)}</td>
-                <td style={{ padding: 8, fontWeight: 700 }}>{f.quien}</td>
-                <td style={{ padding: 8 }}>{f.evento}</td>
-                <td style={{ padding: 8, color: '#6b645a' }}>{f.detalle}</td>
-                <td style={{ padding: 8 }}>{f.fuente}</td>
-              </tr>
-            ))}
-            {filas && !filas.length ? (
-              <tr>
-                <td colSpan={5} style={{ padding: 8, color: '#6b645a' }}>
-                  Todavía no hay movimientos.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
-    </Seccion>
-  );
-}
-
-/* ── Ventas por WhatsApp (como en el Club) ───────────────────────────── */
-export function VentasWhatsappCurso({ llamar }: { llamar: Llamar }) {
+/* ── Ventas por WhatsApp (src/app/admin/ventas del Club) ─────────────── */
+export function VentasWhatsappCurso({ llamar, titulo, subtitulo }: Encabezado) {
   const [dias, setDias] = useState(7);
   const [datos, setDatos] = useState<VentasWhatsapp | null>(null);
   const [error, setError] = useState('');
@@ -302,115 +60,253 @@ export function VentasWhatsappCurso({ llamar }: { llamar: Llamar }) {
     }
   }, [llamar, dias]);
   useVivo(cargar, 30_000);
-  const total = datos?.embudo[0]?.n ?? 0;
   const n = (label: string) => datos?.embudo.find((e) => e.label === label)?.n ?? 0;
-  const stat = (titulo: string, valor: number, tono?: string) => (
-    <div style={{ ...card, padding: 14, background: tono ?? '#fff' }}>
-      <div style={{ fontSize: 12.5, color: '#6b645a', fontWeight: 700 }}>{titulo}</div>
-      <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, fontWeight: 900 }}>{valor}</div>
-    </div>
-  );
+
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      {error ? <p style={{ color: '#b3261e', margin: 0 }}>{error}</p> : null}
+    <>
+      <PageHeader title={titulo} subtitle={`${subtitulo} Los alumnos que llegan por correo o Google no aparecen aquí.`} actions={<Dias dias={dias} onDias={setDias} />} />
+      {error ? <div className="alerta" style={{ color: '#9a2706', fontWeight: 600 }}>{error}</div> : null}
       {datos && !datos.conectado ? (
-        <section style={{ ...card, background: '#fff6e0', borderColor: '#f2d38a' }}>
-          <b>Todavía no está conectado con el WhatsApp.</b>
-          <p style={{ margin: '4px 0 0', fontSize: 13.5 }}>{datos.aviso}</p>
-        </section>
-      ) : null}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
-        {stat('Escribieron', total)}
-        {stat('Tocaron el botón', n('Tocó el botón'))}
-        {stat('Hicieron su 1.ª lección', n('1.ª lección'))}
-        {stat('Compraron', n('Compró'), '#e3f3ea')}
-      </div>
-      <Seccion titulo="Hasta dónde llegan" subtitulo="Del WhatsApp a la compra. Cada paso cuenta a quien llegó a él o más lejos." accion={<Dias dias={dias} onDias={setDias} />}>
-        {!datos ? <p style={{ color: '#6b645a' }}>Cargando…</p> : null}
-        <div style={{ display: 'grid', gap: 8 }}>
-          {datos?.embudo.map((p, i) => (
-            <div key={p.label} style={{ display: 'grid', gridTemplateColumns: 'minmax(130px, 200px) 1fr 70px', gap: 10, alignItems: 'center' }}>
-              <span style={{ fontSize: 13.5, fontWeight: 700 }}>{p.label}</span>
-              <span style={{ height: 22, borderRadius: 8, background: '#f3eee6', overflow: 'hidden' }}>
-                <i style={{ display: 'block', height: '100%', width: `${total ? (p.n / total) * 100 : 0}%`, background: i === datos.embudo.length - 1 ? '#3CC46B' : '#F5A623', borderRadius: 8 }} />
-              </span>
-              <span style={{ fontSize: 13.5, fontWeight: 800, textAlign: 'right' }}>{p.n}</span>
-            </div>
-          ))}
+        <div className="alerta">
+          <b>Todavía no está conectado con el WhatsApp.</b> {datos.aviso}
         </div>
+      ) : null}
+
+      <div className="grid-kpis">
+        <Stat label="Escribieron" value={n('Escribieron')} icon={MessageCircle} />
+        <Stat label="Tocaron el botón" value={n('Tocó el botón')} />
+        <Stat label="Entraron a la app" value={n('Entró a la app')} tone="accent" />
+        <Stat label="Compraron" value={n('Compró')} icon={CheckCircle2} />
+      </div>
+
+      <Section title="Hasta dónde llegan" subtitle="Cada paso cuenta a quien llegó a él o más lejos.">
+        {datos ? <Barras pasos={datos.embudo} /> : <Cargando />}
+        {datos ? (
+          <div className="soft" style={{ marginTop: 16, fontSize: 14 }}>
+            <b>¿Leen el mensaje del vendedor?</b>
+            <p style={{ margin: '4px 0 0' }}>
+              De {n('Escribieron')} que escribieron: a <b>{n('Le llegó el video')}</b> les llegó y <b>{n('Lo leyó')}</b> lo leyeron.
+            </p>
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: 12.5 }}>
+              Si alguien apagó las confirmaciones de lectura en su WhatsApp, Meta no avisa que leyó aunque sí lo haya hecho.
+            </p>
+          </div>
+        ) : null}
         {datos?.fuentes.length ? (
-          <p style={{ margin: '12px 0 0', fontSize: 13, color: '#6b645a' }}>
+          <p className="muted" style={{ margin: '12px 0 0', fontSize: 13 }}>
             Por origen: {datos.fuentes.map((f) => `${f.fuente} ${f.n} (${f.entraron} entraron, ${f.compraron} compraron)`).join(' · ')}
           </p>
         ) : null}
-        <p style={{ margin: '8px 0 0', fontSize: 12.5, color: '#8f877b' }}>
-          «Lo leyó» depende de que la persona tenga activadas las palomitas azules; si las apagó, Meta no avisa aunque sí lo haya leído.
-        </p>
-      </Seccion>
-      <Seccion titulo="Pláticas" subtitulo="La más reciente primero. Su camino completo: WhatsApp, botón y lo que hace dentro de la app.">
-        {datos && !datos.platicas.length ? <p style={{ color: '#6b645a', margin: 0 }}>Todavía nadie ha escrito con el código (MRL-curso) en este periodo.</p> : null}
+      </Section>
+
+      <Section title="Pláticas" subtitle="La más reciente primero. Abre una para ver lo que se dijeron.">
+        {datos && !datos.platicas.length ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>Todavía nadie ha escrito con el código (MRL-curso) en este periodo.</p> : null}
+        {!datos ? <Cargando /> : null}
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 12 }}>
-          {datos?.platicas.map((p) => (
-            <li key={p.id} style={{ ...card, padding: 14, display: 'grid', gap: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                <div style={{ minWidth: 0 }}>
-                  <b style={{ fontSize: 15 }}>{p.nombre || 'Sin nombre'}</b>
-                  <div style={{ fontSize: 12.5, color: '#6b645a' }}>
-                    {p.telefono} · origen {p.fuente} · escribió {hace(p.empezo)}
+          {datos?.platicas.map((p) => {
+            const ultimo = p.mensajes.at(-1);
+            return (
+              <li key={p.id} className="persona">
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <b style={{ fontSize: 15 }}>{p.nombre || 'Sin nombre'}</b>
+                    <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+                      WhatsApp {p.telefono} · origen {p.fuente} · escribió {hace(p.empezo)}
+                    </p>
                   </div>
+                  <span className="tag tag-soft" style={{ fontSize: 12.5, padding: '5px 12px' }}>{p.estado}</span>
                 </div>
-                <span style={{ padding: '6px 12px', borderRadius: 99, background: '#f3eee6', fontWeight: 800, fontSize: 12.5 }}>{p.estado}</span>
+                <Camino pasos={p.camino} />
+                {p.fallo ? <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#9a2706' }}>No le llegó el mensaje: {p.fallo}</p> : null}
+                {p.dentro ? <p className="muted" style={{ margin: 0, fontSize: 13 }}>Dentro: {p.dentro}</p> : null}
+                {ultimo ? <p className="muted" style={{ margin: 0, fontSize: 13 }}>Último mensaje {fecha(ultimo.at)}: {ultimo.text.slice(0, 140)}</p> : null}
+                <details>
+                  <summary>Ver plática ({p.mensajes.length})</summary>
+                  <div className="wa-chat">
+                    {p.mensajes.map((m, i) => (
+                      <div key={i} title={fecha(m.at)} className={m.role === 'in' ? 'wa-in' : m.role === 'sistema' ? 'wa-sis' : 'wa-out'}>
+                        {m.text}
+                      </div>
+                    ))}
+                  </div>
+                </details>
+                <div className="pills">
+                  <a href={wa(p.telefono)} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                    <MessageCircle size={15} aria-hidden />
+                    Abrir su WhatsApp
+                  </a>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+    </>
+  );
+}
+
+/* ── Activación (src/app/admin/activacion del Club) ───────────────────── */
+export function ActivacionCurso({ llamar, titulo, subtitulo }: Encabezado) {
+  const [filas, setFilas] = useState<FilaActivacion[] | null>(null);
+  const [copiado, setCopiado] = useState('');
+  const cargar = useCallback(async () => {
+    const r = await llamar('/api/admin/curso?vista=activacion').catch(() => null);
+    if (r?.ok) setFilas(r.filas as FilaActivacion[]);
+  }, [llamar]);
+  useVivo(cargar, 60_000);
+  const lista = filas ?? [];
+  const enPrueba = lista.filter((f) => !f.pagado);
+  const atorados = enPrueba.filter((f) => f.atorado !== 'Ya pagó' && f.lecciones < 5);
+  const terminan = enPrueba.filter((f) => f.diasDePrueba !== null && f.diasDePrueba <= 3);
+  const pagaron = lista.filter((f) => f.pagado);
+  const pasos = (lista[0]?.camino ?? []).map((c, i) => ({ label: c.label, n: lista.filter((f) => f.camino[i]?.hecho).length }));
+  // Primero los atorados y los que están por terminar su prueba, como en el Club.
+  const orden = [...lista].sort((a, b) => Number(a.pagado) - Number(b.pagado) || (a.diasDePrueba ?? 99) - (b.diasDePrueba ?? 99));
+  const copiar = async (f: FilaActivacion) => {
+    try {
+      await navigator.clipboard.writeText(f.mensaje);
+      setCopiado(f.userId);
+      window.setTimeout(() => setCopiado(''), 2000);
+    } catch {
+      window.prompt('Copia el mensaje:', f.mensaje);
+    }
+  };
+
+  return (
+    <>
+      <PageHeader title={titulo} subtitle={subtitulo} />
+      <div className="grid-kpis">
+        <Stat label="En prueba" value={enPrueba.length} tone="ink" icon={Users} />
+        <Stat label="Atorados" value={atorados.length} tone="accent" icon={AlertTriangle} sub="Escríbeles hoy" />
+        <Stat label="Terminan en 3 días o menos" value={terminan.length} icon={Clock} />
+        <Stat label="Pagaron" value={pagaron.length} icon={CheckCircle2} sub="De esta lista" />
+      </div>
+
+      <Section title="Hasta dónde llegan" subtitle="Cuántos alumnos de esta lista llegaron a cada paso.">
+        {filas ? <Barras pasos={pasos} numerado pct /> : <Cargando />}
+      </Section>
+
+      <Section title="Alumnos" subtitle="Primero los que están por terminar su prueba. Se actualiza cada minuto.">
+        {!filas ? <Cargando /> : null}
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 12 }}>
+          {orden.map((f) => (
+            <li key={f.userId} className="persona">
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+                <div style={{ minWidth: 0 }}>
+                  <b style={{ fontSize: 15 }}>{f.nombre || 'Sin nombre'}</b>
+                  <p className="muted" style={{ margin: 0, fontSize: 13 }}>{f.whatsapp ? `WhatsApp +${f.whatsapp}` : f.email}</p>
+                </div>
+                <div className="pills" style={{ gap: 6 }}>
+                  <span className="tag tag-soft">
+                    <Clock size={12} aria-hidden />
+                    {f.pagado ? 'Pagado' : `Le quedan ${f.diasDePrueba} días`}
+                  </span>
+                  <span className="tag tag-soft">Entró {hace(f.ultimaVez)}</span>
+                  <span className="tag tag-soft">
+                    {f.lecciones} lecciones · {f.videos} videos
+                  </span>
+                </div>
               </div>
-              <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 6 }} aria-label="Su camino">
-                {p.camino.map((c) => (
-                  <li
-                    key={c.label}
-                    title={c.cuando ? fecha(c.cuando) : undefined}
-                    style={{ padding: '4px 10px', borderRadius: 99, fontSize: 12, fontWeight: 700, background: c.hecho ? '#F5A623' : '#f3eee6', color: c.hecho ? '#1a1815' : '#8f877b' }}
-                  >
-                    {c.hecho ? '✓ ' : ''}
-                    {c.label}
-                  </li>
-                ))}
-              </ol>
-              {p.fallo ? <p style={{ margin: 0, color: '#9a2706', fontWeight: 700, fontSize: 13 }}>No le llegó el mensaje: {p.fallo}</p> : null}
-              {p.dentro ? <p style={{ margin: 0, fontSize: 13, color: '#6b645a' }}>Dentro: {p.dentro}</p> : null}
-              <details>
-                <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 800, fontSize: 13.5 }}>
-                  Ver plática ({p.mensajes.length})
-                </summary>
-                <div style={{ display: 'grid', gap: 6, padding: 10, borderRadius: 12, background: '#efe7dc' }}>
-                  {p.mensajes.map((m, i) => (
-                    <div
-                      key={i}
-                      title={fecha(m.at)}
-                      style={{
-                        maxWidth: '88%',
-                        whiteSpace: 'pre-wrap',
-                        padding: '7px 10px',
-                        borderRadius: 10,
-                        fontSize: 13,
-                        justifySelf: m.role === 'in' ? 'start' : m.role === 'sistema' ? 'center' : 'end',
-                        background: m.role === 'in' ? '#fff' : m.role === 'sistema' ? '#fff6c2' : '#d9fdd3',
-                      }}
-                    >
-                      {m.text}
-                    </div>
-                  ))}
+              <Camino pasos={f.camino} />
+              <p style={{ margin: 0, fontSize: 13.5 }}>
+                Va en: <b>{f.atorado}</b> · registrado {fechaCorta(f.creada)}
+              </p>
+              {!f.pagado && f.lecciones < 5 ? (
+                <div className="atorado">
+                  <AlertTriangle size={16} aria-hidden style={{ flex: 'none', marginTop: 2 }} />
+                  <span>
+                    <b>Mensaje sugerido:</b> {f.mensaje}
+                  </span>
                 </div>
-              </details>
-              <a
-                href={`https://wa.me/${p.telefono.replace(/\D/g, '')}`}
-                target="_blank"
-                rel="noreferrer"
-                style={{ justifySelf: 'start', minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '0 14px', borderRadius: 12, border: '1px solid #e3dccf', fontWeight: 800, color: '#1a1815', textDecoration: 'none' }}
-              >
-                Abrir su WhatsApp
-              </a>
+              ) : null}
+              <div className="pills">
+                <button type="button" className="btn btn-ghost" onClick={() => copiar(f)}>
+                  {copiado === f.userId ? '¡Copiado!' : 'Copiar mensaje'}
+                </button>
+                {f.whatsapp ? (
+                  <a href={wa(f.whatsapp)} target="_blank" rel="noreferrer" className="btn btn-primary">
+                    <MessageCircle size={15} aria-hidden />
+                    WhatsApp
+                  </a>
+                ) : (
+                  <a href={`mailto:${f.email}`} className="btn btn-primary">
+                    Escribirle
+                  </a>
+                )}
+              </div>
             </li>
           ))}
         </ul>
-      </Seccion>
-    </div>
+      </Section>
+    </>
+  );
+}
+
+/* ── Embudo (src/app/admin/embudo del Club) ───────────────────────────── */
+export function EmbudoCurso({ llamar, titulo, subtitulo }: Encabezado) {
+  const [dias, setDias] = useState(7);
+  const [datos, setDatos] = useState<Embudo | null>(null);
+  const [error, setError] = useState('');
+  const cargar = useCallback(async () => {
+    try {
+      const r = await llamar(`/api/admin/curso?vista=embudo&dias=${dias}`);
+      if (r.ok) setDatos(r.embudo as Embudo);
+      else setError('No se pudo leer el embudo.');
+    } catch {
+      setError('No se pudo leer el embudo.');
+    }
+  }, [llamar, dias]);
+  useVivo(cargar, 60_000);
+
+  return (
+    <>
+      <PageHeader title={titulo} subtitle={`${subtitulo} Personas distintas en cada paso, del sitio a la app y al pago.`} actions={<Dias dias={dias} onDias={setDias} opciones={[7, 30, 90]} />} />
+      {error ? <div className="alerta" style={{ color: '#9a2706', fontWeight: 600 }}>{error}</div> : null}
+      <Section title={`Últimos ${dias} días`}>{datos ? <Barras pasos={datos.pasos.map((p) => ({ label: p.label, n: p.n }))} pct /> : <Cargando />}</Section>
+      <Section title="De dónde llegan" subtitle="utm_source del anuncio; «meta» si traía fbclid.">
+        {datos && !datos.fuentes.length ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>Sin datos.</p> : null}
+        <ul className="rows">
+          {datos?.fuentes.map((f) => (
+            <li key={f.fuente} style={{ justifyContent: 'space-between', fontSize: 14 }}>
+              <span className="trunc">{f.fuente}</span>
+              <span style={{ flex: 'none' }}>
+                {f.visitas} visitas · {f.registros} cuentas · {f.compras} compras
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="muted" style={{ margin: '8px 0 0', fontSize: 12.5 }}>Usa ?utm_source=meta en tus anuncios; con utm_content se separa cada anuncio.</p>
+      </Section>
+    </>
+  );
+}
+
+/* ── En vivo ─────────────────────────────────────────────────────────── */
+export function ActividadCurso({ llamar, titulo, subtitulo }: Encabezado) {
+  const [filas, setFilas] = useState<FilaActividad[] | null>(null);
+  const cargar = useCallback(async () => {
+    const r = await llamar('/api/admin/curso?vista=actividad').catch(() => null);
+    if (r?.ok) setFilas(r.filas as FilaActividad[]);
+  }, [llamar]);
+  useVivo(cargar, 15_000);
+  return (
+    <>
+      <PageHeader title={titulo} subtitle={`${subtitulo} Se actualiza cada 15 segundos.`} />
+      <Section title="Lo último que hicieron">
+        {!filas ? <Cargando /> : null}
+        {filas && !filas.length ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>Todavía no hay movimientos.</p> : null}
+        <ul className="rows">
+          {filas?.map((f, i) => (
+            <li key={i} style={{ display: 'block', fontSize: 14 }}>
+              <b>{f.quien}</b> · {f.evento}
+              {f.detalle ? <span className="muted"> · {f.detalle}</span> : null}
+              <div className="muted" style={{ fontSize: 12.5 }}>
+                {f.fuente} · {fecha(f.cuando)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </>
   );
 }
