@@ -1470,3 +1470,5 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .v3-lec-video-caja[data-auto='si'] { animation: v3VideoEntra .5s cubic-bezier(.2,.8,.3,1.2) both; }
 @keyframes v3VideoEntra { from { opacity: 0; transform: scale(.92); } }
 .v3-lec-sonido { position: absolute; left: 50%; top: 14px; translate: -50% 0; min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #F5A623; color: #1a1815; font-family: var(--font-heading); font-weight: 800; font-size: 15px; box-shadow: 0 4px 0 #C97F0A; cursor: pointer; white-space: nowrap; }
+.rg[data-oscuro='si'] .rg-velo { background: rgba(10, 9, 8, .92); transition: background .3s; }
+.rg[data-oscuro='si'] .rg-luz { border-radius: 22px; box-shadow: 0 0 0 4px #F5A623, 0 0 30px 6px rgba(245,166,35,.55); }

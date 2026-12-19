@@ -23,6 +23,8 @@ type Pose = 'saluda' | 'abajo' | 'estrella' | 'festeja' | 'birrete' | 'dinero';
 interface Paso {
   /** Lo que se ilumina; sin él, la tarjeta va al centro. */
   objetivo?: string;
+  /** Fondo negro en vez del velo de siempre (el paso final). */
+  oscuro?: boolean;
   pose: Pose;
   titulo: string;
   texto: string;
@@ -71,7 +73,9 @@ const PASOS: Paso[] = [
     texto: 'Lo que escribes en cada lección se va juntando aquí, listo para presentarlo en PDF.',
   },
   {
-    objetivo: `.mu-nodo[data-key="${PRIMERA_LECCION.key}"]`,
+    // El círculo con su nombre encima, y todo lo demás en negro.
+    objetivo: `.mu-nivel:has(.mu-nodo[data-key="${PRIMERA_LECCION.key}"])`,
+    oscuro: true,
     pose: 'festeja',
     titulo: 'Tu primera lección: Qué abrir',
     texto: 'Aquí empieza todo. Toca «¡A darle!» y te la abro con su video.',
@@ -141,7 +145,7 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean)
       : { top: caja.top + caja.height + 12 };
 
   return (
-    <div className="rg" data-saliendo={saliendo ? 'si' : undefined} role="dialog" aria-modal="true" aria-label="Recorrido de la app">
+    <div className="rg" data-oscuro={paso.oscuro ? 'si' : undefined} data-saliendo={saliendo ? 'si' : undefined} role="dialog" aria-modal="true" aria-label="Recorrido de la app">
       {caja ? (
         <>
           {/* Cuatro velos alrededor de lo que se ilumina: arriba, abajo, izquierda y derecha. */}
