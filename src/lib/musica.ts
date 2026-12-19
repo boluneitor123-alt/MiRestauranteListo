@@ -6,7 +6,8 @@
  *
  * - Arranca con el primer toque (el navegador no deja sonar antes).
  * - Se calla sola mientras suena cualquier video (las lecciones tienen voz) y
- *   cuando la pestaña se va al fondo; vuelve al terminar.
+ *   cuando sale de la app (otra app, otra pestaña o pantalla bloqueada): se
+ *   pausa de inmediato y vuelve al regresar.
  * - Se puede apagar desde Mi cuenta; la preferencia vive en este navegador.
  */
 
@@ -71,6 +72,14 @@ function actualizar() {
   if (!a) return;
   // Marca para comprobar desde el navegador en qué estado quedó la música.
   const marcar = (estado: string) => (document.documentElement.dataset.musica = estado);
+  // Se fue a otra app o bloqueó el celular: se pausa de golpe. El fundido usa
+  // requestAnimationFrame, que en segundo plano no corre, y la música seguía sonando.
+  if (document.visibilityState !== 'visible') {
+    if (!a.paused) a.pause();
+    a.volume = 0;
+    marcar('callada');
+    return;
+  }
   if (debeSonar()) {
     if (a.paused)
       a.play()
@@ -117,6 +126,14 @@ export function instalarMusica(): () => void {
   const eventos = ['play', 'playing', 'pause', 'ended', 'volumechange', 'emptied'];
   eventos.forEach((ev) => document.addEventListener(ev, alVideo, true));
   document.addEventListener('visibilitychange', actualizar);
+  // Al cerrar o congelar la pestaña (iPhone y Android no siempre avisan con visibilitychange).
+  const callar = () => {
+    pista?.pause();
+    if (pista) pista.volume = 0;
+  };
+  window.addEventListener('pagehide', callar);
+  document.addEventListener('freeze', callar);
+  window.addEventListener('pageshow', actualizar);
   // Por si un video se quita de la pantalla mientras sonaba.
   const reloj = window.setInterval(() => {
     if (pista && !pista.paused !== debeSonar()) actualizar();
@@ -127,6 +144,9 @@ export function instalarMusica(): () => void {
     eventos.forEach((ev) => document.removeEventListener(ev, alVideo, true));
     window.clearInterval(reloj);
     document.removeEventListener('visibilitychange', actualizar);
+    window.removeEventListener('pagehide', callar);
+    document.removeEventListener('freeze', callar);
+    window.removeEventListener('pageshow', actualizar);
     pista?.pause();
   };
 }
