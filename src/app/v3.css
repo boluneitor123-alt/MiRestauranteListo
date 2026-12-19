@@ -1196,7 +1196,9 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 /* ── Recorrido guiado (estilo tutorial de Duolingo) ─────────────────────── */
 .rg { position: fixed; inset: 0; z-index: 80; }
 .rg-velo { position: fixed; background: rgba(26, 24, 21, .62); }
-.rg-luz { position: fixed; border-radius: 999px; box-shadow: 0 0 0 4px #F5A623, 0 0 0 200vmax rgba(26, 24, 21, .62); pointer-events: none; transition: top .3s ease, left .3s ease, width .3s ease, height .3s ease, border-radius .3s ease; }
+.rg-luz { position: fixed; border-radius: 999px; box-shadow: 0 0 0 4px #F5A623; pointer-events: none; }
+.rg-velo-svg { position: fixed; inset: 0; pointer-events: none; }
+.rg-velo-relleno { fill: rgba(26, 24, 21, .62); transition: fill .3s; }
 .rg-fundido { position: fixed; inset: 0; background: transparent; pointer-events: none; }
 .rg-tarjeta { position: fixed; left: 50%; translate: -50% 0; width: min(360px, calc(100vw - 24px)); background: #FBF8F3; border-radius: 22px; padding: 14px 16px 14px; box-shadow: 0 6px 0 #e2d9cb, 0 18px 40px rgba(0,0,0,.3); display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 12px; align-items: center; animation: rgEntra .28s ease both; font-family: var(--font-body); color: #1a1815; }
 .rg-tarjeta[style*='50%'] { translate: none; }
@@ -1471,8 +1473,8 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .v3-lec-video-caja[data-auto='si'] { animation: v3VideoEntra .5s cubic-bezier(.2,.8,.3,1.2) both; }
 @keyframes v3VideoEntra { from { opacity: 0; transform: scale(.92); } }
 .v3-lec-sonido { position: absolute; left: 50%; top: 14px; translate: -50% 0; min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #F5A623; color: #1a1815; font-family: var(--font-heading); font-weight: 800; font-size: 15px; box-shadow: 0 4px 0 #C97F0A; cursor: pointer; white-space: nowrap; }
-.rg[data-oscuro='si'] .rg-luz { box-shadow: 0 0 0 4px #F5A623, 0 0 30px 6px rgba(245,166,35,.55), 0 0 0 200vmax rgba(10, 9, 8, .92); }
-@media (prefers-reduced-motion: reduce) { .rg-luz { transition: none; } }
+.rg[data-oscuro='si'] .rg-velo-relleno { fill: rgba(10, 9, 8, .92); }
+.rg[data-oscuro='si'] .rg-luz { box-shadow: 0 0 0 4px #F5A623, 0 0 30px 6px rgba(245,166,35,.55); }
 
 /* ── Inicio: diseño de ChatGPT (18 dic 2026), homogéneo con Mi ruta y la lección ── */
 .ini-plan { position: relative; padding: 0 !important; overflow: hidden; border-radius: calc(24 * var(--u)) !important; border: 2px solid #F7D592 !important; background: linear-gradient(160deg, #FFE7A8, #FFF4D6 60%) !important; box-shadow: 0 calc(4 * var(--u)) 0 #F1D486 !important; }

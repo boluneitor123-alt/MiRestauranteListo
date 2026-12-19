@@ -164,7 +164,16 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean)
     <div className="rg" data-oscuro={paso.oscuro ? 'si' : undefined} data-saliendo={saliendo ? 'si' : undefined} role="dialog" aria-modal="true" aria-label="Recorrido de la app">
       {caja ? (
         <>
-          {/* El velo es la sombra de la luz: así el hueco sigue su forma redonda, sin esquinas. */}
+          {/* El velo lleva un hueco con la misma forma redonda que la luz: sin esquinas cuadradas. */}
+          <svg className="rg-velo-svg" width="100%" height="100%" aria-hidden>
+            <defs>
+              <mask id="rg-hueco">
+                <rect width="100%" height="100%" fill="#fff" />
+                <rect x={caja.left} y={caja.top} width={caja.width} height={caja.height} rx={Math.min(caja.width, caja.height) / 2} fill="#000" />
+              </mask>
+            </defs>
+            <rect className="rg-velo-relleno" width="100%" height="100%" mask="url(#rg-hueco)" />
+          </svg>
           <div className="rg-fundido" aria-hidden />
           <div className="rg-luz" style={{ top: caja.top, left: caja.left, width: caja.width, height: caja.height, borderRadius: caja.radio }} aria-hidden />
         </>
