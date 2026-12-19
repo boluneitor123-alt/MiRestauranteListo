@@ -1543,7 +1543,7 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .ob-falta-n { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #2B6CB0; color: #fff; font-weight: 900; font-size: 14px; }
 .ob-falta div, .ob-siguiente { display: grid; gap: 3px; }
 .ob-falta b { font-size: 15px; font-weight: 800; }
-.ob-falta span { font-size: 13px; line-height: 1.4; color: #4b5563; }
+.ob-falta div span { font-size: 13px; line-height: 1.4; color: #4b5563; }
 .ob-riesgo { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; border: 2px solid #F7D592; background: #FFF4D6; color: #7a4b00; font-size: 13.5px; line-height: 1.45; font-weight: 600; }
 .ob-siguiente { padding: 14px 16px; border-radius: 20px; border: 2px solid #BFE8CC; background: #EAF7EE; box-shadow: 0 4px 0 #BFE8CC; }
 .ob-siguiente b { font-family: var(--font-heading); font-size: 19px; font-weight: 900; }

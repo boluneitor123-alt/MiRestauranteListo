@@ -69,12 +69,23 @@ function debeSonar(): boolean {
 function actualizar() {
   const a = audio();
   if (!a) return;
+  // Marca para comprobar desde el navegador en qué estado quedó la música.
+  const marcar = (estado: string) => (document.documentElement.dataset.musica = estado);
   if (debeSonar()) {
-    if (a.paused) a.play().then(() => fundir(VOLUMEN)).catch(() => {});
+    if (a.paused)
+      a.play()
+        .then(() => {
+          marcar('sonando');
+          fundir(VOLUMEN);
+        })
+        .catch(() => marcar('bloqueada'));
     else fundir(VOLUMEN);
   } else if (!a.paused) {
     fundir(0, 400, () => {
-      if (!debeSonar()) a.pause();
+      if (!debeSonar()) {
+        a.pause();
+        marcar('callada');
+      }
     });
   }
 }

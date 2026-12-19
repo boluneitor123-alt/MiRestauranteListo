@@ -109,7 +109,7 @@ export function InstallSheet({
 
   const later = () => {
     rememberDismissal();
-    onFlash('Puedes instalarla después desde Más');
+    onFlash('Puedes instalarla después desde Mi cuenta');
     onClose();
   };
 
