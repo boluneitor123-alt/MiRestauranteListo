@@ -239,7 +239,8 @@ export function Ruta({
         <Lesson
           key={leccion.key}
           pantalla
-          atras={current.course ? current.name : 'Mi ruta'}
+          atras={current.course ? 'Volver' : 'Mi ruta'}
+          enCurso={!!current.course}
           onAtras={() => {
             onOpenTask(null);
             if (!current.course) onSelectModule(null);

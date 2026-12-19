@@ -6,7 +6,7 @@ import { minutosDeLeccion } from '@/content/leccionesMeta';
 import { useLeccion } from './useLeccion';
 import { type Alcance, type AccessLevel } from '@/domain/access';
 import { Candado } from '@/components/app/Candado';
-import { Button, RADIUS, text } from '@/components/ui';
+import { RADIUS, text } from '@/components/ui';
 
 const FORMATOS: [string, string][] = [
   ['puesto', 'Puesto o food truck'],
@@ -174,6 +174,7 @@ export function Lesson({
   pantalla = false,
   atras,
   onAtras,
+  enCurso = false,
   moduleName = '',
   title,
   why,
@@ -201,6 +202,8 @@ export function Lesson({
   /** Botón para volver, en la misma fila que la píldora (pantalla propia). */
   atras?: string;
   onAtras?: () => void;
+  /** Lección de una certificación: la píldora no repite el nombre largo del curso. */
+  enCurso?: boolean;
   moduleName?: string;
   title: string;
   /** Por qué importa: vive en la tarea (CATS), no en la lección. */
@@ -305,7 +308,8 @@ export function Lesson({
               </button>
             ) : null}
             <div className="v3-lec-pill">
-              Lección {index + 1} de {total} · {moduleName}
+              Lección {index + 1} de {total}
+              {enCurso ? '' : ` · ${moduleName}`}
             </div>
           </div>
           <div className="v3-lec-avance">
@@ -389,7 +393,7 @@ export function Lesson({
 
       {lesson?.capturas?.length ? (
         <section className="v3-capturas">
-          <Kicker>{lesson.capturasTitulo ?? 'Así se ve en la pantalla'}</Kicker>
+          <h2 className="v3-lec-h2">{lesson.capturasTitulo ?? 'Así se ve en la pantalla'}</h2>
           {lesson.capturas.map((c) => (
             <figure key={c.src}>
               <a href={c.src} target="_blank" rel="noreferrer" aria-label={`Ver en grande: ${c.pie}`}>
@@ -475,15 +479,8 @@ export function Lesson({
 
       {/* Solo 44 de las 90 lecciones traen tabla de ejemplo. Si no la trae, no se pinta. */}
       {lesson?.x ? (
-        <section
-          style={{
-            borderRadius: RADIUS.small,
-            padding: 13,
-            background: 'var(--color-neutral-100)',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          <div style={{ fontSize: 13.5, fontWeight: 800 }}>{lesson.x.t}</div>
+        <section className="v3-ejemplo">
+          <h2 className="v3-lec-h2">{lesson.x.t}</h2>
           <div style={{ marginTop: 8 }}>
             {lesson.x.r.map(([k, v], i) => (
               <div
@@ -541,9 +538,11 @@ export function Lesson({
       ) : null}
 
       {tool && onOpenNumeros ? (
-        <Button variant="secondary" height={48} onClick={() => onOpenNumeros(tool)}>
-          Abrir mi calculadora: {TOOL_LABEL[tool]}
-        </Button>
+        <button type="button" className="v3-btn-calc" onClick={() => onOpenNumeros(tool)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/ruta/tool-${tool}.webp`} alt="" aria-hidden />
+          <span>Abrir mi calculadora: {TOOL_LABEL[tool]}</span>
+        </button>
       ) : null}
 
       <section className="v3-tarea">

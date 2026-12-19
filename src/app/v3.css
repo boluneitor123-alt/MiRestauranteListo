@@ -1396,3 +1396,8 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .v3-btn-listo { border-radius: 18px; background: linear-gradient(180deg, #3FD26E, #27B556); box-shadow: 0 5px 0 #1C8E42; color: #fff; font-family: var(--font-heading); font-size: 19px; font-weight: 800; }
 .v3-btn-listo:active { translate: 0 3px; box-shadow: 0 2px 0 #1C8E42; }
 .v3-btn-pendiente { border-radius: 18px; border: 2px solid #F08A3C !important; color: #E36A0A !important; background: #fff; font-family: var(--font-heading); font-size: 17px; font-weight: 800; }
+.v3-ejemplo { background: #fff; border: 2px solid #ece5d9; border-radius: 20px; box-shadow: 0 3px 0 #e4dccd; padding: 14px 14px 12px; }
+.v3-ejemplo .mrl-amount { gap: 10px; }
+.v3-btn-calc { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; border-radius: 20px; border: 2px solid #9EE0B4; background: #E3F8EA; box-shadow: 0 3px 0 #C3EDD1; padding: 8px 14px 8px 10px; font-family: var(--font-heading); font-weight: 800; font-size: 16px; color: #1a1815; text-align: left; cursor: pointer; }
+.v3-btn-calc img { width: 44px; height: 44px; object-fit: contain; flex: none; }
+.v3-btn-calc:active { translate: 0 2px; box-shadow: none; }
