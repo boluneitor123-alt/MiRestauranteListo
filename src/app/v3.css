@@ -1472,3 +1472,30 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .v3-lec-sonido { position: absolute; left: 50%; top: 14px; translate: -50% 0; min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #F5A623; color: #1a1815; font-family: var(--font-heading); font-weight: 800; font-size: 15px; box-shadow: 0 4px 0 #C97F0A; cursor: pointer; white-space: nowrap; }
 .rg[data-oscuro='si'] .rg-velo { background: rgba(10, 9, 8, .92); transition: background .3s; }
 .rg[data-oscuro='si'] .rg-luz { border-radius: 22px; box-shadow: 0 0 0 4px #F5A623, 0 0 30px 6px rgba(245,166,35,.55); }
+
+/* ── Inicio: diseño de ChatGPT (18 dic 2026), homogéneo con Mi ruta y la lección ── */
+.ini-plan { position: relative; padding: 0 !important; overflow: hidden; border-radius: calc(24 * var(--u)) !important; border: 2px solid #F7D592 !important; background: linear-gradient(160deg, #FFE7A8, #FFF4D6 60%) !important; box-shadow: 0 calc(4 * var(--u)) 0 #F1D486 !important; }
+.ini-plan::after { display: none !important; }
+.ini-plan-cab { position: relative; padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)); min-height: calc(104 * var(--u)); }
+.ini-plan-top { position: relative; z-index: 1; display: grid; gap: calc(2 * var(--u)); padding-right: 0; width: 62%; }
+.ini-plan-top > span:first-child { font-family: var(--font-heading); font-size: calc(21 * var(--t)); font-weight: 800; line-height: 1.1; }
+.ini-plan-top strong { font-family: var(--font-heading); font-size: calc(38 * var(--t)); font-weight: 900; line-height: 1; color: #1a1815; }
+.ini-plan-top .ini-barra-total { max-width: none; height: calc(12 * var(--u)); background: #F3E3BD; }
+.ini-plan-guia { position: absolute; right: calc(4 * var(--u)); bottom: 0; height: calc(118 * var(--u)); width: auto; object-fit: contain; }
+.ini-plan-cuerpo { background: #fff; border-radius: calc(22 * var(--u)) calc(22 * var(--u)) 0 0; padding: calc(10 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)); }
+.ini-pasos { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(8 * var(--u)) calc(6 * var(--u)); border: none; background: transparent; padding: 0; cursor: pointer; font-family: inherit; color: #1a1815; }
+.ini-paso { display: flex; flex-direction: column; align-items: center; gap: calc(3 * var(--u)); min-width: 0; }
+.ini-paso-ico { position: relative; width: calc(54 * var(--u)); height: calc(48 * var(--u)); display: grid; place-items: center; }
+.ini-paso-ico img { width: 100%; height: 100%; object-fit: contain; }
+.ini-paso:not([data-lleno]) .ini-paso-ico img { filter: saturate(.35); opacity: .7; }
+.ini-paso-ok { position: absolute; top: calc(-4 * var(--u)); right: calc(-8 * var(--u)); width: calc(22 * var(--u)); height: calc(22 * var(--u)); border-radius: 50%; background: #3CC46B; color: #fff; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 2px 0 #23964B; }
+.ini-paso-n { font-family: var(--font-heading); font-size: calc(12.5 * var(--t)); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ini-paso .ini-barra { width: 86%; height: calc(8 * var(--u)); }
+.ini-paso[data-lleno='si'] .ini-barra span { background: #3CC46B; }
+.ini-plan-cuerpo .ini-plan-pie { margin-top: calc(8 * var(--u)); padding-top: calc(8 * var(--u)); border-top: 1.5px solid #f0ebe2; }
+.ini-ver { background: #1a1815 !important; color: #fff !important; box-shadow: 0 3px 0 #000; font-family: var(--font-heading); font-weight: 800; }
+.ini-sig { border: 2px solid #F7DF9C !important; background: #FFF4D6 !important; box-shadow: 0 3px 0 #F1D486 !important; border-radius: calc(20 * var(--u)) !important; }
+.ini-sig-btn { background: linear-gradient(180deg, #FFB23F, #F59A1B) !important; color: #1a1815 !important; box-shadow: 0 4px 0 #C97F0A; font-family: var(--font-heading); font-weight: 800; border-radius: calc(16 * var(--u)) !important; }
+.ini-cifra { border-radius: calc(20 * var(--u)) !important; border-width: 2px !important; }
+.ini-cifra[data-tono='verde'] { background: #E3F8EA !important; border-color: #9EE0B4 !important; box-shadow: 0 3px 0 #C3EDD1 !important; }
+.ini-cifra[data-tono='azul'] { background: #E2F4FD !important; border-color: #9FD6F4 !important; box-shadow: 0 3px 0 #BFE3F7 !important; }

@@ -83,44 +83,54 @@ export function Inicio({
       </div>
 
       <section className="ini-plan" aria-label={`Tu plan de apertura: ${plan.pct}% listo`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="ini-plan-sticker" src="/inicio/plan.webp" alt="" width={84} height={84} />
-        <div className="ini-plan-top">
-          <span>Tu plan de apertura</span>
-          <div className="ini-plan-pct">
+        <div className="ini-plan-cab">
+          <div className="ini-plan-top">
+            <span>Tu plan de apertura</span>
             <strong>{plan.pct}%</strong>
             <span className="ini-barra ini-barra-total">
               <span style={{ width: `${plan.pct}%` }} />
             </span>
           </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="ini-plan-guia" src="/inicio/guia-pulgar.webp" alt="" aria-hidden />
         </div>
-        <button type="button" className="ini-hoja" onClick={onOpenPlan} aria-label="Ver mi plan de apertura">
-          {plan.secciones.map((s) => (
-            <span key={s.n} className="ini-renglon" data-lleno={s.lleno >= 1 ? 'si' : s.lleno > 0 ? 'medio' : undefined}>
-              <span className="ini-renglon-n">
-                {s.n} · {s.nombre}
+        <div className="ini-plan-cuerpo">
+          <button type="button" className="ini-pasos" onClick={onOpenPlan} aria-label="Ver mi plan de apertura">
+            {plan.secciones.map((s, k) => (
+              <span key={s.n} className="ini-paso" data-lleno={s.lleno >= 1 ? 'si' : s.lleno > 0 ? 'medio' : undefined}>
+                <span className="ini-paso-ico">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/inicio/paso-${k + 1}.webp`} alt="" aria-hidden />
+                  {s.lleno >= 1 ? (
+                    <i className="ini-paso-ok" aria-hidden>
+                      <Check size={13} strokeWidth={4} />
+                    </i>
+                  ) : null}
+                </span>
+                <span className="ini-paso-n">
+                  {s.n} · {s.nombre}
+                </span>
+                <span className="ini-barra">
+                  <span style={{ width: `${Math.round(s.lleno * 100)}%` }} />
+                </span>
               </span>
-              <span className="ini-barra">
-                <span style={{ width: `${Math.round(s.lleno * 100)}%` }} />
-              </span>
-              <span className="ini-ok">{s.lleno >= 1 ? <Check size={14} strokeWidth={3} /> : null}</span>
-            </span>
-          ))}
-        </button>
-        <div className="ini-plan-pie">
-          {hueco ? (
-            <button type="button" className="ini-hueco" onClick={() => onGo(hueco.destino)}>
-              <span>
-                Te falta: <b>{hueco.falta}</b>
-              </span>
-              <ChevronRight size={16} strokeWidth={2.6} />
-            </button>
-          ) : (
-            <span className="ini-hueco-listo">Tu plan está completo.</span>
-          )}
-          <button type="button" className="ini-ver" onClick={onOpenPlan}>
-            Ver mi plan
+            ))}
           </button>
+          <div className="ini-plan-pie">
+            {hueco ? (
+              <button type="button" className="ini-hueco" onClick={() => onGo(hueco.destino)}>
+                <span>
+                  Te falta: <b>{hueco.falta}</b>
+                </span>
+                <ChevronRight size={16} strokeWidth={2.6} />
+              </button>
+            ) : (
+              <span className="ini-hueco-listo">Tu plan está completo.</span>
+            )}
+            <button type="button" className="ini-ver" onClick={onOpenPlan}>
+              Ver mi plan
+            </button>
+          </div>
         </div>
       </section>
 
@@ -161,19 +171,19 @@ export function Inicio({
 
       <div className="ini-cifras">
         {fijos > 0 ? (
-          <button type="button" className="ini-cifra" onClick={() => onGo({ tab: 'numeros', view: 'equilibrio' })}>
+          <button type="button" className="ini-cifra" data-tono="verde" onClick={() => onGo({ tab: 'numeros', view: 'equilibrio' })}>
             <small>Clientes al día para no perder</small>
             <b>
               {be.ticketsPerDay} {be.ticketsPerDay === 1 ? 'cliente' : 'clientes'}
             </b>
           </button>
         ) : (
-          <button type="button" className="ini-cifra ini-cifra-invita" onClick={() => onGo({ tab: 'numeros', view: 'fijos' })}>
+          <button type="button" className="ini-cifra ini-cifra-invita" data-tono="verde" onClick={() => onGo({ tab: 'numeros', view: 'fijos' })}>
             <small>Clientes al día para no perder</small>
             <b>Calcúlalo</b>
           </button>
         )}
-        <button type="button" className="ini-cifra" onClick={() => onGo({ tab: 'ruta' })}>
+        <button type="button" className="ini-cifra" data-tono="azul" onClick={() => onGo({ tab: 'ruta' })}>
           <small>Lecciones hechas</small>
           <b>
             {progress.done} / {progress.total}
