@@ -39,7 +39,9 @@ export function productName(): string {
 }
 
 export function productDescription(maxDevices = LICENSE_DEFAULTS.maxDevices): string {
-  return `Pago único. Tu ruta de ${TOTAL_ROUTE_TASKS} pasos, el costeador de platillos y tus números, en hasta ${maxDevices} equipos.`;
+  // El acceso va con la cuenta, sin tope de equipos (desde el 18 dic 2026): ya no se menciona un límite.
+  void maxDevices;
+  return `Pago único. Acceso de por vida al Curso MiRestauranteListo: ${TOTAL_ROUTE_TASKS} lecciones con certificaciones y tus números, en todos tus equipos.`;
 }
 
 /* ─────────────────────────  Cobro en nuestra pantalla  ───────────────────── */

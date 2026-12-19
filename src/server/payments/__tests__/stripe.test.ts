@@ -83,12 +83,12 @@ describe('el producto que ve el cliente al pagar', () => {
     expect(productName()).toContain('MiRestauranteListo');
   });
 
-  it('cuenta los pasos que trae la ruta de verdad, no un número escrito a mano', () => {
-    expect(productDescription(3)).toContain(`${TOTAL_ROUTE_TASKS} pasos`);
-    expect(productDescription(3)).toContain('hasta 3 equipos');
+  it('cuenta las lecciones que trae la ruta de verdad, no un número escrito a mano', () => {
+    expect(productDescription()).toContain(`${TOTAL_ROUTE_TASKS} lecciones`);
   });
 
-  it('sigue el límite de equipos que tenga el panel', () => {
-    expect(productDescription(5)).toContain('hasta 5 equipos');
+  it('ya no promete un tope de equipos: el acceso va con la cuenta', () => {
+    expect(productDescription(3)).not.toMatch(/hasta \d+ equipos/);
+    expect(productDescription(3)).toContain('todos tus equipos');
   });
 });
