@@ -21,8 +21,8 @@ export const RECORRIDO_VISTO = 'mrl.recorrido.v1';
 type Pose = 'saluda' | 'abajo' | 'estrella' | 'festeja' | 'birrete' | 'dinero';
 
 interface Paso {
-  /** Lo que se ilumina; sin él, la tarjeta va al centro. */
-  objetivo?: string;
+  /** Lo que se ilumina (el primero que exista); sin él, la tarjeta va al centro. */
+  objetivo?: string | string[];
   /** Fondo negro en vez del velo de siempre (el paso final). */
   oscuro?: boolean;
   /** Forma de la luz: círculo para botones y lecciones, píldora para barras. */
@@ -46,7 +46,8 @@ const PASOS: Paso[] = [
     texto: 'Define tu idea, construye tu negocio y abre tu restaurante. Cambia de etapa aquí o deslizando el dedo a los lados.',
   },
   {
-    objetivo: '.mu-nodo[data-estado="actual"]',
+    // Si la que sigue no está en la etapa abierta, se ilumina el primer círculo.
+    objetivo: ['.mu-nodo[data-estado="actual"]', '.mu-nodo'],
     forma: 'circulo',
     pose: 'estrella',
     titulo: 'Cada círculo es una lección',
@@ -91,6 +92,14 @@ const PASOS: Paso[] = [
   },
 ];
 
+function buscar(objetivo: Paso['objetivo']): HTMLElement | null {
+  for (const sel of objetivo ? ([] as string[]).concat(objetivo) : []) {
+    const el = document.querySelector(sel) as HTMLElement | null;
+    if (el) return el;
+  }
+  return null;
+}
+
 type Caja = { top: number; left: number; width: number; height: number; radio: string };
 
 export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean) => void }) {
@@ -100,13 +109,13 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean)
 
   const medir = useCallback(() => {
     if (!paso.objetivo) return setCaja(null);
-    const el = document.querySelector(paso.objetivo) as HTMLElement | null;
+    const el = buscar(paso.objetivo);
     if (!el) return setCaja(null);
     const r = el.getBoundingClientRect();
     if (!r.width) return setCaja(null);
     if (paso.forma === 'circulo') {
       // Un círculo que envuelve todo el objetivo, centrado en él.
-      const d = Math.hypot(r.width, r.height) * 0.86 + 12;
+      const d = Math.max(r.width, r.height) + 8;
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       return setCaja({ top: cy - d / 2, left: cx - d / 2, width: d, height: d, radio: '50%' });
@@ -115,7 +124,7 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean)
   }, [paso]);
 
   useLayoutEffect(() => {
-    const el = paso.objetivo ? (document.querySelector(paso.objetivo) as HTMLElement | null) : null;
+    const el = buscar(paso.objetivo);
     el?.scrollIntoView({ block: 'center', behavior: 'auto' });
     medir();
   }, [paso, medir]);
