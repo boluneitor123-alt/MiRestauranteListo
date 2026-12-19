@@ -1,5 +1,6 @@
 import { getPrisma } from '@/server/licensing/prismaStore';
 import { EVENTOS } from '@/content/medicion';
+import { telefonoDeCorreo } from '@/server/auth/whatsapp';
 
 /**
  * Lo que el panel del curso enseña de la bitácora `app_events`: el embudo del
@@ -98,6 +99,10 @@ export interface FilaActivacion {
   diasDePrueba: number | null;
   atorado: string;
   mensaje: string;
+  /** Su camino dentro de la app, como en el Club. */
+  camino: { label: string; hecho: boolean }[];
+  /** Entró con el botón de WhatsApp: su teléfono (es su usuario). */
+  whatsapp: string | null;
 }
 
 /** Quién se registró y qué ha hecho, con el mensaje sugerido según dónde va. */
@@ -177,6 +182,16 @@ export async function leerActivacion(trialDays: number): Promise<FilaActivacion[
       diasDePrueba,
       atorado,
       mensaje,
+      camino: [
+        { label: 'Entró a la app', hecho: mios.some((e) => e.name === EVENTOS.appAbierta) },
+        { label: 'Terminó el recorrido', hecho: mios.some((e) => e.name === EVENTOS.recorridoTerminado) },
+        { label: 'Vio un video', hecho: videos > 0 },
+        { label: '1.ª lección', hecho: lecciones >= 1 },
+        { label: '5 lecciones', hecho: lecciones >= 5 },
+        { label: 'Vio el pago único', hecho: vioPago },
+        { label: 'Compró', hecho: pagado },
+      ],
+      whatsapp: telefonoDeCorreo(u.email),
     };
   });
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Embudo, FilaActivacion, FilaActividad } from '@/server/admin/embudoCurso';
+import type { VentasWhatsapp } from '@/server/admin/ventasWhatsapp';
 
 /**
  * Secciones del panel del curso iguales a las del Club: embudo, activación,
@@ -191,7 +192,15 @@ export function ActivacionCurso({ llamar }: { llamar: Llamar }) {
             <tr key={f.userId} style={{ borderTop: '1px solid #f0ebe3', verticalAlign: 'top' }}>
               <td style={{ padding: 8 }}>
                 <b>{f.nombre || '—'}</b>
-                <div style={{ color: '#6b645a', fontSize: 12.5 }}>{f.email}</div>
+                <div style={{ color: '#6b645a', fontSize: 12.5 }}>{f.whatsapp ? `WhatsApp ${f.whatsapp}` : f.email}</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }} aria-label="Su camino">
+                  {f.camino.map((c) => (
+                    <span key={c.label} style={{ padding: '2px 8px', borderRadius: 99, fontSize: 11.5, fontWeight: 700, background: c.hecho ? '#F5A623' : '#f3eee6', color: c.hecho ? '#1a1815' : '#8f877b', whiteSpace: 'nowrap' }}>
+                      {c.hecho ? '✓ ' : ''}
+                      {c.label}
+                    </span>
+                  ))}
+                </div>
               </td>
               <td style={{ padding: 8, fontWeight: 700 }}>{f.atorado}</td>
               <td style={{ padding: 8 }}>{f.lecciones}</td>
@@ -273,5 +282,135 @@ export function ActividadCurso({ llamar }: { llamar: Llamar }) {
         </table>
       </div>
     </Seccion>
+  );
+}
+
+/* ── Ventas por WhatsApp (como en el Club) ───────────────────────────── */
+export function VentasWhatsappCurso({ llamar }: { llamar: Llamar }) {
+  const [dias, setDias] = useState(7);
+  const [datos, setDatos] = useState<VentasWhatsapp | null>(null);
+  const [error, setError] = useState('');
+  const cargar = useCallback(async () => {
+    try {
+      const r = await llamar(`/api/admin/curso?vista=whatsapp&dias=${dias}`);
+      if (r.ok) {
+        setDatos(r.ventas as VentasWhatsapp);
+        setError('');
+      } else setError('No se pudieron leer las pláticas.');
+    } catch {
+      setError('No se pudieron leer las pláticas.');
+    }
+  }, [llamar, dias]);
+  useVivo(cargar, 30_000);
+  const total = datos?.embudo[0]?.n ?? 0;
+  const n = (label: string) => datos?.embudo.find((e) => e.label === label)?.n ?? 0;
+  const stat = (titulo: string, valor: number, tono?: string) => (
+    <div style={{ ...card, padding: 14, background: tono ?? '#fff' }}>
+      <div style={{ fontSize: 12.5, color: '#6b645a', fontWeight: 700 }}>{titulo}</div>
+      <div style={{ fontFamily: 'var(--font-heading)', fontSize: 26, fontWeight: 900 }}>{valor}</div>
+    </div>
+  );
+  return (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {error ? <p style={{ color: '#b3261e', margin: 0 }}>{error}</p> : null}
+      {datos && !datos.conectado ? (
+        <section style={{ ...card, background: '#fff6e0', borderColor: '#f2d38a' }}>
+          <b>Todavía no está conectado con el WhatsApp.</b>
+          <p style={{ margin: '4px 0 0', fontSize: 13.5 }}>{datos.aviso}</p>
+        </section>
+      ) : null}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+        {stat('Escribieron', total)}
+        {stat('Tocaron el botón', n('Tocó el botón'))}
+        {stat('Hicieron su 1.ª lección', n('1.ª lección'))}
+        {stat('Compraron', n('Compró'), '#e3f3ea')}
+      </div>
+      <Seccion titulo="Hasta dónde llegan" subtitulo="Del WhatsApp a la compra. Cada paso cuenta a quien llegó a él o más lejos." accion={<Dias dias={dias} onDias={setDias} />}>
+        {!datos ? <p style={{ color: '#6b645a' }}>Cargando…</p> : null}
+        <div style={{ display: 'grid', gap: 8 }}>
+          {datos?.embudo.map((p, i) => (
+            <div key={p.label} style={{ display: 'grid', gridTemplateColumns: 'minmax(130px, 200px) 1fr 70px', gap: 10, alignItems: 'center' }}>
+              <span style={{ fontSize: 13.5, fontWeight: 700 }}>{p.label}</span>
+              <span style={{ height: 22, borderRadius: 8, background: '#f3eee6', overflow: 'hidden' }}>
+                <i style={{ display: 'block', height: '100%', width: `${total ? (p.n / total) * 100 : 0}%`, background: i === datos.embudo.length - 1 ? '#3CC46B' : '#F5A623', borderRadius: 8 }} />
+              </span>
+              <span style={{ fontSize: 13.5, fontWeight: 800, textAlign: 'right' }}>{p.n}</span>
+            </div>
+          ))}
+        </div>
+        {datos?.fuentes.length ? (
+          <p style={{ margin: '12px 0 0', fontSize: 13, color: '#6b645a' }}>
+            Por origen: {datos.fuentes.map((f) => `${f.fuente} ${f.n} (${f.entraron} entraron, ${f.compraron} compraron)`).join(' · ')}
+          </p>
+        ) : null}
+        <p style={{ margin: '8px 0 0', fontSize: 12.5, color: '#8f877b' }}>
+          «Lo leyó» depende de que la persona tenga activadas las palomitas azules; si las apagó, Meta no avisa aunque sí lo haya leído.
+        </p>
+      </Seccion>
+      <Seccion titulo="Pláticas" subtitulo="La más reciente primero. Su camino completo: WhatsApp, botón y lo que hace dentro de la app.">
+        {datos && !datos.platicas.length ? <p style={{ color: '#6b645a', margin: 0 }}>Todavía nadie ha escrito con el código (MRL-curso) en este periodo.</p> : null}
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 12 }}>
+          {datos?.platicas.map((p) => (
+            <li key={p.id} style={{ ...card, padding: 14, display: 'grid', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                <div style={{ minWidth: 0 }}>
+                  <b style={{ fontSize: 15 }}>{p.nombre || 'Sin nombre'}</b>
+                  <div style={{ fontSize: 12.5, color: '#6b645a' }}>
+                    {p.telefono} · origen {p.fuente} · escribió {hace(p.empezo)}
+                  </div>
+                </div>
+                <span style={{ padding: '6px 12px', borderRadius: 99, background: '#f3eee6', fontWeight: 800, fontSize: 12.5 }}>{p.estado}</span>
+              </div>
+              <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 6 }} aria-label="Su camino">
+                {p.camino.map((c) => (
+                  <li
+                    key={c.label}
+                    title={c.cuando ? fecha(c.cuando) : undefined}
+                    style={{ padding: '4px 10px', borderRadius: 99, fontSize: 12, fontWeight: 700, background: c.hecho ? '#F5A623' : '#f3eee6', color: c.hecho ? '#1a1815' : '#8f877b' }}
+                  >
+                    {c.hecho ? '✓ ' : ''}
+                    {c.label}
+                  </li>
+                ))}
+              </ol>
+              {p.fallo ? <p style={{ margin: 0, color: '#9a2706', fontWeight: 700, fontSize: 13 }}>No le llegó el mensaje: {p.fallo}</p> : null}
+              {p.dentro ? <p style={{ margin: 0, fontSize: 13, color: '#6b645a' }}>Dentro: {p.dentro}</p> : null}
+              <details>
+                <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 800, fontSize: 13.5 }}>
+                  Ver plática ({p.mensajes.length})
+                </summary>
+                <div style={{ display: 'grid', gap: 6, padding: 10, borderRadius: 12, background: '#efe7dc' }}>
+                  {p.mensajes.map((m, i) => (
+                    <div
+                      key={i}
+                      title={fecha(m.at)}
+                      style={{
+                        maxWidth: '88%',
+                        whiteSpace: 'pre-wrap',
+                        padding: '7px 10px',
+                        borderRadius: 10,
+                        fontSize: 13,
+                        justifySelf: m.role === 'in' ? 'start' : m.role === 'sistema' ? 'center' : 'end',
+                        background: m.role === 'in' ? '#fff' : m.role === 'sistema' ? '#fff6c2' : '#d9fdd3',
+                      }}
+                    >
+                      {m.text}
+                    </div>
+                  ))}
+                </div>
+              </details>
+              <a
+                href={`https://wa.me/${p.telefono.replace(/\D/g, '')}`}
+                target="_blank"
+                rel="noreferrer"
+                style={{ justifySelf: 'start', minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: '0 14px', borderRadius: 12, border: '1px solid #e3dccf', fontWeight: 800, color: '#1a1815', textDecoration: 'none' }}
+              >
+                Abrir su WhatsApp
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Seccion>
+    </div>
   );
 }

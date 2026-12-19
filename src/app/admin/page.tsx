@@ -18,6 +18,7 @@ import {
   Filter,
   LayoutDashboard,
   Mail,
+  MessageCircle,
   Radio,
   Rocket,
   Search,
@@ -34,12 +35,13 @@ import { PERIODS, PERIOD_LABELS, type PeriodId } from '@/domain/period';
 import type { AdminSummary } from '@/server/admin/metrics';
 import { ACCESO_LABELS, type AccesoCuenta, type AccountRow } from '@/server/admin/accounts';
 import type { AdminEvent, AdminSettings } from '@/server/licensing/store';
-import { ActivacionCurso, ActividadCurso, EmbudoCurso } from '@/components/admin/PanelCurso';
+import { ActivacionCurso, ActividadCurso, EmbudoCurso, VentasWhatsappCurso } from '@/components/admin/PanelCurso';
 
-type Page = 'resumen' | 'embudo' | 'activacion' | 'actividad' | 'clientes' | 'pagos' | 'precio' | 'bitacora';
+type Page = 'resumen' | 'whatsapp' | 'embudo' | 'activacion' | 'actividad' | 'clientes' | 'pagos' | 'precio' | 'bitacora';
 
 const NAV: Array<{ id: Page; label: string; icon: LucideIcon; subtitle: string }> = [
   { id: 'resumen', label: 'Resumen', icon: LayoutDashboard, subtitle: 'Cómo va el curso: ventas, pruebas por vencer y clientes nuevos.' },
+  { id: 'whatsapp', label: 'Ventas por WhatsApp', icon: MessageCircle, subtitle: 'Lo que platica el vendedor con quien llega con (MRL-curso), y lo que hace después en la app.' },
   { id: 'embudo', label: 'Embudo', icon: Filter, subtitle: 'Del anuncio a la compra: cuántas personas pasan cada paso.' },
   { id: 'activacion', label: 'Activación', icon: Rocket, subtitle: 'Quién está en prueba, qué ha hecho y qué mensaje mandarle.' },
   { id: 'actividad', label: 'En vivo', icon: Radio, subtitle: 'Lo que hacen ahorita dentro del sitio y la app.' },
@@ -328,6 +330,7 @@ export default function AdminPage() {
               onGo={setPage}
             />
           ) : null}
+          {page === 'whatsapp' ? <VentasWhatsappCurso llamar={call} /> : null}
           {page === 'embudo' ? <EmbudoCurso llamar={call} /> : null}
           {page === 'activacion' ? <ActivacionCurso llamar={call} /> : null}
           {page === 'actividad' ? <ActividadCurso llamar={call} /> : null}
