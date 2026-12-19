@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check, ChevronDown, Clock } from 'lucide-react';
-import { Icono } from '../Icono';
+import { ArrowLeft, Camera, Check, ChevronDown, Clock } from 'lucide-react';
 import { minutosDeLeccion } from '@/content/leccionesMeta';
 import { useLeccion } from './useLeccion';
 import { type Alcance, type AccessLevel } from '@/domain/access';
@@ -29,20 +28,25 @@ function Kicker({ children }: { children: string }) {
 /** Acordeón de la variante 3: icono, título, subtítulo y flecha. */
 function Acordeon({
   ico,
+  tono,
   titulo,
   sub,
   children,
 }: {
   ico: string;
+  /** Color pastel de la tarjeta (diseño de ChatGPT): azul, rosa o verde. */
+  tono: 'azul' | 'rosa' | 'verde';
   titulo: string;
   sub: string;
   children: React.ReactNode;
 }) {
   const [abierto, setAbierto] = useState(false);
   return (
-    <section className="v3-acordeon">
+    <section className="v3-acordeon" data-tono={tono}>
       <button type="button" aria-expanded={abierto} onClick={() => setAbierto((a) => !a)}>
-        <Icono n={ico} size={26} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/ruta/lec-${ico}.webp`} alt="" aria-hidden className="v3-acordeon-ico" />
+        <i className="v3-sep" aria-hidden />
         <span style={{ flex: 1, minWidth: 0 }}>
           <b>{titulo}</b>
           <small>{sub}</small>
@@ -168,6 +172,8 @@ function TituloResaltado({ texto }: { texto: string }) {
 
 export function Lesson({
   pantalla = false,
+  atras,
+  onAtras,
   moduleName = '',
   title,
   why,
@@ -192,6 +198,9 @@ export function Lesson({
 }: {
   /** Se muestra como pantalla propia (rediseño): con su encabezado y su título. */
   pantalla?: boolean;
+  /** Botón para volver, en la misma fila que la píldora (pantalla propia). */
+  atras?: string;
+  onAtras?: () => void;
   moduleName?: string;
   title: string;
   /** Por qué importa: vive en la tarea (CATS), no en la lección. */
@@ -288,8 +297,16 @@ export function Lesson({
     >
       {pantalla ? (
         <>
-          <div className="v3-lec-pill">
-            Lección {index + 1} de {total} · {moduleName}
+          <div className="v3-lec-arriba">
+            {onAtras ? (
+              <button type="button" className="v3-lec-atras" onClick={onAtras}>
+                <ArrowLeft size={19} strokeWidth={2.8} aria-hidden />
+                <span>{atras}</span>
+              </button>
+            ) : null}
+            <div className="v3-lec-pill">
+              Lección {index + 1} de {total} · {moduleName}
+            </div>
           </div>
           <div className="v3-lec-avance">
             <div className="v3-progreso" aria-hidden>
@@ -345,7 +362,7 @@ export function Lesson({
           playsInline
           preload="metadata"
           aria-label={`Video de la lección: ${title}`}
-          style={{ width: '100%', maxHeight: '78vh', borderRadius: 18, background: '#1a1815', display: 'block', border: '1.5px solid #e7e7e4' }}
+          className="v3-lec-video"
         />
       ) : lesson && art ? (
         <div
@@ -360,10 +377,11 @@ export function Lesson({
 
       <section className="v3-porque">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/ruta/lec-foco.webp" alt="" aria-hidden />
+        <img src="/ruta/lec-foco3d.webp" alt="" aria-hidden />
+        <i className="v3-sep" aria-hidden />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Kicker>Por qué importa</Kicker>
-          <p className="mrl-prose" style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5 }}>
+          <h2 className="v3-lec-h2">Por qué importa</h2>
+          <p className="mrl-prose" style={{ margin: '2px 0 0', fontSize: 14.5, lineHeight: 1.45 }}>
             {why}
           </p>
         </div>
@@ -391,7 +409,7 @@ export function Lesson({
       ) : null}
 
       {lesson?.s.length ? (
-        <Acordeon ico="pasos" titulo="Pasos" sub={`${lesson.s.length} pasos para hacerlo`}>
+        <Acordeon ico="pasos" tono="azul" titulo="Pasos" sub={`${lesson.s.length} pasos para hacerlo`}>
           <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 10 }}>
             {lesson.s.map((step, i) => (
               <li key={i} style={{ display: 'flex', gap: 11, alignItems: 'flex-start' }}>
@@ -421,7 +439,7 @@ export function Lesson({
       ) : null}
 
       {lesson?.e ? (
-        <Acordeon ico="error" titulo="Error común" sub="Lo que más se pasa por alto">
+        <Acordeon ico="error" tono="rosa" titulo="Error común" sub="Lo que más se pasa por alto">
           <p className="mrl-prose" style={{ margin: 0 }}>
             {lesson.e}
           </p>
@@ -429,7 +447,7 @@ export function Lesson({
       ) : null}
 
       {lesson?.d.length ? (
-        <Acordeon ico="check" titulo="Ya quedó cuando…" sub={`${lesson.d.length} cosas para revisar`}>
+        <Acordeon ico="check" tono="verde" titulo="Ya quedó cuando…" sub={`${lesson.d.length} cosas para revisar`}>
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
             {lesson.d.map((item, i) => (
               <li key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
@@ -493,30 +511,26 @@ export function Lesson({
       ) : null}
 
       {title === 'Define el tipo de negocio' && onFormato ? (
-        <section>
-          <Kicker>¿Qué formato vas a abrir?</Kicker>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 8 }}>
+        <section className="v3-formatos">
+          <h2 className="v3-lec-h2">¿Qué formato vas a abrir?</h2>
+          <div className="v3-formatos-grid">
             {FORMATOS.map(([id, label]) => (
               <button
                 key={id}
                 type="button"
+                className="v3-formato"
                 disabled={alcance !== 'abierto'}
                 onClick={() => onFormato(id)}
                 aria-pressed={formato === id}
-                style={{
-                  minHeight: 48,
-                  borderRadius: RADIUS.small,
-                  border: formato === id ? '2px solid var(--color-text)' : '1px solid var(--color-border)',
-                  background: formato === id ? 'var(--color-accent-100)' : 'var(--color-surface)',
-                  color: 'var(--color-text)',
-                  fontWeight: 700,
-                  fontSize: 14,
-                  fontFamily: 'var(--font-body)',
-                  cursor: 'pointer',
-                  padding: '8px 10px',
-                }}
               >
-                {label}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/ruta/fmt-${id}.webp`} alt="" aria-hidden />
+                <span>{label}</span>
+                {formato === id ? (
+                  <i className="v3-formato-ok" aria-hidden>
+                    <Check size={14} strokeWidth={4} />
+                  </i>
+                ) : null}
               </button>
             ))}
           </div>
@@ -533,17 +547,23 @@ export function Lesson({
       ) : null}
 
       <section className="v3-tarea">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Icono n="tarea" size={26} />
-          <b style={{ fontFamily: 'var(--font-heading)', fontSize: 17 }}>Tu tarea de hoy</b>
+        <div className="v3-tarea-cab">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ruta/lec-destellos.webp" alt="" aria-hidden style={{ width: 26, height: 'auto' }} />
+          <img src="/ruta/lec-lapiz.webp" alt="" aria-hidden className="v3-tarea-ico" />
+          <i className="v3-sep" aria-hidden />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h2 className="v3-lec-h2">
+              Tu tarea de hoy
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/ruta/lec-destellos.webp" alt="" aria-hidden />
+            </h2>
+            <p className="mrl-prose" style={{ margin: '2px 0 0', fontSize: 14.5, lineHeight: 1.45 }}>
+              {next}
+            </p>
+          </div>
         </div>
-        <p className="mrl-prose" style={{ margin: '8px 0 0', fontSize: 14.5, lineHeight: 1.5 }}>
-          {next}
-        </p>
         {onRespuesta && !esPropia ? (
-          <label style={{ display: 'block', marginTop: 10 }}>
+          <label style={{ display: 'block', marginTop: 12 }}>
             <span style={{ display: 'block', fontSize: 12, fontWeight: 700, color: text(60), marginBottom: 6 }}>
               Escribe aquí tu respuesta. Se guarda en tu Resumen de mi avance.
             </span>
@@ -576,7 +596,7 @@ export function Lesson({
       {alcance === 'abierto' ? (
         <button
           type="button"
-          className={done ? 'v3-btn v3-btn-ghost' : 'v3-btn'}
+          className={done ? 'v3-btn v3-btn-ghost' : 'v3-btn v3-btn-listo'}
           onClick={() => {
             guardarYa();
             onToggle();
@@ -584,7 +604,7 @@ export function Lesson({
         >
           {done ? 'Marcar como pendiente' : (
             <>
-              Guardar y seguir <Icono n="flecha" size={18} />
+              <Check size={22} strokeWidth={3.6} aria-hidden /> Ya la terminé
             </>
           )}
         </button>

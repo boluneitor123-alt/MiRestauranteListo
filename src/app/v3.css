@@ -1358,3 +1358,40 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .mu[data-apretado='3'] .mu-zona:not([data-abierta='si']) .mu-zona-nom { font-size: 13px; }
 .mu[data-apretado='3'] .mu-zona:not([data-abierta='si']) .mu-zona-cuenta { font-size: 12px; padding-left: 0; border: none; }
 .mu[data-apretado='3'] .mu-zona:not([data-abierta='si']) :is(.mu-zona-ok, .mu-zona-flecha) { display: none; }
+
+/* ── Lección: diseño 1 de ChatGPT (homogéneo con Mi ruta en abanico) ───────── */
+.v3-lec-arriba { display: flex; align-items: center; gap: 8px; margin-top: 10px; min-width: 0; }
+.v3-lec-atras { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; border: 2px solid #1a1815; background: #fff; box-shadow: 0 3px 0 #1a1815; color: #1a1815; font-family: var(--font-heading); font-weight: 800; font-size: 15px; cursor: pointer; max-width: 46%; }
+.v3-lec-atras span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v3-lec-atras:active { translate: 0 2px; box-shadow: 0 1px 0 #1a1815; }
+.v3-lec-arriba .v3-lec-pill { margin-top: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 3px 8px rgba(0,0,0,.08); }
+.v3-lec-avance .v3-progreso > span { background: linear-gradient(90deg, #FFB23F, #F5A623); }
+.v3-lec-video { width: 100%; max-height: 78vh; border-radius: 20px; background: #1a1815; display: block; box-shadow: 0 6px 18px rgba(26,24,21,.16); }
+.v3-sep { flex: none; width: 2px; align-self: stretch; margin: 4px 0; border-radius: 2px; background: currentColor; opacity: .18; }
+.v3-lec-h2 { margin: 0; font-family: var(--font-heading); font-size: 18px; font-weight: 800; line-height: 1.15; color: #1a1815; display: flex; align-items: center; gap: 6px; }
+.v3-lec-h2 img { width: 24px; height: auto; }
+.v3-porque { align-items: center; background: #FFF4D6; border: 2px solid #F7DF9C; border-radius: 20px; padding: 12px 14px; box-shadow: 0 3px 0 #F1D486; color: #C9950A; }
+.v3-porque > img { width: 48px; height: 48px; object-fit: contain; }
+.v3-acordeon { border-width: 2px; border-radius: 20px; }
+.v3-acordeon[data-tono='azul'] { background: #E2F4FD; border-color: #9FD6F4; box-shadow: 0 3px 0 #BFE3F7; color: #2681B6; }
+.v3-acordeon[data-tono='rosa'] { background: #FDE6EC; border-color: #F4A9BB; box-shadow: 0 3px 0 #F7C7D3; color: #C24A61; }
+.v3-acordeon[data-tono='verde'] { background: #E3F8EA; border-color: #9EE0B4; box-shadow: 0 3px 0 #C3EDD1; color: #23964B; }
+.v3-acordeon > button { min-height: 64px; padding: 8px 14px 8px 10px; }
+.v3-acordeon > button b { font-family: var(--font-heading); font-size: 17px; font-weight: 800; color: #1a1815; }
+.v3-acordeon > button small { color: #4a463f; font-size: 13px; }
+.v3-acordeon > button > svg { color: #1a1815; }
+.v3-acordeon-ico { flex: none; width: 46px; height: 46px; object-fit: contain; }
+.v3-acordeon-cuerpo { background: #fff; color: #1a1815; padding: 14px 16px 14px 18px; border-top: 1.5px solid currentColor; border-top-color: color-mix(in srgb, currentColor 25%, transparent); }
+.v3-formatos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.v3-formato { position: relative; min-height: 112px; border-radius: 18px; border: 2px solid #ece5d9; background: #fff; box-shadow: 0 3px 0 #e4dccd; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 8px; font-family: var(--font-body); font-weight: 800; font-size: 14px; line-height: 1.2; color: #1a1815; cursor: pointer; text-align: center; }
+.v3-formato img { width: 64px; height: 54px; object-fit: contain; }
+.v3-formato[aria-pressed='true'] { border-color: #F5A623; background: #FFF6E5; box-shadow: 0 3px 0 #E59A13; }
+.v3-formato:active { translate: 0 2px; box-shadow: none; }
+.v3-formato-ok { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: #F5A623; color: #fff; display: grid; place-items: center; box-shadow: 0 2px 0 #C97F0A; }
+.v3-tarea { background: #FFF4D6; border: 2px solid #F7DF9C; border-radius: 20px; box-shadow: 0 3px 0 #F1D486; color: #C9950A; }
+.v3-tarea-cab { display: flex; align-items: center; gap: 12px; }
+.v3-tarea-ico { flex: none; width: 52px; height: 52px; object-fit: contain; }
+.v3-tarea textarea { border: 2px solid #F0DDA8 !important; }
+.v3-btn-listo { border-radius: 18px; background: linear-gradient(180deg, #3FD26E, #27B556); box-shadow: 0 5px 0 #1C8E42; color: #fff; font-family: var(--font-heading); font-size: 19px; font-weight: 800; }
+.v3-btn-listo:active { translate: 0 3px; box-shadow: 0 2px 0 #1C8E42; }
+.v3-btn-pendiente { border-radius: 18px; border: 2px solid #F08A3C !important; color: #E36A0A !important; background: #fff; font-family: var(--font-heading); font-size: 17px; font-weight: 800; }

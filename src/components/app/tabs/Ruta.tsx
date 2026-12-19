@@ -236,18 +236,14 @@ export function Ruta({
     const alcance = alcanceDeModulo(level, current.id);
     return (
       <div className="mrl-measure v3-pantalla v3-hoja" data-sonidos key={leccion.key} style={{ padding: '0 20px 22px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
-        <Escena
-          tipo="leccion"
-          moduloId={current.id}
+        <Lesson
+          key={leccion.key}
+          pantalla
           atras={current.course ? current.name : 'Mi ruta'}
           onAtras={() => {
             onOpenTask(null);
             if (!current.course) onSelectModule(null);
           }}
-        />
-        <Lesson
-          key={leccion.key}
-          pantalla
           moduleName={current.name}
           title={leccion.title}
           why={leccion.why}
