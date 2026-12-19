@@ -151,7 +151,7 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
       empezo: new Date(p.started).toISOString(),
       estado,
       camino,
-      dentro: u ? `${lecciones} lección${lecciones === 1 ? '' : 'es'} hechas · ${pago ? 'pagado' : `día ${dias + 1} de su prueba`}` : null,
+      dentro: u ? `${lecciones} ${lecciones === 1 ? 'lección hecha' : 'lecciones hechas'} · ${pago ? 'pagado' : `día ${dias + 1} de su prueba`}` : null,
       fallo: p.recibo.fallo && !p.recibo.entregado ? p.recibo.fallo : null,
       mensajes: p.mensajes,
     };

@@ -28,7 +28,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   const fuente = new URL(request.url).searchParams.get('utm_source') ?? 'whatsapp';
   await registrarEvento({ name: EVENTOS.entroPorWhatsapp, userId: r.user.id, path: '/entrar', source: fuente, props: { nueva: !!r.created } }).catch(() => undefined);
 
-  const res = NextResponse.redirect(`${base}/app?wa=${r.created ? 'nueva' : '1'}`, 303);
+  // La fuente viaja a la app para que lo que haga dentro también cuente como «whatsapp» en el panel.
+  const res = NextResponse.redirect(`${base}/app?wa=${r.created ? 'nueva' : '1'}&utm_source=${encodeURIComponent(fuente)}`, 303);
   res.headers.append('Set-Cookie', sessionCookie(SESSION_COOKIE, r.token, r.expiresAt));
   res.headers.set('Cache-Control', 'no-store');
   return res;

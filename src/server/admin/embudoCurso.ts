@@ -226,6 +226,7 @@ const NOMBRES: Record<string, string> = {
   [EVENTOS.fichaOxxoGenerada]: 'Generó ficha OXXO',
   [EVENTOS.diagnosticoCompletado]: 'Contestó el diagnóstico',
   [EVENTOS.appInstalada]: 'Instaló la app',
+  [EVENTOS.entroPorWhatsapp]: 'Entró con el botón de WhatsApp',
   [EVENTOS.calculadoraUsada]: 'Usó la calculadora',
 };
 
