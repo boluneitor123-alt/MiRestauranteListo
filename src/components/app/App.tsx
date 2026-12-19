@@ -21,6 +21,9 @@ import { RecorridoGuiado, RECORRIDO_VISTO, PRIMERA_LECCION, llaveDeRecorrido } f
 import { diaLocal } from '@/domain/logros';
 import { Celebration, type CelebrationState } from './ruta/Celebration';
 import { InstallSheet, shouldShowInstallSheet } from './screens/InstallSheet';
+
+/** Las preguntas del diagnóstico salen hasta que la persona lleva estas lecciones hechas. */
+const LECCIONES_PARA_DIAGNOSTICO = 5;
 import { Ruta } from './tabs/Ruta';
 import { Inicio } from './tabs/Inicio';
 import { MiPlan } from './inicio/MiPlan';
@@ -236,20 +239,21 @@ export function App() {
   }, [authReady, user]);
 
   /**
-   * Cuenta sin diagnóstico contestado: se manda al onboarding.
-   *
-   * Es una decisión de **arranque** y por eso se toma una sola vez: si se
-   * volviera a tomar, "Repetir mi diagnóstico" no podría salir de él.
+   * El diagnóstico (las preguntas de su negocio) ya NO va al entrar: enfriaba
+   * al cliente que llegó con ganas. Quien entra va directo al recorrido y a su
+   * primera lección; las preguntas salen hasta que lleva
+   * LECCIONES_PARA_DIAGNOSTICO lecciones hechas, una sola vez, entre lecciones.
    */
-  const arranque = useRef(false);
+  const diagnosticoPedido = useRef(false);
   useEffect(() => {
-    if (arranque.current || !authReady || !user) return;
-    arranque.current = true;
-    if (Object.keys(state.answers).length < ONBOARDING_QUESTIONS.length) {
-      setObStep(0);
-      setScreen('onboarding');
-    }
-  }, [authReady, user, state.answers]);
+    if (diagnosticoPedido.current || !authReady || !user || !accessReady) return;
+    if (screen !== 'app' || recorrido || openTaskKey) return;
+    if (Object.keys(state.answers).length >= ONBOARDING_QUESTIONS.length) return;
+    if (leccionesHechas < LECCIONES_PARA_DIAGNOSTICO) return;
+    diagnosticoPedido.current = true;
+    setObStep(0);
+    setScreen('onboarding');
+  }, [authReady, user, accessReady, screen, recorrido, openTaskKey, state.answers, leccionesHechas]);
 
   /*
     El servidor recorta lo que el nivel no deja guardar. Se avisa aquí, en la
@@ -427,9 +431,10 @@ export function App() {
               project: id === 'giro' ? { ...s.project, giro: option } : s.project,
             }))
           }
+          saludo={leccionesHechas >= LECCIONES_PARA_DIAGNOSTICO ? `¡Ya llevas ${leccionesHechas} lecciones!` : undefined}
           onBack={() => {
-            // En el primer paso, atrás sale de la app a la página de acceso.
-            if (obStep === 0) window.location.href = '/cuenta#login';
+            // En el primer paso, atrás regresa a la app: las preguntas pueden esperar.
+            if (obStep === 0) setScreen('app');
             else setObStep((n) => n - 1);
           }}
           onNext={() => {

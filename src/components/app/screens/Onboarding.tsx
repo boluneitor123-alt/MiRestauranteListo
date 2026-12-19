@@ -14,6 +14,7 @@ export function Onboarding({
   step,
   answers,
   formato,
+  saludo,
   onFormato,
   onAnswer,
   onBack,
@@ -23,6 +24,8 @@ export function Onboarding({
   answers: Record<string, string>;
   /** El formato ya elegido (al crear la cuenta); sin él, se pregunta primero. */
   formato?: string;
+  /** Título del globo del guía; por defecto, la bienvenida. */
+  saludo?: string;
   onFormato: (formato: string) => void;
   onAnswer: (id: string, option: string) => void;
   onBack: () => void;
@@ -59,11 +62,11 @@ export function Onboarding({
         </span>
       </div>
 
-      {verFormato || (step === 0 && !muchas) ? (
-        <div className="ob-hola">
+      {verFormato || step === 0 ? (
+        <div className="ob-hola" data-compacto={!verFormato && muchas ? 'si' : undefined}>
           <div>
-            <b>¡Bienvenido!</b>
-            <span>{verFormato ? 'Empecemos por tu negocio.' : 'Unas preguntas y armo tu ruta.'}</span>
+            <b>{saludo ?? '¡Bienvenido!'}</b>
+            <span>{verFormato ? 'Empecemos por tu negocio.' : 'Cuéntame de tu negocio y ajusto tu ruta.'}</span>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/recorrido/guia-saluda.webp" alt="" />

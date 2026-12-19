@@ -1597,3 +1597,6 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .mc-switch i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 3px rgba(0,0,0,.2); transition: left .2s; }
 .mc-switch[data-on='si'] { background: #3CC46B; }
 .mc-switch[data-on='si'] i { left: 23px; }
+.ob-hola[data-compacto='si'] { min-height: calc(70 * var(--u)); }
+.ob-hola[data-compacto='si'] b { font-size: calc(20 * var(--u)); }
+.ob-hola[data-compacto='si'] img { width: calc(76 * var(--u)); }
