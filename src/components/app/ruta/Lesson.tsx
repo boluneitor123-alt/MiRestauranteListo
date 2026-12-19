@@ -334,7 +334,7 @@ export function Lesson({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="v3-lec-destellos" src="/ruta/lec-destellos.webp" alt="" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/ruta/mod-${moduleId}.webp`} alt="" onError={(e) => { e.currentTarget.src = `/ruta/curso-${moduleId}.webp`; }} />
+              <img src={enCurso ? `/certificaciones/ico-${moduleId}.webp` : `/ruta/mod-${moduleId}.webp`} alt="" />
             </span>
           </div>
         </>
