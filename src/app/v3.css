@@ -1499,3 +1499,4 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .ini-cifra { border-radius: calc(20 * var(--u)) !important; border-width: 2px !important; }
 .ini-cifra[data-tono='verde'] { background: #E3F8EA !important; border-color: #9EE0B4 !important; box-shadow: 0 3px 0 #C3EDD1 !important; }
 .ini-cifra[data-tono='azul'] { background: #E2F4FD !important; border-color: #9FD6F4 !important; box-shadow: 0 3px 0 #BFE3F7 !important; }
+.ini-paso-n { font-size: min(calc(12.5 * var(--t)), 3.1vw); letter-spacing: -.01em; }
