@@ -30,6 +30,7 @@ import { Mas, type SubScreen } from './tabs/Mas';
 import { Cursos } from './tabs/Cursos';
 import { Icono } from './Icono';
 import { FORMATO_INICIAL_KEY } from '@/components/cuenta/Cuenta';
+import { instalarMusica } from '@/lib/musica';
 import { DishEditor } from './costeador/DishEditor';
 import { SubrecipeEditor } from './costeador/SubrecipeEditor';
 import { EVENTOS, medir } from '@/content/medicion';
@@ -129,6 +130,9 @@ export function App() {
   }, []);
 
   const leccionesHechas = Object.values(state.done).filter(Boolean).length;
+
+  // Música ambiental: suena en toda la app y se calla sola con los videos.
+  useEffect(() => instalarMusica(), []);
 
   /**
    * Al completar una tarea hay celebración: confeti, el salto de porcentaje y

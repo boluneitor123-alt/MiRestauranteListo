@@ -2,7 +2,7 @@
 
 import { IMAGENES_LECCIONES } from '@/content/imagenesLecciones';
 import { useEffect, useRef, useState } from 'react';
-import { desbloquearAudio, sonar } from '@/lib/sonidos';
+import { sonar } from '@/lib/sonidos';
 import { ArrowLeft, Bike, Check, ChevronDown, ChevronRight, ClipboardList, Lock, Megaphone, Plus, Star } from 'lucide-react';
 import { ETAPAS, ROUTE_MODULES, SKIP_REASONS } from '@/content/route';
 import {
@@ -125,22 +125,7 @@ export function Ruta({
   const [stageOpen, setStageOpen] = useState<string | null>(null);
   const [resumen, setResumen] = useState(false);
 
-  /*
-    Sonidos de Mi ruta: un «pop» al tocar cualquier botón de la ruta y una
-    hoja que se voltea al abrir una lección. Se escucha en todo lo que vive
-    dentro de `[data-sonidos]`.
-  */
-  useEffect(() => {
-    const alTocar = (e: PointerEvent) => {
-      const el = e.target as Element | null;
-      if (!el?.closest('[data-sonidos]')) return;
-      desbloquearAudio();
-      const boton = el.closest('button, a, [role="button"], [role="switch"], summary');
-      if (boton && !boton.hasAttribute('disabled')) sonar.toque();
-    };
-    document.addEventListener('pointerdown', alTocar);
-    return () => document.removeEventListener('pointerdown', alTocar);
-  }, []);
+  // El «pop» de cada botón lo pone ahora `instalarSonidoGlobal` para toda la app.
   /** Marcar una lección: si pasa de pendiente a hecha, suena el festejo. */
   const marcar = (key: string) => {
     if (!state.done[key]) sonar.logro();

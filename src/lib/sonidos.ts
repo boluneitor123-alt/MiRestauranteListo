@@ -132,6 +132,25 @@ export const sonar = {
     tono(420, 760, 0.09, 0.3);
     tono(1500, 1100, 0.04, 0.07, 'triangle');
   },
+  /** Cambiar de pestaña abajo: un «tic» de madera, corto. */
+  pestana() {
+    tono(880, 660, 0.06, 0.18, 'triangle');
+    tono(330, 260, 0.08, 0.12);
+  },
+  /** Botón verde (continuar, terminar, pagar): dos notas que suben. */
+  confirmar() {
+    campana(784, 0.14, 0.16, 0);
+    campana(1175, 0.28, 0.18, 0.07);
+  },
+  /** Regresar: una nota que baja. */
+  atras() {
+    tono(620, 380, 0.11, 0.22);
+  },
+  /** Elegir una opción (radio, casilla, tarjeta): un «clic» brillante. */
+  elegir() {
+    tono(1200, 1600, 0.05, 0.14, 'triangle');
+    tono(600, 820, 0.07, 0.16);
+  },
   /** El botón flotante sube: una burbuja suave. */
   burbuja() {
     tono(260, 620, 0.16, 0.15);
@@ -207,4 +226,61 @@ export function audioListo(): boolean {
 /** Crea el contexto en el primer toque (requisito del navegador). */
 export function desbloquearAudio() {
   audio();
+}
+
+
+/* ── Un sonido para cada botón de la app ─────────────────────────────── */
+
+const INTERACTIVO =
+  'button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="checkbox"], [role="menuitem"], [role="option"], input[type="checkbox"], input[type="radio"], input[type="range"], select, summary, label[for]';
+
+/** Escoge el sonido según qué se tocó. */
+export function sonidoPara(el: Element): keyof typeof sonar | null {
+  const b = el.closest(INTERACTIVO);
+  if (!b) return null;
+  if (b.closest('[data-sin-sonido]')) return null;
+  if ((b as HTMLButtonElement).disabled || b.getAttribute('aria-disabled') === 'true') return null;
+  const propio = b.closest('[data-sonido]')?.getAttribute('data-sonido');
+  if (propio && propio in sonar) return propio as keyof typeof sonar;
+  if (b.closest('.mrl-nav')) return 'pestana';
+  const etiqueta = `${b.getAttribute('aria-label') ?? ''} ${b.textContent ?? ''}`.trim().toLowerCase();
+  if (/^(‹|atrás|atras|volver|regresar|cerrar|ahora no|saltar)\b|^‹/.test(etiqueta) || b.matches('.ob-atras, .v3-lec-atras, [aria-label="Atrás"], [aria-label="Cerrar"]'))
+    return 'atras';
+  if (b.matches('.ob-continuar, .rg-sig, .pg-pay, .v3-btn-listo, .ini-seguir, [data-primario]')) return 'confirmar';
+  const rol = b.getAttribute('role');
+  if (rol === 'radio' || rol === 'checkbox' || rol === 'switch' || rol === 'tab' || b.matches('input, select, [aria-pressed]')) return 'elegir';
+  return 'toque';
+}
+
+let instalado = false;
+/**
+ * Pone sonido a TODO lo que se toca en la app: botones, ligas, pestañas,
+ * casillas, selectores. Se instala una sola vez en el documento.
+ */
+export function instalarSonidoGlobal(): () => void {
+  if (instalado || typeof document === 'undefined') return () => {};
+  instalado = true;
+  const alTocar = (e: PointerEvent) => {
+    if (e.button > 0) return;
+    const el = e.target as Element | null;
+    if (!el) return;
+    const cual = sonidoPara(el);
+    if (!cual) return;
+    sonar[cual]();
+    // Marca para comprobar desde el navegador que cada botón suena.
+    document.documentElement.dataset.ultimoSonido = cual;
+  };
+  const alTeclear = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const el = e.target as Element | null;
+    const cual = el ? sonidoPara(el) : null;
+    if (cual) sonar[cual]();
+  };
+  document.addEventListener('pointerdown', alTocar, true);
+  document.addEventListener('keydown', alTeclear, true);
+  return () => {
+    instalado = false;
+    document.removeEventListener('pointerdown', alTocar, true);
+    document.removeEventListener('keydown', alTeclear, true);
+  };
 }

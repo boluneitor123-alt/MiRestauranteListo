@@ -631,6 +631,8 @@ export function Lesson({
         <button
           type="button"
           className={done ? 'v3-btn v3-btn-ghost' : 'v3-btn v3-btn-listo'}
+          // Al terminar suena el festejo (logro); el «pop» de botón se lo quitamos para no encimarlos.
+          data-sin-sonido={done ? undefined : ''}
           onClick={() => {
             guardarYa();
             onToggle();

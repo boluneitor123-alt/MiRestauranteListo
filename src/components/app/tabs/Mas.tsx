@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Download, FileText, Lock, LogOut, MessageCircle, RotateCcw, Smartphone } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Download, FileText, Lock, LogOut, MessageCircle, Music, RotateCcw, Smartphone, Volume2 } from 'lucide-react';
 import { FAQ_ITEMS as FAQ, GIROS, TUTORIAL } from '@/content/catalog';
 import { ROUTE_MODULES, RUTA_CATS } from '@/content/route';
 import { fixedExpensesTotal } from '@/domain/finance';
@@ -9,6 +9,8 @@ import { DeliveryCalculator } from '../tools/DeliveryCalculator';
 import { AdDoctor } from '../tools/AdDoctor';
 import { TOUR_STEPS } from '@/content/onboarding';
 import { LAUNCH } from '@/content/landing';
+import { musicaActiva, ponerMusica } from '@/lib/musica';
+import { ponerSonido, sonidoActivo } from '@/lib/sonidos';
 import { DEMO_DISHES, DEMO_SUBRECIPES } from '@/content/demo';
 import { exportBackup, importBackup, type ProjectState } from '@/domain/projectState';
 import { projectProgress } from '@/domain/progress';
@@ -292,6 +294,8 @@ export function Mas({
           </button>
         ))}
       </div>
+
+      <InterruptoresDeSonido />
 
       <SeccionesDeMas
         cursos={diagnosis.progress.modules.filter((m) => m.course)}
@@ -1330,6 +1334,31 @@ function Deliverables({
           </div>
         ) : null}
       </Card>
+    </div>
+  );
+}
+
+/** Música de fondo y sonidos de botones: se prenden y apagan aquí. */
+function InterruptoresDeSonido() {
+  const [musica, setMusica] = useState(() => (typeof window === 'undefined' ? true : musicaActiva()));
+  const [sonidos, setSonidos] = useState(() => (typeof window === 'undefined' ? true : sonidoActivo()));
+  const filas: ReadonlyArray<[string, string, boolean, () => void]> = [
+    ['musica', 'Música de fondo', musica, () => { ponerMusica(!musica); setMusica(!musica); }],
+    ['sonidos', 'Sonidos de botones', sonidos, () => { ponerSonido(!sonidos); setSonidos(!sonidos); }],
+  ];
+  return (
+    <div className="mc-filas">
+      {filas.map(([id, label, on, cambiar]) => (
+        <button key={id} type="button" role="switch" aria-checked={on} className="mc-fila" data-tono={id} onClick={cambiar}>
+          <span className="mc-ico" aria-hidden>
+            {id === 'musica' ? <Music size={20} strokeWidth={2.6} /> : <Volume2 size={20} strokeWidth={2.6} />}
+          </span>
+          <span className="mc-fila-txt">{label}</span>
+          <span className="mc-switch" data-on={on ? 'si' : undefined} aria-hidden>
+            <i />
+          </span>
+        </button>
+      ))}
     </div>
   );
 }

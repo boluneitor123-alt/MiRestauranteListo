@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import { PixelBase, PixelPageView } from '@/components/medicion/Pixel';
+import { SonidosDeLaApp } from '@/components/sonido/SonidosDeLaApp';
 import './globals.css';
 import './v3.css';
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <SonidosDeLaApp />
         {children}
         <PixelBase />
         {/*
