@@ -1,110 +1,146 @@
 'use client';
 
+import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { ONBOARDING_QUESTIONS } from '@/content/onboarding';
-import { Button, H, Kicker, Muted, RADIUS, Row, text } from '@/components/ui';
+import { FORMATOS_CUENTA } from '@/components/cuenta/Cuenta';
 
-/** Onboarding: 12 preguntas, una por pantalla (README § 1.3). */
+/**
+ * Bienvenida y diagnóstico (rediseño de ChatGPT, 18 dic 2026, con el estilo de
+ * Inicio): el guía saluda, se elige el formato si todavía no hay uno y luego
+ * van las preguntas, una por pantalla, como tarjetas grandes.
+ */
 export function Onboarding({
   step,
   answers,
+  formato,
+  onFormato,
   onAnswer,
   onBack,
   onNext,
 }: {
   step: number;
   answers: Record<string, string>;
+  /** El formato ya elegido (al crear la cuenta); sin él, se pregunta primero. */
+  formato?: string;
+  onFormato: (formato: string) => void;
   onAnswer: (id: string, option: string) => void;
   onBack: () => void;
   onNext: () => void;
 }) {
+  // La pantalla de formato sale sólo si llegó sin formato (por ejemplo, entrando con Google).
+  const [sinFormato] = useState(!formato);
+  const [verFormato, setVerFormato] = useState(!formato);
+  const [formatoLocal, setFormatoLocal] = useState(formato ?? '');
+
+  const total = ONBOARDING_QUESTIONS.length + (sinFormato ? 1 : 0);
   const question = ONBOARDING_QUESTIONS[step];
   const selected = answers[question.id];
   const last = step === ONBOARDING_QUESTIONS.length - 1;
+  const actual = verFormato ? 0 : step + (sinFormato ? 1 : 0);
+  const muchas = question.options.length > 5;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-      <div className="mrl-measure" style={{ padding: '18px 22px 0', width: '100%' }}>
-        <Row gap={12}>
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Atrás"
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: RADIUS.pill,
-              border: 'none',
-              background: 'var(--color-neutral-200)',
-              color: 'var(--color-text)',
-              cursor: 'pointer',
-              fontSize: 17,
-            }}
-          >
-            ‹
-          </button>
-          <div style={{ flex: 1, minWidth: 0, height: 8, borderRadius: RADIUS.pill, background: 'var(--color-neutral-300)' }}>
-            <div
-              style={{
-                width: `${((step + 1) / ONBOARDING_QUESTIONS.length) * 100}%`,
-                height: '100%',
-                borderRadius: RADIUS.pill,
-                background: 'var(--color-accent)',
-                transition: 'width .3s',
-              }}
-            />
-          </div>
-          <span style={{ fontSize: 12.5, fontWeight: 700, color: text(60) }}>
-            {step + 1}/{ONBOARDING_QUESTIONS.length}
-          </span>
-        </Row>
-      </div>
-
-      <div className="mrl-measure" style={{ padding: '26px 22px 0', flex: 1, minWidth: 0, width: '100%' }}>
-        <Kicker>{question.kicker}</Kicker>
-        <H size={26} style={{ marginTop: 8 }}>
-          {question.question}
-        </H>
-        {question.help ? <Muted style={{ marginTop: 8 }}>{question.help}</Muted> : null}
-
-        <div style={{ marginTop: 20, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
-          {question.options.map((option) => {
-            const active = selected === option;
-            return (
-              <button
-                key={option}
-                type="button"
-                onClick={() => onAnswer(question.id, option)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                  padding: '15px 18px',
-                  borderRadius: RADIUS.pill,
-                  border: `1.5px solid ${active ? 'var(--color-accent)' : 'var(--color-divider)'}`,
-                  background: active ? 'var(--color-accent-100)' : 'var(--color-surface)',
-                  color: 'var(--color-text)',
-                  fontFamily: 'var(--font-body)',
-                  fontSize: 15,
-                  fontWeight: active ? 700 : 500,
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                }}
-              >
-                {option}
-                {active ? <Check size={20} color="var(--color-accent)" strokeWidth={3} /> : null}
-              </button>
-            );
-          })}
+    <div className="ob">
+      <div className="ob-top">
+        <button
+          type="button"
+          className="ob-atras"
+          aria-label="Atrás"
+          onClick={() => (!verFormato && step === 0 && sinFormato ? setVerFormato(true) : onBack())}
+        >
+          ‹
+        </button>
+        <div className="ob-barra" aria-label={`Paso ${actual + 1} de ${total}`}>
+          <i style={{ width: `${((actual + 1) / total) * 100}%` }} />
         </div>
+        <span className="ob-cuenta">
+          {actual + 1}/{total}
+        </span>
       </div>
 
-      <div className="mrl-measure" style={{ padding: '18px 22px 26px', width: '100%' }}>
-        <Button disabled={!selected} onClick={onNext}>
-          {last ? 'Ver mi diagnóstico' : 'Continuar'}
-        </Button>
-      </div>
+      {verFormato || (step === 0 && !muchas) ? (
+        <div className="ob-hola">
+          <div>
+            <b>¡Bienvenido!</b>
+            <span>{verFormato ? 'Empecemos por tu negocio.' : 'Unas preguntas y armo tu ruta.'}</span>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/recorrido/guia-saluda.webp" alt="" />
+        </div>
+      ) : null}
+
+      {verFormato ? (
+        <>
+          <span className="ob-kicker">Tu formato</span>
+          <h1 className="ob-pregunta">¿Qué tipo de negocio quieres abrir?</h1>
+          <div className="ob-formatos">
+            {FORMATOS_CUENTA.map(([id, nombre]) => (
+              <button
+                key={id}
+                type="button"
+                className="ob-formato"
+                data-on={formatoLocal === id ? 'si' : undefined}
+                aria-pressed={formatoLocal === id}
+                onClick={() => setFormatoLocal(id)}
+              >
+                {formatoLocal === id ? (
+                  <span className="ob-palomita" aria-hidden>
+                    <Check size={14} strokeWidth={3.5} />
+                  </span>
+                ) : null}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/ruta/fmt-${id}.webp`} alt="" />
+                <b>{nombre}</b>
+              </button>
+            ))}
+          </div>
+          <div className="ob-pie">
+            <button
+              type="button"
+              className="ob-continuar"
+              disabled={!formatoLocal}
+              onClick={() => {
+                onFormato(formatoLocal);
+                setVerFormato(false);
+              }}
+            >
+              Continuar
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <span className="ob-kicker">{question.kicker}</span>
+          <h1 className="ob-pregunta">{question.question}</h1>
+          {question.help ? <p className="ob-ayuda">{question.help}</p> : null}
+          <div className="ob-opciones" data-muchas={muchas ? 'si' : undefined}>
+            {question.options.map((option) => {
+              const active = selected === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  className="ob-opcion"
+                  data-on={active ? 'si' : undefined}
+                  aria-pressed={active}
+                  onClick={() => onAnswer(question.id, option)}
+                >
+                  <span>{option}</span>
+                  <span className="ob-radio" aria-hidden>
+                    {active ? <Check size={14} strokeWidth={3.5} /> : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="ob-pie">
+            <button type="button" className="ob-continuar" disabled={!selected} onClick={onNext}>
+              {last ? 'Ver mi diagnóstico' : 'Continuar'}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

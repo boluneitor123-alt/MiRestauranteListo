@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, Download, Lock } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Download, FileText, Lock, LogOut, MessageCircle, RotateCcw, Smartphone } from 'lucide-react';
 import { FAQ_ITEMS as FAQ, GIROS, TUTORIAL } from '@/content/catalog';
 import { ROUTE_MODULES, RUTA_CATS } from '@/content/route';
 import { fixedExpensesTotal } from '@/domain/finance';
 import { DeliveryCalculator } from '../tools/DeliveryCalculator';
 import { AdDoctor } from '../tools/AdDoctor';
 import { TOUR_STEPS } from '@/content/onboarding';
+import { LAUNCH } from '@/content/landing';
 import { DEMO_DISHES, DEMO_SUBRECIPES } from '@/content/demo';
 import { exportBackup, importBackup, type ProjectState } from '@/domain/projectState';
 import { projectProgress } from '@/domain/progress';
@@ -178,7 +179,7 @@ const CHANGELOG = [
 const TERMS = [
   ['Qué compras', 'Un acceso de por vida a MiRestauranteListo con un solo pago, sin suscripción mensual.'],
   ['En qué equipos', 'Tu acceso va con tu cuenta: entra con el mismo correo en tu teléfono, tu computadora o los que quieras.'],
-  ['Garantía', 'Tienes 14 días para pedir reembolso completo, sin explicaciones.'],
+  ['Garantía', `Pagando con tarjeta tienes ${LAUNCH.warrantyDays} días para pedir reembolso completo, sin explicaciones. Los pagos en efectivo en OXXO no tienen reembolso.`],
   ['Tus datos', 'Son tuyos. Puedes descargarlos en cualquier momento desde Respaldo, y borrarlos desde Ajustes.'],
   ['Qué no somos', 'MiRestauranteListo es una herramienta de planeación. No sustituye a tu contador ni a tu asesor legal.'],
 ] as const;
@@ -203,6 +204,7 @@ export function Mas({
   onStartTour,
   onActivate,
   onLogout,
+  onInstalar,
 }: {
   state: ProjectState;
   sub: SubScreen | null;
@@ -221,6 +223,8 @@ export function Mas({
   onStartTour: () => void;
   onActivate: (code: string) => Promise<{ ok: boolean; message?: string }>;
   onLogout: () => void;
+  /** Abre la hoja de instalar aunque todavía no lleve las lecciones que la hacen salir sola. */
+  onInstalar: () => void;
 }) {
   if (sub) {
     return (
@@ -245,78 +249,50 @@ export function Mas({
     );
   }
 
-  return (
-    <div className="mrl-measure" style={{ padding: '18px 20px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-      <div>
-        <H size={27}>Más</H>
-        <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--color-text-2)' }}>
-          Tu perfil, tu proyecto y ayuda.
-        </p>
-      </div>
+  const licensed = !!entitlement?.licensed;
+  const rapidas: ReadonlyArray<[string, string, React.ReactNode, () => void]> = [
+    ['recorrido', 'Repetir el recorrido', <RotateCcw key="i" size={20} strokeWidth={2.6} />, onStartTour],
+    [
+      'instalar',
+      platform.installed ? 'Ya la tienes instalada' : 'Instalar la app',
+      <Smartphone key="i" size={20} strokeWidth={2.6} />,
+      () => (platform.installed ? onFlash('La app ya está en tu pantalla de inicio') : onInstalar()),
+    ],
+    ['ayuda', 'Ayuda por WhatsApp', <MessageCircle key="i" size={20} strokeWidth={2.6} />, () => onOpenSub('ayuda')],
+    ['terminos', 'Términos y privacidad', <FileText key="i" size={20} strokeWidth={2.6} />, () => onOpenSub('terminos')],
+  ];
+  const yaArriba = new Set(['recorrido', 'ayuda', 'terminos']);
 
-      <Card>
-        <Row gap={12} style={{ flexWrap: 'wrap' }}>
-          <span
-            style={{
-              width: 46,
-              height: 46,
-              flexShrink: 0,
-              borderRadius: RADIUS.pill,
-              background: 'var(--color-accent-100)',
-              color: 'var(--color-accent-800)',
-              display: 'grid',
-              placeItems: 'center',
-              fontWeight: 800,
-              fontSize: 18,
-            }}
-          >
-            {(state.profile.name || 'T').slice(0, 1).toUpperCase()}
-          </span>
-          {/*
-            El correo se corta con puntos suspensivos en vez de partirse: a
-            360px la etiqueta de la prueba le ganaba el ancho y lo dejaba en una
-            tira de 21px, con el correo repartido en trece renglones.
-          */}
-          <div className="mrl-perfil-texto">
-            <div className="mrl-trunc" style={{ fontSize: 15.5, fontWeight: 700 }}>
-              {state.profile.name || 'Tu perfil'}
-            </div>
-            <Muted size={12} className="mrl-trunc">
-              {state.profile.email || 'Sin correo capturado'}
-            </Muted>
-          </div>
-          <span
-            style={{
-              flex: 'none',
-              padding: '5px 10px',
-              borderRadius: RADIUS.pill,
-              background: entitlement?.licensed ? 'var(--color-accent-2-100)' : 'var(--color-neutral-200)',
-              color: entitlement?.licensed ? 'var(--color-accent-2-700)' : text(55),
-              fontSize: 11,
-              fontWeight: 800,
-            }}
-          >
+  return (
+    <div className="mrl-measure mc">
+      <h1 className="mc-titulo">Mi cuenta</h1>
+
+      <div className="mc-perfil">
+        <span className="mc-avatar" aria-hidden>
+          {(state.profile.name || 'T').slice(0, 1).toUpperCase()}
+        </span>
+        <div className="mc-perfil-txt">
+          <b className="mrl-trunc">{state.profile.name || 'Tu perfil'}</b>
+          <span className="mrl-trunc">{state.profile.email || 'Sin correo capturado'}</span>
+          <span className="mc-acceso" data-pagado={licensed ? 'si' : undefined}>
+            {licensed ? <Check size={14} strokeWidth={3.2} /> : null}
             {etiquetaDeAcceso(nivelDeAcceso(entitlement), entitlement?.trial.label)}
           </span>
-        </Row>
-      </Card>
+        </div>
+      </div>
 
-      <Card>
-        <H size={16}>{platform.installed ? 'Ya la tienes instalada' : 'Instala la app'}</H>
-        <Muted size={12.5} style={{ marginTop: 4 }}>
-          {platform.installHint}
-        </Muted>
-      </Card>
+      <div className="mc-filas">
+        {rapidas.map(([id, label, icono, accion]) => (
+          <button key={id} type="button" className="mc-fila" data-tono={id} onClick={accion}>
+            <span className="mc-ico" aria-hidden>
+              {icono}
+            </span>
+            <span className="mc-fila-txt">{label}</span>
+            <ChevronRight size={18} strokeWidth={2.6} className="mc-flecha" />
+          </button>
+        ))}
+      </div>
 
-      {/*
-        Aprende, Permisos y Recursos, y debajo los mini cursos. Van arriba de
-        los grupos de texto: son las tres cosas por las que se entra a Más, y
-        buscarlas en una lista de veintitantos renglones es lo que la maqueta
-        venía a arreglar.
-
-        Los grupos de abajo se quedan completos. La maqueta es guía visual, no
-        inventario de lo que debe existir.
-      */}
       <SeccionesDeMas
         cursos={diagnosis.progress.modules.filter((m) => m.course)}
         recursos={RESOURCES.length}
@@ -326,52 +302,40 @@ export function Mas({
       />
 
       <Deliverables
-        licensed={!!entitlement?.licensed}
+        licensed={licensed}
         onOpenPaywall={onOpenPaywall}
         onOpen={(href) => window.open(href, '_blank', 'noopener')}
       />
 
       {GROUPS.map((group) => (
         <div key={group.title}>
-          <Muted size={11.5} style={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.08em' }}>
-            {group.title}
-          </Muted>
-          <Card style={{ marginTop: 8, padding: 4 }}>
-            {group.items.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => (item.id === 'diagnostico' ? onRestartDiagnosis() : item.id === 'recorrido' ? onStartTour() : onOpenSub(item.id))}
-                style={{
-                  width: '100%',
-                  border: 'none',
-                  background: 'transparent',
-                  padding: '14px 14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  cursor: 'pointer',
-                  fontFamily: 'var(--font-body)',
-                  color: 'var(--color-text)',
-                  fontSize: 14.5,
-                  fontWeight: 600,
-                  textAlign: 'left',
-                }}
-              >
-                {item.label}
-                <Row gap={6}>
-                  {item.meta ? <Muted size={12}>{item.meta}</Muted> : null}
-                  <ChevronRight size={16} strokeWidth={2.6} color={text(40)} />
-                </Row>
-              </button>
-            ))}
-          </Card>
+          <div className="mc-grupo">{group.title}</div>
+          <div className="mc-filas">
+            {group.items
+              .filter((item) => !yaArriba.has(item.id))
+              .map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="mc-fila mc-fila-chica"
+                  onClick={() => (item.id === 'diagnostico' ? onRestartDiagnosis() : onOpenSub(item.id))}
+                >
+                  <span className="mc-fila-txt">{item.label}</span>
+                  {item.meta ? <span className="mc-meta">{item.meta}</span> : null}
+                  <ChevronRight size={18} strokeWidth={2.6} className="mc-flecha" />
+                </button>
+              ))}
+          </div>
         </div>
       ))}
 
-      <Button variant="secondary" height={46} onClick={onLogout}>
-        Cerrar sesión
-      </Button>
+      <button type="button" className="mc-fila" data-tono="salir" onClick={onLogout}>
+        <span className="mc-ico" aria-hidden>
+          <LogOut size={20} strokeWidth={2.6} />
+        </span>
+        <span className="mc-fila-txt">Cerrar sesión</span>
+        <ChevronRight size={18} strokeWidth={2.6} className="mc-flecha" />
+      </button>
     </div>
   );
 }
@@ -1231,7 +1195,7 @@ function ToolLocked({
                 className="mrl-prose"
                 style={{ margin: '5px 0 0', fontSize: 12.8, lineHeight: 1.5, color: 'var(--color-accent-900)' }}
               >
-                Un pago, acceso de por vida y garantía de 14 días. Durante la prueba puedes seguir usando tu ruta y
+                Un pago, acceso de por vida y garantía de {LAUNCH.warrantyDays} días con tarjeta. Durante la prueba puedes seguir usando tu ruta y
                 Pon precio a tus platillos.
               </p>
             </div>

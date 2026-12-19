@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Smartphone } from 'lucide-react';
 import type { PlatformInfo } from '@/lib/device';
-import { Button, RADIUS } from '@/components/ui';
 
 /** El evento de Chrome que permite instalar sin salir de la página. */
 interface InstallPromptEvent extends Event {
@@ -116,105 +114,34 @@ export function InstallSheet({
   };
 
   return (
-    <div
-      style={{
-        position: 'absolute',
-        inset: 0,
-        zIndex: 78,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'flex-end',
-        background: 'color-mix(in srgb, var(--color-text) 46%, transparent)',
-        animation: 'mrlFade .2s ease both',
-      }}
-    >
-      <div
-        style={{
-          background: 'var(--color-neutral-100)',
-          borderRadius: '34px 34px 0 0',
-          padding: '26px 22px calc(30px + env(safe-area-inset-bottom, 0px))',
-          boxShadow: 'var(--shadow-lg)',
-          animation: 'mrlUp .32s cubic-bezier(.2,1.1,.3,1) both',
-          maxHeight: '86%',
-          overflowY: 'auto',
-        }}
-      >
-        <div
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: '50%',
-            background: 'var(--color-accent-100)',
-            color: 'var(--color-accent-800)',
-            display: 'grid',
-            placeItems: 'center',
-            marginBottom: 13,
-          }}
-        >
-          <Smartphone size={26} strokeWidth={2.75} />
-        </div>
-
-        <div style={{ fontFamily: 'var(--font-heading)', fontSize: 25, lineHeight: 1.1 }}>
-          {platform.kind === 'desktop' ? 'Ténla a un clic' : 'Ponla en tu pantalla de inicio'}
-        </div>
-        <p className="mrl-prose" style={{ margin: '7px 0 16px', fontSize: 13.2, lineHeight: 1.55, color: 'var(--color-neutral-700)' }}>
-          {platform.kind === 'desktop'
-            ? 'Instálala como aplicación y ábrela desde tu escritorio, sin buscar la pestaña.'
-            : 'Instalada abre en un toque, a pantalla completa y sin la barra del navegador. Es la forma en que la vas a usar todos los días en tu negocio.'}
+    <div className="ins-fondo" role="dialog" aria-modal="true" aria-label="Instalar la app">
+      <div className="ins-hoja">
+        <span className="ins-asa" aria-hidden />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="ins-guia" src="/recorrido/guia-festeja.webp" alt="" />
+        <h2 className="ins-titulo">¡Ya llevas {LECCIONES_PARA_INSTALAR} lecciones!</h2>
+        <p className="ins-sub">
+          {platform.kind === 'desktop' ? 'Instálala y ábrela desde tu escritorio en un clic.' : 'Instala la app en tu celular: abre en un toque y a pantalla completa.'}
         </p>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+        <div className="ins-pasos">
           {steps(platform).map((step) => (
-            <div key={step.n} style={{ display: 'flex', gap: 11, alignItems: 'flex-start' }}>
-              <span
-                style={{
-                  width: 24,
-                  height: 24,
-                  flex: 'none',
-                  borderRadius: '50%',
-                  background: 'var(--color-accent)',
-                  color: 'var(--color-bg)',
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontSize: 12,
-                  fontWeight: 700,
-                }}
-              >
-                {step.n}
-              </span>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 13.5 }}>{step.t}</div>
-                <p
-                  className="mrl-prose"
-                  style={{ margin: '2px 0 0', fontSize: 12.3, lineHeight: 1.45, color: 'var(--color-neutral-700)' }}
-                >
-                  {step.d}
-                </p>
+            <div key={step.n} className="ins-paso">
+              <span className="ins-n">{step.n}</span>
+              <div>
+                <b>{step.t}</b>
+                <span>{step.d}</span>
               </div>
             </div>
           ))}
         </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
-          {canPromptNatively ? <Button onClick={install}>Instalar ahora</Button> : null}
-          <button
-            type="button"
-            onClick={later}
-            style={{
-              minHeight: 44,
-              border: 'none',
-              background: 'transparent',
-              color: 'var(--color-neutral-700)',
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: 'pointer',
-              fontFamily: 'var(--font-body)',
-              borderRadius: RADIUS.pill,
-            }}
-          >
-            Después, gracias
+        {canPromptNatively ? (
+          <button type="button" className="ob-continuar" style={{ marginTop: 14 }} onClick={install}>
+            Instalar
           </button>
-        </div>
+        ) : null}
+        <button type="button" className="ob-secundario" onClick={later}>
+          Ahora no
+        </button>
       </div>
     </div>
   );

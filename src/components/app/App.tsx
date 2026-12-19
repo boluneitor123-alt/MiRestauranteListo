@@ -105,6 +105,8 @@ export function App() {
   }, [openTaskKey, reproducir]);
   /** La hoja de instalación: sale sola cuando ya lleva 3 lecciones; «Ahora no» la cierra. */
   const [instalarAbierta, setInstalarAbierta] = useState(true);
+  /** Desde «Mi cuenta» se puede abrir a mano, lleve las lecciones que lleve. */
+  const [instalarForzada, setInstalarForzada] = useState(false);
   const [numbersView, setNumbersView] = useState<NumbersView>('home');
   const [subScreen, setSubScreen] = useState<SubScreen | null>(null);
   const [dishId, setDishId] = useState<string | null>(null);
@@ -408,6 +410,8 @@ export function App() {
         <Onboarding
           step={obStep}
           answers={state.answers}
+          formato={state.settings.formato || undefined}
+          onFormato={(formato) => update((s) => ({ ...s, settings: { ...s.settings, formato } }))}
           onAnswer={(id, option) =>
             update((s) => ({
               ...s,
@@ -444,8 +448,8 @@ export function App() {
           hasTemplate={state.project.giro !== 'Otro'}
           onEnter={() => {
             setScreen('app');
-            setTab('inicio');
-            if (!state.settings.tourDone) setTourStep(0);
+            // El recorrido nuevo sale solo la primera vez (ver el efecto de RECORRIDO_VISTO).
+            setTab('ruta');
           }}
           onLoadTemplate={() => {
             setScreen('app');
@@ -793,9 +797,9 @@ export function App() {
             }}
             onStartTour={() => {
               setScreen('app');
-              setSubScreen(null);
-              setTourStep(0);
+              abrirRecorrido();
             }}
+            onInstalar={() => setInstalarForzada(true)}
             onActivate={async () => {
               // El acceso va con la cuenta: basta con volver a preguntarle al servidor.
               const ent = await refreshEntitlement();
@@ -946,8 +950,15 @@ export function App() {
         </div>
       ) : null}
 
-      {screen === 'app' && !recorrido && !openTaskKey && instalarAbierta && shouldShowInstallSheet(platform, leccionesHechas) ? (
-        <InstallSheet platform={platform} onClose={() => setInstalarAbierta(false)} onFlash={flash} />
+      {screen === 'app' && !recorrido && ((!openTaskKey && instalarAbierta && shouldShowInstallSheet(platform, leccionesHechas)) || (instalarForzada && !platform.installed)) ? (
+        <InstallSheet
+          platform={platform}
+          onClose={() => {
+            setInstalarAbierta(false);
+            setInstalarForzada(false);
+          }}
+          onFlash={flash}
+        />
       ) : null}
 
       {recorrido && screen === 'app' ? (
