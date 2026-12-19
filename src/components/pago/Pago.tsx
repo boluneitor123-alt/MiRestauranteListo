@@ -113,6 +113,7 @@ export function Pago() {
   const elegir = (m: Metodo) => {
     if (m === metodo) return;
     setMetodo(m);
+    medir(EVENTOS.metodoDePagoElegido, { metodo: m });
     if (m !== 'mp') void abrirCobro(m);
   };
 
@@ -226,8 +227,9 @@ export function Pago() {
   const listo = useCallback((estado: EstadoDeCobro, fichaDeOxxo?: FichaOxxo) => {
     setEstadoFinal(estado);
     setFicha(fichaDeOxxo ?? null);
+    if (estado === 'oxxo') medir(EVENTOS.fichaOxxoGenerada, { value: precio, currency: 'MXN' });
     setFase('listo');
-  }, []);
+  }, [precio]);
 
   /*
     Aquí NO va `Purchase`. Lo manda el webhook desde el servidor, con el id del

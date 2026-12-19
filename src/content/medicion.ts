@@ -42,6 +42,19 @@ export const EVENTOS = {
   videoDemo75: 'VideoDemo75',
   videoObjecion: 'VideoObjecion',
   contactoWhatsApp: 'ContactoWhatsApp',
+  /* Dentro de la app del curso (18 dic 2026): lo que hace el alumno. */
+  appAbierta: 'AppAbierta',
+  recorridoTerminado: 'RecorridoTerminado',
+  leccionAbierta: 'LeccionAbierta',
+  leccionTerminada: 'LeccionTerminada',
+  videoReproducido: 'VideoReproducido',
+  videoTerminado: 'VideoTerminado',
+  certificacionAbierta: 'CertificacionAbierta',
+  certificadoObtenido: 'CertificadoObtenido',
+  pagoUnicoVisto: 'PagoUnicoVisto',
+  metodoDePagoElegido: 'MetodoDePagoElegido',
+  fichaOxxoGenerada: 'FichaOxxoGenerada',
+  appInstalada: 'AppInstalada',
 } as const;
 
 export type EventoMedicion = (typeof EVENTOS)[keyof typeof EVENTOS];
@@ -161,6 +174,7 @@ export function medir(
   }
 
   enviar(esEstandar(nombre) ? 'track' : 'trackCustom', nombre, datos, { eventID: opciones.eventID });
+  espejo(nombre, datos);
 
   // El dataLayer sigue para lo que se conecte después (Tag Manager, Analytics).
   try {
@@ -168,6 +182,52 @@ export function medir(
     (w.dataLayer ??= []).push({ event: nombre, ...datos });
   } catch {
     // Igual que el píxel: la medición no interrumpe nada.
+  }
+}
+
+/* ─────────────────  Espejo en nuestra bitácora (panel)  ───────────────── */
+
+const CLAVE_FUENTE = 'mrl.fuente';
+const CLAVE_EQUIPO = 'mrl.device.v1';
+
+/**
+ * De dónde llegó: `utm_source` o, si trae `fbclid`, «meta». Se guarda la
+ * primera (primer contacto) para atribuir todo lo que haga después.
+ */
+export function fuenteDeVisita(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const q = new URLSearchParams(window.location.search);
+    const nueva = q.get('utm_source') || (q.get('fbclid') ? 'meta' : '');
+    const guardada = window.localStorage.getItem(CLAVE_FUENTE);
+    if (nueva && !guardada) window.localStorage.setItem(CLAVE_FUENTE, nueva.slice(0, 60));
+    return guardada || nueva || '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Lo mismo que va al píxel, a nuestra bitácora (`/api/eventos`), para el
+ * embudo y la activación del panel. `sendBeacon` no espera respuesta y
+ * sobrevive a cerrar la pestaña.
+ */
+export function espejo(nombre: string, datos: Record<string, unknown> = {}): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const cuerpo = JSON.stringify({
+      name: nombre,
+      props: datos,
+      deviceId: window.localStorage.getItem(CLAVE_EQUIPO) ?? '',
+      path: window.location.pathname,
+      source: fuenteDeVisita(),
+    });
+    const blob = new Blob([cuerpo], { type: 'application/json' });
+    if (!navigator.sendBeacon?.('/api/eventos', blob)) {
+      void fetch('/api/eventos', { method: 'POST', body: cuerpo, headers: { 'Content-Type': 'application/json' }, keepalive: true });
+    }
+  } catch {
+    // La medición nunca interrumpe nada.
   }
 }
 

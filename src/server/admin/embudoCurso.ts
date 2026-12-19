@@ -1,0 +1,237 @@
+import { getPrisma } from '@/server/licensing/prismaStore';
+import { EVENTOS } from '@/content/medicion';
+
+/**
+ * Lo que el panel del curso enseña de la bitácora `app_events`: el embudo del
+ * sitio a la compra, quién está en prueba y qué ha hecho (activación), y la
+ * actividad en vivo. Todo sale de eventos reales; nada se estima.
+ */
+
+const DIA = 86_400_000;
+
+export interface PasoEmbudo {
+  id: string;
+  label: string;
+  n: number;
+}
+
+export interface Embudo {
+  dias: number;
+  pasos: PasoEmbudo[];
+  fuentes: Array<{ fuente: string; visitas: number; registros: number; compras: number }>;
+}
+
+const distintos = (filas: Array<{ deviceId: string | null; userId: string | null }>, por: 'equipo' | 'cuenta') =>
+  new Set(filas.map((f) => (por === 'cuenta' ? f.userId : f.deviceId)).filter(Boolean)).size;
+
+export async function leerEmbudo(dias: number): Promise<Embudo> {
+  const prisma = getPrisma();
+  const desde = new Date(Date.now() - dias * DIA);
+  const ev = await prisma.appEvent.findMany({
+    where: { createdAt: { gte: desde } },
+    select: { name: true, deviceId: true, userId: true, path: true, source: true, props: true },
+  });
+  const de = (nombre: string, filtro?: (e: (typeof ev)[number]) => boolean) =>
+    ev.filter((e) => e.name === nombre && (!filtro || filtro(e)));
+
+  // Cuentas que llegaron a 5 lecciones en la ventana (el evento trae cuántas lleva).
+  const cinco = new Set(
+    de(EVENTOS.leccionTerminada, (e) => Number((e.props as Record<string, unknown>)?.hechas ?? 0) >= 5).map((e) => e.userId),
+  );
+  cinco.delete(null);
+
+  const compras = await prisma.license.findMany({
+    where: { createdAt: { gte: desde }, status: { notIn: ['reembolsada', 'revocada'] }, amount: { gt: 0 } },
+    select: { userId: true, originDeviceId: true },
+  });
+
+  const pasos: PasoEmbudo[] = [
+    { id: 'visita', label: 'Visitaron el sitio', n: distintos(de(EVENTOS.pageView, (e) => !e.path?.startsWith('/app') && !e.path?.startsWith('/admin')), 'equipo') },
+    { id: 'registro', label: 'Abrieron el registro', n: distintos(de(EVENTOS.registroIniciado), 'equipo') },
+    { id: 'cuenta', label: 'Crearon su cuenta', n: distintos(de(EVENTOS.completeRegistration), 'equipo') },
+    { id: 'app', label: 'Entraron a la app', n: distintos(de(EVENTOS.appAbierta), 'cuenta') },
+    { id: 'recorrido', label: 'Terminaron el recorrido', n: distintos(de(EVENTOS.recorridoTerminado), 'cuenta') },
+    { id: 'video', label: 'Vieron un video', n: distintos(de(EVENTOS.videoReproducido), 'cuenta') },
+    { id: 'leccion', label: 'Terminaron su 1.ª lección', n: distintos(de(EVENTOS.leccionTerminada), 'cuenta') },
+    { id: 'cinco', label: 'Llegaron a 5 lecciones', n: cinco.size },
+    { id: 'pagovisto', label: 'Vieron el pago único', n: distintos(de(EVENTOS.pagoUnicoVisto), 'cuenta') },
+    { id: 'checkout', label: 'Abrieron la página de pago', n: distintos(de(EVENTOS.initiateCheckout), 'equipo') },
+    { id: 'oxxo', label: 'Generaron ficha OXXO', n: distintos(de(EVENTOS.fichaOxxoGenerada), 'equipo') },
+    { id: 'compra', label: 'Compraron', n: compras.length },
+  ];
+
+  const porFuente = new Map<string, { visitas: Set<string>; registros: Set<string> }>();
+  for (const e of ev) {
+    const f = e.source || 'directo';
+    if (!porFuente.has(f)) porFuente.set(f, { visitas: new Set(), registros: new Set() });
+    const g = porFuente.get(f)!;
+    if (e.name === EVENTOS.pageView && e.deviceId) g.visitas.add(e.deviceId);
+    if (e.name === EVENTOS.completeRegistration && e.deviceId) g.registros.add(e.deviceId);
+  }
+  // Compras por fuente: la fuente del equipo con que pagó.
+  const fuenteDeEquipo = new Map<string, string>();
+  for (const e of ev) if (e.deviceId && e.source && !fuenteDeEquipo.has(e.deviceId)) fuenteDeEquipo.set(e.deviceId, e.source);
+  const comprasPorFuente = new Map<string, number>();
+  for (const c of compras) {
+    const f = (c.originDeviceId && fuenteDeEquipo.get(c.originDeviceId)) || 'directo';
+    comprasPorFuente.set(f, (comprasPorFuente.get(f) ?? 0) + 1);
+  }
+  const fuentes = [...porFuente.entries()]
+    .map(([fuente, g]) => ({ fuente, visitas: g.visitas.size, registros: g.registros.size, compras: comprasPorFuente.get(fuente) ?? 0 }))
+    .sort((a, b) => b.visitas - a.visitas)
+    .slice(0, 12);
+
+  return { dias, pasos, fuentes };
+}
+
+export interface FilaActivacion {
+  userId: string;
+  nombre: string;
+  email: string;
+  creada: string;
+  ultimaVez: string | null;
+  lecciones: number;
+  videos: number;
+  certificaciones: number;
+  vioPago: boolean;
+  pagado: boolean;
+  diasDePrueba: number | null;
+  atorado: string;
+  mensaje: string;
+}
+
+/** Quién se registró y qué ha hecho, con el mensaje sugerido según dónde va. */
+export async function leerActivacion(trialDays: number): Promise<FilaActivacion[]> {
+  const prisma = getPrisma();
+  const usuarios = await prisma.user.findMany({
+    where: { role: 'owner' },
+    orderBy: { createdAt: 'desc' },
+    take: 200,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      createdAt: true,
+      lastLoginAt: true,
+      project: { select: { _count: { select: { completedTasks: true } } } },
+      licenses: { select: { status: true, amount: true } },
+    },
+  });
+  const ids = usuarios.map((u) => u.id);
+  const ev = await prisma.appEvent.findMany({
+    where: { userId: { in: ids } },
+    select: { userId: true, name: true, createdAt: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  const porUsuario = new Map<string, typeof ev>();
+  for (const e of ev) {
+    if (!e.userId) continue;
+    if (!porUsuario.has(e.userId)) porUsuario.set(e.userId, []);
+    porUsuario.get(e.userId)!.push(e);
+  }
+
+  return usuarios.map((u) => {
+    const mios = porUsuario.get(u.id) ?? [];
+    const cuenta = (n: string) => mios.filter((e) => e.name === n).length;
+    const lecciones = u.project?._count.completedTasks ?? 0;
+    const pagado = u.licenses.some((l) => (l.status === 'activada' || l.status === 'nueva') && l.amount > 0);
+    const dias = Math.floor((Date.now() - u.createdAt.getTime()) / DIA);
+    const diasDePrueba = pagado ? null : Math.max(0, trialDays - dias);
+    const videos = cuenta(EVENTOS.videoReproducido);
+    const vioPago = cuenta(EVENTOS.pagoUnicoVisto) > 0;
+    const ultima = mios[0]?.createdAt ?? u.lastLoginAt ?? null;
+    const primer = u.name?.split(' ')[0] || '';
+    const hola = `Hola${primer ? ` ${primer}` : ''}, soy Alexis de MiRestauranteListo.`;
+    let atorado: string;
+    let mensaje: string;
+    if (pagado) {
+      atorado = 'Ya pagó';
+      mensaje = `${hola} ¡Gracias por confiar en el curso! ¿Cómo vas con tu ruta? Si te atoras en algo, aquí estoy.`;
+    } else if (!mios.some((e) => e.name === EVENTOS.appAbierta)) {
+      atorado = 'No ha entrado a la app';
+      mensaje = `${hola} Vi que creaste tu cuenta del curso. Tu primera lección dura menos de 2 minutos: ¿te ayudo a empezar?`;
+    } else if (lecciones === 0) {
+      atorado = 'Entró pero no termina una lección';
+      mensaje = `${hola} Ya estás dentro del curso. Empieza con «Define el tipo de negocio»: es un video corto y con eso ya sabes qué abrir. ¿Te ayudo?`;
+    } else if (lecciones < 5) {
+      atorado = `Lleva ${lecciones} lección${lecciones === 1 ? '' : 'es'}`;
+      mensaje = `${hola} ¡Vas muy bien con tus primeras lecciones! ¿Qué negocio estás armando? Te digo cuáles te convienen después.`;
+    } else if (diasDePrueba !== null && diasDePrueba <= 2) {
+      atorado = `Su prueba termina en ${diasDePrueba} día${diasDePrueba === 1 ? '' : 's'}`;
+      mensaje = `${hola} Tu prueba del curso termina pronto y ya llevas ${lecciones} lecciones. Con el pago único te quedas con todo de por vida. ¿Tienes alguna duda?`;
+    } else {
+      atorado = vioPago ? 'Vio el pago y no compró' : `Lleva ${lecciones} lecciones`;
+      mensaje = `${hola} Ya llevas ${lecciones} lecciones del curso. ¿Qué te ha servido más? Si quieres desbloquear todo, te paso el enlace.`;
+    }
+    return {
+      userId: u.id,
+      nombre: u.name,
+      email: u.email,
+      creada: u.createdAt.toISOString(),
+      ultimaVez: ultima ? ultima.toISOString() : null,
+      lecciones,
+      videos,
+      certificaciones: cuenta(EVENTOS.certificadoObtenido),
+      vioPago,
+      pagado,
+      diasDePrueba,
+      atorado,
+      mensaje,
+    };
+  });
+}
+
+export interface FilaActividad {
+  cuando: string;
+  quien: string;
+  evento: string;
+  detalle: string;
+  fuente: string;
+}
+
+const NOMBRES: Record<string, string> = {
+  [EVENTOS.pageView]: 'Visitó una página',
+  [EVENTOS.registroIniciado]: 'Abrió el registro',
+  [EVENTOS.completeRegistration]: 'Creó su cuenta',
+  [EVENTOS.appAbierta]: 'Entró a la app',
+  [EVENTOS.recorridoTerminado]: 'Terminó el recorrido',
+  [EVENTOS.leccionAbierta]: 'Abrió una lección',
+  [EVENTOS.leccionTerminada]: 'Terminó una lección',
+  [EVENTOS.videoReproducido]: 'Reprodujo un video',
+  [EVENTOS.videoTerminado]: 'Vio un video completo',
+  [EVENTOS.certificacionAbierta]: 'Abrió una certificación',
+  [EVENTOS.certificadoObtenido]: 'Obtuvo un certificado',
+  [EVENTOS.pagoUnicoVisto]: 'Vio el pago único',
+  [EVENTOS.initiateCheckout]: 'Abrió la página de pago',
+  [EVENTOS.metodoDePagoElegido]: 'Eligió método de pago',
+  [EVENTOS.fichaOxxoGenerada]: 'Generó ficha OXXO',
+  [EVENTOS.diagnosticoCompletado]: 'Contestó el diagnóstico',
+  [EVENTOS.appInstalada]: 'Instaló la app',
+  [EVENTOS.calculadoraUsada]: 'Usó la calculadora',
+};
+
+/** Lo último que pasó, en vivo (sin las visitas sueltas, que serían ruido). */
+export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
+  const prisma = getPrisma();
+  const ev = await prisma.appEvent.findMany({
+    where: { name: { not: EVENTOS.pageView } },
+    orderBy: { createdAt: 'desc' },
+    take: limite,
+  });
+  const ids = [...new Set(ev.map((e) => e.userId).filter(Boolean))] as string[];
+  const usuarios = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, email: true } });
+  const quien = new Map(usuarios.map((u) => [u.id, u.name || u.email]));
+  return ev.map((e) => {
+    const p = (e.props ?? {}) as Record<string, unknown>;
+    const detalle = Object.entries(p)
+      .map(([k, v]) => `${k}: ${String(v)}`)
+      .join(' · ');
+    return {
+      cuando: e.createdAt.toISOString(),
+      quien: (e.userId && quien.get(e.userId)) || `Visitante ${(e.deviceId ?? '').slice(0, 6)}`,
+      evento: NOMBRES[e.name] ?? e.name,
+      detalle,
+      fuente: e.source || 'directo',
+    };
+  });
+}

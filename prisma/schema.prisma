@@ -439,3 +439,23 @@ model AdminEvent {
   @@index([createdAt])
   @@map("admin_events")
 }
+
+/// Lo que hace cada persona en el sitio y dentro de la app (visitas, lecciones,
+/// videos, certificaciones, pago). Alimenta el embudo y la activación del panel.
+/// No guarda datos personales: sólo la cuenta (si hay sesión) y el equipo.
+model AppEvent {
+  id        String   @id @default(cuid())
+  name      String
+  userId    String?
+  deviceId  String?
+  path      String?
+  /// Fuente del anuncio (utm_source o fbclid) con la que llegó, si se sabe.
+  source    String?
+  props     Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([name, createdAt])
+  @@map("app_events")
+}

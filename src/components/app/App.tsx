@@ -137,11 +137,60 @@ export function App() {
   // Música ambiental: suena en toda la app y se calla sola con los videos.
   useEffect(() => instalarMusica(), []);
 
+  /* ── Medición: lo que hace el alumno dentro de la app (píxel + bitácora del panel) ── */
+  useEffect(() => {
+    if (!authReady || !user || !accessReady) return;
+    medir(EVENTOS.appAbierta, { nivel: entitlement?.level ?? '', lecciones: leccionesHechas }, { unaVez: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authReady, user, accessReady]);
+  useEffect(() => {
+    if (!openTaskKey) return;
+    medir(EVENTOS.leccionAbierta, { leccion: openTaskKey, modulo: moduleId ?? '' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openTaskKey]);
+  useEffect(() => {
+    if (moduleId && ROUTE_MODULES.find((m) => m.id === moduleId)?.course) medir(EVENTOS.certificacionAbierta, { curso: moduleId });
+  }, [moduleId]);
+  useEffect(() => {
+    if (screen === 'paywall') medir(EVENTOS.pagoUnicoVisto, { nivel: entitlement?.level ?? '' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen]);
+  // Videos de lección: el primer play y el final de cada uno.
+  const leccionRef = useRef<string | null>(null);
+  leccionRef.current = openTaskKey;
+  useEffect(() => {
+    const vistos = new Set<string>();
+    const alPlay = (e: Event) => {
+      if (!(e.target instanceof HTMLVideoElement)) return;
+      const k = leccionRef.current ?? 'otro';
+      if (vistos.has(`p:${k}`)) return;
+      vistos.add(`p:${k}`);
+      medir(EVENTOS.videoReproducido, { leccion: k });
+    };
+    const alFin = (e: Event) => {
+      if (!(e.target instanceof HTMLVideoElement)) return;
+      const k = leccionRef.current ?? 'otro';
+      if (vistos.has(`f:${k}`)) return;
+      vistos.add(`f:${k}`);
+      medir(EVENTOS.videoTerminado, { leccion: k });
+    };
+    const alInstalar = () => medir(EVENTOS.appInstalada, {}, { unaVez: true });
+    document.addEventListener('play', alPlay, true);
+    document.addEventListener('ended', alFin, true);
+    window.addEventListener('appinstalled', alInstalar);
+    return () => {
+      document.removeEventListener('play', alPlay, true);
+      document.removeEventListener('ended', alFin, true);
+      window.removeEventListener('appinstalled', alInstalar);
+    };
+  }, []);
+
   /**
    * Al completar una tarea hay celebración: confeti, el salto de porcentaje y
    * el conteo del módulo. Se calcula con el avance de antes y el de después.
    */
   const celebrateTask = (key: string) => {
+    medir(EVENTOS.leccionTerminada, { leccion: key, hechas: leccionesHechas + 1 });
     const antes = projectProgress({
       modules: ROUTE_MODULES,
       done: state.done,
@@ -683,7 +732,10 @@ export function App() {
                 settings: { ...s.settings, pendientes: [...new Set([...s.settings.pendientes, key])] },
               }))
             }
-            onCertificar={(id, cert) => update((s) => ({ ...s, certificados: { ...s.certificados, [id]: cert } }))}
+            onCertificar={(id, cert) => {
+              medir(EVENTOS.certificadoObtenido, { curso: id });
+              update((s) => ({ ...s, certificados: { ...s.certificados, [id]: cert } }));
+            }}
           />
         );
 
@@ -978,6 +1030,7 @@ export function App() {
         <RecorridoGuiado
           cuenta={user?.id}
           onTerminar={(empezar) => {
+            medir(EVENTOS.recorridoTerminado, { empezo: empezar });
             setRecorrido(false);
             if (!empezar) return;
             // Termina abriendo la primera lección con su video corriendo.

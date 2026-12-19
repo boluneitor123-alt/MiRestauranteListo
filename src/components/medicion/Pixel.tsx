@@ -3,7 +3,7 @@
 import Script from 'next/script';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { pixelConfigurado, pixelId, recordarFbclid } from '@/content/medicion';
+import { EVENTOS, espejo, pixelConfigurado, pixelId, recordarFbclid } from '@/content/medicion';
 
 /**
  * `PageView` en cada cambio de ruta.
@@ -30,6 +30,8 @@ export function PixelPageView() {
   }, [searchParams]);
 
   useEffect(() => {
+    // Cada página vista también va a nuestra bitácora (la primera incluida).
+    espejo(EVENTOS.pageView);
     if (primera.current) {
       primera.current = false;
       return;

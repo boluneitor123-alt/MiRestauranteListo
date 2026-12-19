@@ -1,0 +1,26 @@
+import { isAdmin, json, unauthorized } from '@/server/http';
+import { getLicenseService } from '@/server/licensing';
+import { leerActividad, leerActivacion, leerEmbudo } from '@/server/admin/embudoCurso';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+/** `GET /api/admin/curso?vista=embudo|activacion|actividad&dias=7` — lo que hace la gente en el curso. */
+export async function GET(request: Request) {
+  if (!(await isAdmin(request))) return unauthorized();
+  const url = new URL(request.url);
+  const vista = url.searchParams.get('vista');
+  const dias = [1, 7, 30, 90].includes(Number(url.searchParams.get('dias'))) ? Number(url.searchParams.get('dias')) : 7;
+  try {
+    if (vista === 'embudo') return json({ ok: true, embudo: await leerEmbudo(dias) });
+    if (vista === 'activacion') {
+      const settings = await (await getLicenseService()).settings();
+      return json({ ok: true, filas: await leerActivacion(settings.trialDays) });
+    }
+    if (vista === 'actividad') return json({ ok: true, filas: await leerActividad() });
+    return json({ ok: false, error: 'vista-desconocida' }, 400);
+  } catch (error) {
+    console.error('[admin/curso]', error);
+    return json({ ok: false, error: 'no-se-pudo-leer' }, 500);
+  }
+}
