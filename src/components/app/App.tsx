@@ -17,7 +17,7 @@ import { sePuedeGuardarOtro } from '@/domain/access';
 import { SoloLectura } from './SoloLectura';
 import { OfflineGate, Paywall, ValidandoAcceso } from './screens/Gates';
 import { Tour } from './screens/Tour';
-import { RecorridoGuiado, RECORRIDO_VISTO } from './RecorridoGuiado';
+import { RecorridoGuiado, RECORRIDO_VISTO, PRIMERA_LECCION } from './RecorridoGuiado';
 import { diaLocal } from '@/domain/logros';
 import { Celebration, type CelebrationState } from './ruta/Celebration';
 import { InstallSheet, shouldShowInstallSheet } from './screens/InstallSheet';
@@ -97,6 +97,12 @@ export function App() {
   const [costView, setCostView] = useState<CostView>('platillos');
   const [celebration, setCelebration] = useState<CelebrationState | null>(null);
   const [recorrido, setRecorrido] = useState(false);
+  /** La lección cuyo video arranca solo al terminar el recorrido. */
+  const [reproducir, setReproducir] = useState<string | null>(null);
+  // Sólo la primera vez que se abre: al salir de esa lección ya no arranca sola.
+  useEffect(() => {
+    if (reproducir && openTaskKey !== reproducir) setReproducir(null);
+  }, [openTaskKey, reproducir]);
   /**
    * La hoja de instalación se MARCA al terminar de crear la cuenta pero se
    * MUESTRA cuando el usuario llega al tablero, no en medio del onboarding.
@@ -573,6 +579,8 @@ export function App() {
             moduleId={tab === 'ruta' && esCurso(moduleId) ? null : moduleId}
             openTaskKey={openTaskKey}
             formOpen={formOpen}
+            enfocar={recorrido ? PRIMERA_LECCION.modulo : undefined}
+            reproducir={reproducir}
             onSelectModule={(id) => {
               setModuleId(id);
               setOpenTaskKey(null);
@@ -945,7 +953,20 @@ export function App() {
         <InstallSheet platform={platform} onClose={() => setInstallPending(false)} onFlash={flash} />
       ) : null}
 
-      {recorrido && screen === 'app' ? <RecorridoGuiado onTerminar={() => setRecorrido(false)} /> : null}
+      {recorrido && screen === 'app' ? (
+        <RecorridoGuiado
+          onTerminar={(empezar) => {
+            setRecorrido(false);
+            if (!empezar) return;
+            // Termina abriendo la primera lección con su video corriendo.
+            setTab('ruta');
+            setModuleId(PRIMERA_LECCION.modulo);
+            setOpenTaskKey(PRIMERA_LECCION.key);
+            setReproducir(PRIMERA_LECCION.key);
+            scrollTop();
+          }}
+        />
+      ) : null}
 
       {celebration ? (
         <Celebration

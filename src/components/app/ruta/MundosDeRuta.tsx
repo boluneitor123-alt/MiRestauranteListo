@@ -54,6 +54,7 @@ export function MundosDeRuta({
   onOpenLesson,
   onResumen,
   onRecorrido,
+  enfocar,
 }: {
   progress: ProjectProgress;
   level: AccessLevel;
@@ -64,6 +65,8 @@ export function MundosDeRuta({
   onOpenLesson: (moduleId: string, key: string) => void;
   onResumen: () => void;
   onRecorrido: () => void;
+  /** Durante el recorrido: módulo que debe quedar abierto (la etapa se elige sola). */
+  enfocar?: string;
 }) {
   const porId = new Map(progress.modules.map((m) => [m.id, m]));
   const mundos = ETAPAS.map((e) => ({
@@ -135,6 +138,16 @@ export function MundosDeRuta({
       tiempos.forEach((t) => window.clearTimeout(t));
     };
   }, []);
+
+  // El recorrido pide un módulo: se abre su etapa y su abanico.
+  useLayoutEffect(() => {
+    if (!enfocar) return;
+    const i = mundos.findIndex((m) => m.modulos.some((x) => x.id === enfocar));
+    if (i < 0) return;
+    setMi(i);
+    setAbierta(enfocar);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enfocar]);
 
   const irA = (i: number) => {
     if (i < 0 || i >= mundos.length || i === mi) return;
@@ -261,6 +274,7 @@ export function MundosDeRuta({
                               type="button"
                               className="mu-nodo"
                               data-estado={e}
+                              data-key={t.key}
                               title={t.title}
                               onClick={() => onOpenLesson(mod.id, t.key)}
                               aria-label={`${t.title}${e === 'hecho' ? ', hecha' : e === 'actual' ? ', la que sigue' : e === 'pausa' ? ', pendiente' : ''}${cerrado ? ', se abre con el pago único' : ''}`}

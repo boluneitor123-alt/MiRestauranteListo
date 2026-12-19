@@ -176,6 +176,7 @@ export function Lesson({
   atras,
   onAtras,
   enCurso = false,
+  autoplay = false,
   moduleName = '',
   title,
   why,
@@ -205,6 +206,8 @@ export function Lesson({
   onAtras?: () => void;
   /** Lección de una certificación: la píldora no repite el nombre largo del curso. */
   enCurso?: boolean;
+  /** El video arranca solo (la primera lección, al terminar el recorrido). */
+  autoplay?: boolean;
   moduleName?: string;
   title: string;
   /** Por qué importa: vive en la tarea (CATS), no en la lección. */
@@ -253,6 +256,21 @@ export function Lesson({
   const lesson = contenido.estado === 'lista' ? contenido.contenido.leccion : null;
   const art = contenido.estado === 'lista' ? contenido.contenido.arte : null;
   const video = contenido.estado === 'lista' ? contenido.contenido.video : null;
+
+  // Arranque automático: con sonido si el navegador lo deja (viene del toque en
+  // «¡A darle!»); si no, en silencio y con un botón para activar el sonido.
+  const refVideo = useRef<HTMLVideoElement | null>(null);
+  const [silenciado, setSilenciado] = useState(false);
+  useEffect(() => {
+    const v = refVideo.current;
+    if (!autoplay || !v) return;
+    v.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    v.play().catch(() => {
+      v.muted = true;
+      setSilenciado(true);
+      v.play().catch(() => setSilenciado(false));
+    });
+  }, [autoplay, video?.src]);
 
   // La respuesta se escribe en local y se guarda sola al dejar de teclear o al salir del campo.
   const [borrador, setBorrador] = useState(respuesta);
@@ -360,7 +378,9 @@ export function Lesson({
       ) : null}
 
       {video ? (
+        <div className="v3-lec-video-caja" data-auto={autoplay ? 'si' : undefined}>
         <video
+          ref={refVideo}
           src={video.src}
           poster={video.poster}
           controls
@@ -369,6 +389,23 @@ export function Lesson({
           aria-label={`Video de la lección: ${title}`}
           className="v3-lec-video"
         />
+        {silenciado ? (
+          <button
+            type="button"
+            className="v3-lec-sonido"
+            onClick={() => {
+              const v = refVideo.current;
+              if (v) {
+                v.muted = false;
+                v.play().catch(() => {});
+              }
+              setSilenciado(false);
+            }}
+          >
+            Toca para activar el sonido
+          </button>
+        ) : null}
+        </div>
       ) : !esPropia && IMAGENES_LECCIONES.has(`${moduleId}${index}`) ? (
         /* Sin video: el dibujo 3D de la lección, grande, sobre su tarjeta. */
         <div className="v3-lec-hero" aria-hidden>

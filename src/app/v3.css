@@ -1458,3 +1458,15 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 
 .mu-nodo-n { font-family: var(--font-heading); font-size: 19px; font-weight: 800; color: #8f877b; }
 .mu[data-apretado='2'] .mu-nodo-n, .mu[data-apretado='3'] .mu-nodo-n { font-size: 16px; }
+
+/* Final del recorrido: el círculo de la primera lección crece y la pantalla se funde. */
+.rg[data-saliendo='si'] .rg-tarjeta { animation: rgSale .35s ease forwards; }
+.rg[data-saliendo='si'] .rg-luz { animation: rgCrece .65s cubic-bezier(.5,0,.2,1) forwards; }
+.rg[data-saliendo='si'] .rg-velo { animation: rgOscurece .65s ease forwards; }
+@keyframes rgSale { to { opacity: 0; transform: translateY(12px) scale(.96); } }
+@keyframes rgCrece { to { transform: scale(2.4); opacity: 0; } }
+@keyframes rgOscurece { to { background: #1a1815; } }
+.v3-lec-video-caja { position: relative; }
+.v3-lec-video-caja[data-auto='si'] { animation: v3VideoEntra .5s cubic-bezier(.2,.8,.3,1.2) both; }
+@keyframes v3VideoEntra { from { opacity: 0; transform: scale(.92); } }
+.v3-lec-sonido { position: absolute; left: 50%; top: 14px; translate: -50% 0; min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: #F5A623; color: #1a1815; font-family: var(--font-heading); font-weight: 800; font-size: 15px; box-shadow: 0 4px 0 #C97F0A; cursor: pointer; white-space: nowrap; }

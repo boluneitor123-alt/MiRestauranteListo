@@ -1,6 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { ROUTE_MODULES } from '@/content/route';
+import { precargarLeccion } from './ruta/useLeccion';
+
+/** La lección con la que arranca todo: la primera de Concepto («Qué abrir»). */
+export const PRIMERA_LECCION = { modulo: 'concepto', key: 'concepto0' } as const;
 
 /**
  * Recorrido guiado de la app, al estilo de los tutoriales de Duolingo.
@@ -66,15 +71,16 @@ const PASOS: Paso[] = [
     texto: 'Lo que escribes en cada lección se va juntando aquí, listo para presentarlo en PDF.',
   },
   {
+    objetivo: `.mu-nodo[data-key="${PRIMERA_LECCION.key}"]`,
     pose: 'festeja',
-    titulo: '¡Listo, a darle!',
-    texto: 'Empieza por la estrella de tu primera lección. Vas a ir viendo tu avance etapa por etapa.',
+    titulo: 'Tu primera lección: Qué abrir',
+    texto: 'Aquí empieza todo. Toca «¡A darle!» y te la abro con su video.',
   },
 ];
 
 type Caja = { top: number; left: number; width: number; height: number };
 
-export function RecorridoGuiado({ onTerminar }: { onTerminar: () => void }) {
+export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean) => void }) {
   const [i, setI] = useState(0);
   const [caja, setCaja] = useState<Caja | null>(null);
   const paso = PASOS[i];
@@ -103,15 +109,27 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: () => void }) {
     };
   }, [medir]);
 
-  const terminar = () => {
+  const ultimo = i === PASOS.length - 1;
+  const [saliendo, setSaliendo] = useState(false);
+
+  // En el último paso se pide ya la primera lección, para que abra sin esperar.
+  useEffect(() => {
+    if (!ultimo) return;
+    const t = ROUTE_MODULES.find((m) => m.id === PRIMERA_LECCION.modulo)?.tasks[0];
+    if (t) precargarLeccion(PRIMERA_LECCION.modulo, t.title);
+  }, [ultimo]);
+
+  const terminar = (empezar: boolean) => {
     try {
       window.localStorage.setItem(RECORRIDO_VISTO, '1');
     } catch {
       // Sin almacenamiento, el recorrido simplemente podrá volver a salir.
     }
-    onTerminar();
+    if (!empezar) return onTerminar(false);
+    // El círculo de «Qué abrir» crece y la lección se abre encima.
+    setSaliendo(true);
+    window.setTimeout(() => onTerminar(true), 650);
   };
-  const ultimo = i === PASOS.length - 1;
 
   // La tarjeta va arriba del objetivo si éste está en la mitad de abajo; si no, abajo.
   const alto = typeof window === 'undefined' ? 800 : window.innerHeight;
@@ -123,7 +141,7 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: () => void }) {
       : { top: caja.top + caja.height + 12 };
 
   return (
-    <div className="rg" role="dialog" aria-modal="true" aria-label="Recorrido de la app">
+    <div className="rg" data-saliendo={saliendo ? 'si' : undefined} role="dialog" aria-modal="true" aria-label="Recorrido de la app">
       {caja ? (
         <>
           {/* Cuatro velos alrededor de lo que se ilumina: arriba, abajo, izquierda y derecha. */}
@@ -150,11 +168,11 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: () => void }) {
             ))}
           </span>
           {!ultimo ? (
-            <button type="button" className="rg-saltar" onClick={terminar}>
+            <button type="button" className="rg-saltar" onClick={() => terminar(false)}>
               Saltar
             </button>
           ) : null}
-          <button type="button" className="rg-sig" onClick={() => (ultimo ? terminar() : setI(i + 1))}>
+          <button type="button" className="rg-sig" onClick={() => (ultimo ? terminar(true) : setI(i + 1))}>
             {ultimo ? '¡A darle!' : i === 0 ? 'Empezar' : 'Siguiente'}
           </button>
         </div>

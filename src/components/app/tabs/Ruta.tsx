@@ -72,6 +72,8 @@ export function Ruta({
   onFormato,
   onCertificar,
   onRecorrido,
+  enfocar,
+  reproducir,
   onDejarPendiente,
 }: {
   state: ProjectState;
@@ -107,6 +109,10 @@ export function Ruta({
   onCertificar: (cursoId: string, cert: Certificado) => void;
   /** Vuelve a mostrar el recorrido guiado. */
   onRecorrido: () => void;
+  /** Durante el recorrido: módulo que se abre en Mi ruta. */
+  enfocar?: string;
+  /** Lección cuyo video arranca solo al abrirla (al terminar el recorrido). */
+  reproducir?: string | null;
   /** Deja una lección de la ruta pendiente a propósito. */
   onDejarPendiente: (key: string) => void;
 }) {
@@ -203,6 +209,7 @@ export function Ruta({
               }}
               onResumen={() => setResumen(true)}
               onRecorrido={onRecorrido}
+              enfocar={enfocar}
             />
           </>
         )}
@@ -243,6 +250,7 @@ export function Ruta({
         <Lesson
           key={leccion.key}
           pantalla
+          autoplay={reproducir === leccion.key}
           atras={current.course ? 'Volver' : 'Mi ruta'}
           enCurso={!!current.course}
           onAtras={() => {
