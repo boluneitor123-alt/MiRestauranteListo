@@ -12,7 +12,7 @@
 
 const LLAVE = 'mrl-musica';
 const PISTA = '/sonidos/ambiente.mp3';
-const VOLUMEN = 0.14;
+const VOLUMEN = 0.07;
 
 let pista: HTMLAudioElement | null = null;
 let instalada = false;
