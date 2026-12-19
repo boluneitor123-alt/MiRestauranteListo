@@ -1600,3 +1600,33 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .ob-hola[data-compacto='si'] { min-height: calc(70 * var(--u)); }
 .ob-hola[data-compacto='si'] b { font-size: calc(20 * var(--u)); }
 .ob-hola[data-compacto='si'] img { width: calc(76 * var(--u)); }
+
+/* ── Desbloquear con pago único (paywall), estilo de la app (18 dic 2026) ── */
+.pw { padding: 14px 18px 26px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; font-family: var(--font-body); color: #1a1815; }
+.pw-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pw-estado { padding: 6px 12px; border-radius: 99px; background: #FFE3A8; color: #8a5a00; font-size: 12px; font-weight: 900; }
+.pw-hero { position: relative; display: flex; align-items: center; gap: 8px; padding: 14px 0 0 16px; border-radius: 22px; border: 2px solid #F7D592; background: linear-gradient(160deg, #FFE7A8, #FFF4D6 60%); box-shadow: 0 4px 0 #F1D486; overflow: hidden; }
+.pw-hero-txt { flex: 1; min-width: 0; display: grid; gap: 3px; padding-bottom: 14px; }
+.pw-hero img { align-self: flex-end; width: 104px; height: auto; flex: none; }
+.pw-kicker { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: #8a5a00; }
+.pw-precio { font-family: var(--font-heading); font-size: 32px; font-weight: 900; letter-spacing: -.02em; line-height: 1.05; }
+.pw-meses { font-size: 13px; font-weight: 600; color: #5d564c; line-height: 1.35; }
+.pw-titulo { margin: 4px 0 0; font-family: var(--font-heading); font-size: 23px; font-weight: 900; letter-spacing: -.01em; }
+.pw-lista { display: grid; gap: 8px; }
+.pw-item { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; border-radius: 16px; border: 2px solid #BFE8CC; background: #F1FAF4; box-shadow: 0 3px 0 #BFE8CC; }
+.pw-check { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #3CC46B; color: #fff; }
+.pw-item div { display: grid; gap: 2px; min-width: 0; }
+.pw-item b { font-size: 15px; font-weight: 800; }
+.pw-item span { font-size: 13px; line-height: 1.4; color: #4b5563; }
+.pw-metodos { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: 16px; border: 2px solid #EADFCB; background: #fff; }
+.pw-logo { display: grid; place-items: center; flex: none; width: 50px; height: 34px; border-radius: 9px; font-family: var(--font-heading); font-weight: 900; font-size: 13.5px; }
+.pw-logo-tarjeta { background: #E6EEFF; color: #2B59C3; }
+.pw-logo-oxxo { background: #E3001B; color: #FFC20E; box-shadow: inset 0 -4px 0 #FFC20E; }
+.pw-logo-mp { background: #00B1EA; color: #fff; }
+.pw-metodos-txt { flex: 1; min-width: 140px; font-size: 13.5px; font-weight: 700; color: #4b463f; }
+.pw-nota { margin: 0; padding: 10px 12px; border-radius: 12px; background: #EAF7EE; color: #1E6B3A; font-size: 12.5px; line-height: 1.45; font-weight: 600; }
+.pw-ya { display: grid; gap: 4px; padding: 14px; border-radius: 20px; border: 2px solid #EADFCB; background: #fff; box-shadow: 0 3px 0 #EADFCB; }
+.pw-ya b { font-family: var(--font-heading); font-size: 17px; font-weight: 900; }
+.pw-ya span { font-size: 13px; line-height: 1.45; color: #6b645a; }
+.pw-ya .ob-secundario { margin-top: 8px; }
+.pw-seguir { min-height: 44px; border: none; background: none; color: #6b645a; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }

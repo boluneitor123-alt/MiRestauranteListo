@@ -1,25 +1,32 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Clock, WifiOff } from 'lucide-react';
+import { Check, CreditCard, WifiOff } from 'lucide-react';
+import { ROUTE_MODULES } from '@/content/route';
 import { money } from '@/domain/format';
 import { etiquetaDeAcceso } from '@/domain/access';
 import { nivelDeAcceso } from '@/domain/entitlement';
 import { LICENSE_DEFAULTS } from '@/domain/license';
 import type { Entitlement } from '@/state/store';
-import { Button, Card, H, Muted, RADIUS, Row, text } from '@/components/ui';
+import { Button, H, Muted } from '@/components/ui';
 
-const BENEFITS = [
-  'Tu ruta completa: 14 módulos y 90 tareas en orden',
-  'Pon precio a todos tus platillos, con bases, salsas y merma',
-  'Mi Menú con food cost ponderado y clasificación',
-  'Presupuesto de apertura con subconceptos',
-  'Punto de equilibrio con tu meta de ganancia',
-  'Recursos descargables y documentos imprimibles',
-  'Actualizaciones de las herramientas de apertura incluidas',
+/** Lo que trae la ruta, contado del contenido (nada escrito a mano). */
+const RUTA = ROUTE_MODULES.filter((m) => !m.course);
+const LECCIONES = RUTA.reduce((n, m) => n + m.tasks.length, 0);
+const CERTIFICACIONES = ROUTE_MODULES.filter((m) => m.course).length;
+
+const BENEFITS: ReadonlyArray<[string, string]> = [
+  [`Tu ruta completa`, `${LECCIONES} lecciones en ${RUTA.length} módulos, con video, de la idea a tu primer mes.`],
+  [`${CERTIFICACIONES} certificaciones`, 'Meta Ads, Google Maps, delivery, contratar, permisos y más, con su certificado.'],
+  ['Mis números', 'Presupuesto, gastos fijos, precio de tus platillos y punto de equilibrio.'],
+  ['Tu documento para socios', 'Todo lo que escribes, listo para presentar en PDF.'],
 ];
 
-/** Paywall (README § 1.12). No hay códigos: el acceso va con la cuenta. */
+/**
+ * Desbloquear con pago único (rediseño 18 dic 2026, estilo de la app): el
+ * precio sale del panel; el cobro vive en /pago con tarjeta, OXXO o Mercado Pago.
+ * No hay códigos: el acceso va con la cuenta.
+ */
 export function Paywall({
   entitlement,
   onClose,
@@ -32,8 +39,17 @@ export function Paywall({
   onCheckout: () => void;
 }) {
   const [claiming, setClaiming] = useState(false);
+  const [conMP, setConMP] = useState(false);
   const price = entitlement?.price ?? LICENSE_DEFAULTS.price;
   const installment = Math.round(price / LICENSE_DEFAULTS.installmentCount);
+  const garantia = entitlement?.warrantyDays ?? LICENSE_DEFAULTS.warrantyDays;
+
+  useEffect(() => {
+    fetch('/api/pago/mercadopago')
+      .then((r) => r.json())
+      .then((r) => setConMP(!!r.disponible))
+      .catch(() => setConMP(false));
+  }, []);
 
   const claim = async () => {
     setClaiming(true);
@@ -42,105 +58,69 @@ export function Paywall({
   };
 
   return (
-    <div className="mrl-measure" style={{ padding: '24px 22px 40px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <span
-          style={{
-            padding: '6px 12px',
-            borderRadius: RADIUS.pill,
-            background: 'var(--color-accent-100)',
-            color: 'var(--color-accent-800)',
-            fontSize: 11.5,
-            fontWeight: 800,
-          }}
-        >
-          {etiquetaDeAcceso(nivelDeAcceso(entitlement), entitlement?.trial.label)}
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar"
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: RADIUS.pill,
-            border: 'none',
-            background: 'var(--color-neutral-200)',
-            cursor: 'pointer',
-            fontSize: 17,
-            color: 'var(--color-text)',
-          }}
-        >
+    <div className="mrl-measure pw">
+      <div className="pw-top">
+        <span className="pw-estado">{etiquetaDeAcceso(nivelDeAcceso(entitlement), entitlement?.trial.label)}</span>
+        <button type="button" className="ob-atras" onClick={onClose} aria-label="Cerrar">
           ×
         </button>
-      </Row>
-
-      <H size={30}>Desbloquea MiRestauranteListo con un solo pago.</H>
-
-      <div>
-        <H size={40}>{money(price)} MXN</H>
-        <Muted size={13}>
-          o {LICENSE_DEFAULTS.installmentCount} pagos de {money(installment)} sin intereses
-        </Muted>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
-        {BENEFITS.map((benefit) => (
-          <Row key={benefit} gap={10} align="flex-start">
-            <span
-              style={{
-                width: 22,
-                height: 22,
-                borderRadius: RADIUS.pill,
-                background: 'var(--color-accent-2-100)',
-                display: 'grid',
-                placeItems: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <Check size={13} strokeWidth={3} color="var(--color-accent-2-600)" />
+      <div className="pw-hero">
+        <div className="pw-hero-txt">
+          <span className="pw-kicker">Pago único · acceso de por vida</span>
+          <b className="pw-precio">{money(price)} MXN</b>
+          <span className="pw-meses">
+            o {LICENSE_DEFAULTS.installmentCount} meses de {money(installment)} sin intereses con tarjeta
+          </span>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/inicio/guia-pulgar.webp" alt="" />
+      </div>
+
+      <h1 className="pw-titulo">Desbloquea todo tu curso</h1>
+
+      <div className="pw-lista">
+        {BENEFITS.map(([t, d]) => (
+          <div key={t} className="pw-item">
+            <span className="pw-check" aria-hidden>
+              <Check size={15} strokeWidth={3.4} />
             </span>
-            <span style={{ fontSize: 14, lineHeight: 1.4 }}>{benefit}</span>
-          </Row>
+            <div>
+              <b>{t}</b>
+              <span>{d}</span>
+            </div>
+          </div>
         ))}
       </div>
 
-      <Button onClick={onCheckout}>Pagar una sola vez</Button>
+      <div className="pw-metodos" aria-label="Formas de pago">
+        <span className="pw-logo pw-logo-tarjeta" aria-hidden>
+          <CreditCard size={20} strokeWidth={2.4} />
+        </span>
+        <span className="pw-logo pw-logo-oxxo">OXXO</span>
+        {conMP ? <span className="pw-logo pw-logo-mp">MP</span> : null}
+        <span className="pw-metodos-txt">Tarjeta, efectivo en OXXO{conMP ? ' o Mercado Pago' : ''}</span>
+      </div>
 
-      <Muted size={12.5} style={{ textAlign: 'center' }}>
-        Garantía de {entitlement?.warrantyDays ?? LICENSE_DEFAULTS.warrantyDays} días: si no te sirve, te devolvemos
-        todo.
-      </Muted>
+      <button type="button" className="ob-continuar" onClick={onCheckout}>
+        Pagar una sola vez
+      </button>
 
-      <Card style={{ background: 'var(--color-neutral-200)' }}>
-        <H size={16}>Se desbloquea al confirmarse el pago</H>
-        <Muted size={12.5} style={{ marginTop: 4 }}>
-          No tienes que escribir ningún código: en cuanto el pago se confirma, tu cuenta queda desbloqueada en todos tus equipos.
-        </Muted>
-        <div style={{ marginTop: 12 }}>
-          <Button variant="secondary" height={46} disabled={claiming} onClick={claim}>
-            {claiming ? 'Buscando tu pago…' : 'Ya pagué, desbloquear ahora'}
-          </Button>
-        </div>
-      </Card>
+      <p className="pw-nota">
+        Garantía de {garantia} días pagando con tarjeta: si no te sirve, te devolvemos todo. En OXXO tu acceso se activa cuando
+        cae tu pago y no tiene reembolso.
+      </p>
 
-      <Muted size={12} style={{ textAlign: 'center' }}>
-        Estado: {entitlement?.licensed ? 'acceso activado' : etiquetaDeAcceso(nivelDeAcceso(entitlement), entitlement?.trial.label)}
-      </Muted>
+      <div className="pw-ya">
+        <b>¿Ya pagaste?</b>
+        <span>No hay códigos: en cuanto se confirma tu pago, tu cuenta se desbloquea en todos tus equipos.</span>
+        <button type="button" className="ob-secundario" disabled={claiming} onClick={claim}>
+          {claiming ? 'Buscando tu pago…' : 'Ya pagué, desbloquear ahora'}
+        </button>
+      </div>
 
-      <button
-        type="button"
-        onClick={onClose}
-        style={{
-          border: 'none',
-          background: 'transparent',
-          color: text(50),
-          fontSize: 13,
-          fontWeight: 700,
-          cursor: 'pointer',
-          fontFamily: 'var(--font-body)',
-        }}
-      >
+      <button type="button" className="pw-seguir" onClick={onClose}>
         Seguir en versión de prueba
       </button>
     </div>
