@@ -104,6 +104,7 @@ const TERMINOS: LegalSection[] = [
       `Si pagas y el producto no te sirve, puedes pedir tu reembolso completo dentro de los ${GARANTIA} días naturales siguientes a la fecha del pago.`,
       `Para solicitarlo, escribe a ${CORREO} desde el correo con el que compraste. No necesitas dar explicaciones.`,
       'El reembolso se hace por la misma vía del pago. El tiempo en que aparece en tu estado de cuenta depende de tu banco, normalmente entre 5 y 10 días hábiles. Al reembolsarte, tu acceso al contenido de pago termina.',
+      'La garantía aplica a pagos con tarjeta (con Stripe o Mercado Pago). Los pagos en efectivo en OXXO no tienen reembolso; con OXXO, tu acceso se activa cuando se confirma tu pago en tienda.',
     ],
   },
   {

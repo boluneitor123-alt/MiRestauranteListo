@@ -58,6 +58,7 @@ export async function POST(request: Request) {
       userId: user?.id,
       email: email && correoValido(email) ? email : undefined,
       maxDevices: settings.maxDevices,
+      metodo: body.metodo === 'oxxo' ? 'oxxo' : body.metodo === 'tarjeta' ? 'tarjeta' : undefined,
       // Atribución de Meta. Las cookies las manda el navegador; la IP y el
       // agente los lee el servidor de la petición, que es donde son de fiar.
       fbp: str(body.fbp),

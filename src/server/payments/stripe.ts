@@ -52,6 +52,8 @@ export interface IntentInput {
   email?: string;
   userId?: string;
   maxDevices?: number;
+  /** Cómo eligió pagar: con tarjeta o con ficha de OXXO. Sin él, Stripe decide. */
+  metodo?: 'tarjeta' | 'oxxo';
   /**
    * Atribución de Meta. Viaja en el `metadata` porque al webhook lo llaman los
    * servidores de Stripe: ahí no hay cookies, ni IP del cliente, ni URL. Sin
@@ -96,10 +98,18 @@ export async function createPaymentIntent(input: IntentInput): Promise<IntentRes
   const intent = await stripe.paymentIntents.create({
     amount: Math.round(input.price * 100),
     currency: CURRENCY,
-    automatic_payment_methods: { enabled: true },
-    payment_method_options: {
-      card: { installments: { enabled: true } },
-    },
+    // La persona elige en la pantalla; cada método abre su propio cobro.
+    ...(input.metodo
+      ? { payment_method_types: [input.metodo === 'oxxo' ? 'oxxo' : 'card'] }
+      : { automatic_payment_methods: { enabled: true } }),
+    payment_method_options:
+      input.metodo === 'oxxo'
+        ? // La ficha de OXXO vale 3 días; el acceso se emite hasta que cae el
+          // pago (payment_intent.succeeded), nunca al generar la ficha.
+          { oxxo: { expires_after_days: 3 } }
+        : input.metodo === 'tarjeta'
+          ? { card: { installments: { enabled: true } } }
+          : { card: { installments: { enabled: true } }, oxxo: { expires_after_days: 3 } },
     description: productDescription(input.maxDevices),
     statement_descriptor_suffix: 'MRL',
     receipt_email: input.email,

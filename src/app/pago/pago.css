@@ -297,3 +297,23 @@ a.pg-pay {
   }
 }
 
+
+/* Ficha de OXXO */
+.pg-oxxo-logo { display: inline-grid; place-items: center; min-width: 96px; height: 52px; padding: 0 14px; border-radius: 12px; background: #E3001B; color: #FFC20E; font-family: var(--disp); font-weight: 900; font-size: 24px; letter-spacing: .02em; box-shadow: inset 0 -6px 0 #FFC20E; }
+
+/* Elige cómo pagar (rediseño 18 dic 2026: tarjetas grandes estilo app) */
+.pg-metodos { margin-top: 10px; display: grid; gap: 10px; }
+.pg-metodo { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; border-radius: 16px; border: 2px solid #EADFCB; background: #fff; box-shadow: 0 3px 0 #EADFCB; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.pg-metodo[data-on='si'] { border-color: #F5A623; background: #FFF6E3; box-shadow: 0 3px 0 #E59A12; }
+.pg-metodo:active { translate: 0 2px; box-shadow: none; }
+.pg-metodo-logo { display: grid; place-items: center; flex: none; width: 52px; height: 36px; border-radius: 9px; font-family: var(--disp); font-weight: 900; font-size: 14px; letter-spacing: .02em; }
+.pg-logo-tarjeta { background: #E6EEFF; color: #2B59C3; }
+.pg-logo-oxxo { background: #E3001B; color: #FFC20E; box-shadow: inset 0 -4px 0 #FFC20E; }
+.pg-logo-mp { background: #00B1EA; color: #fff; }
+.pg-metodo-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pg-metodo-txt b { font-size: 15.5px; font-weight: 800; }
+.pg-metodo-txt span { font-size: 13px; line-height: 1.35; color: var(--ink-3); }
+.pg-metodo-radio { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #C9BFAE; background: #fff; }
+.pg-metodo[data-on='si'] .pg-metodo-radio { border-color: #F5A623; box-shadow: inset 0 0 0 4px #fff; background: #F5A623; }
+.pg-metodo-nota { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #EAF7EE; color: #1E6B3A; font-size: 13px; line-height: 1.45; font-weight: 600; }
+.pg-pay-mp { background: #00B1EA !important; }

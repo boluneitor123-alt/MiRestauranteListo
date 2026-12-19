@@ -103,11 +103,8 @@ export function App() {
   useEffect(() => {
     if (reproducir && openTaskKey !== reproducir) setReproducir(null);
   }, [openTaskKey, reproducir]);
-  /**
-   * La hoja de instalación se MARCA al terminar de crear la cuenta pero se
-   * MUESTRA cuando el usuario llega al tablero, no en medio del onboarding.
-   */
-  const [installPending, setInstallPending] = useState(false);
+  /** La hoja de instalación: sale sola cuando ya lleva 3 lecciones; «Ahora no» la cierra. */
+  const [instalarAbierta, setInstalarAbierta] = useState(true);
   const [numbersView, setNumbersView] = useState<NumbersView>('home');
   const [subScreen, setSubScreen] = useState<SubScreen | null>(null);
   const [dishId, setDishId] = useState<string | null>(null);
@@ -128,6 +125,8 @@ export function App() {
       window.removeEventListener('orientationchange', update);
     };
   }, []);
+
+  const leccionesHechas = Object.values(state.done).filter(Boolean).length;
 
   /**
    * Al completar una tarea hay celebración: confeti, el salto de porcentaje y
@@ -243,8 +242,6 @@ export function App() {
     if (Object.keys(state.answers).length < ONBOARDING_QUESTIONS.length) {
       setObStep(0);
       setScreen('onboarding');
-      // Cuenta nueva: la hoja de instalación sale al llegar al tablero.
-      setInstallPending(true);
     }
   }, [authReady, user, state.answers]);
 
@@ -949,8 +946,8 @@ export function App() {
         </div>
       ) : null}
 
-      {screen === 'app' && shouldShowInstallSheet(platform, installPending) ? (
-        <InstallSheet platform={platform} onClose={() => setInstallPending(false)} onFlash={flash} />
+      {screen === 'app' && !recorrido && !openTaskKey && instalarAbierta && shouldShowInstallSheet(platform, leccionesHechas) ? (
+        <InstallSheet platform={platform} onClose={() => setInstalarAbierta(false)} onFlash={flash} />
       ) : null}
 
       {recorrido && screen === 'app' ? (

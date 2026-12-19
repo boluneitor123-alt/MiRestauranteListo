@@ -4,12 +4,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { GUARANTEE_LINE, GUARANTEE_SHORT, LAUNCH } from '@/content/landing';
-import { AVISO_DE_ESTADO, estadoDeCobro, FUENTE_ELEMENTS, TEMA_ELEMENTS, type EstadoDeCobro } from '@/domain/pago';
+import { AVISO_DE_ESTADO, estadoDeCobro, FUENTE_ELEMENTS, TEMA_ELEMENTS, type EstadoDeCobro, type FichaOxxo } from '@/domain/pago';
 import { money } from '@/domain/format';
 import { getDeviceId } from '@/lib/device';
 import { Arrow, Check, Ico } from '@/components/landing/pieces';
 import { FormaDePago } from './FormaDePago';
 import { EVENTOS, datosDeAtribucion, medir } from '@/content/medicion';
+import { ROUTE_MODULES } from '@/content/route';
+
+/** Cuántas lecciones trae la ruta, contadas del contenido (sin escribirlas a mano). */
+const LECCIONES_DE_RUTA = ROUTE_MODULES.filter((m) => !m.course).reduce((n, m) => n + m.tasks.length, 0);
+const CERTIFICACIONES = ROUTE_MODULES.filter((m) => m.course).length;
+
+/** Cómo eligió pagar. */
+type Metodo = 'tarjeta' | 'oxxo' | 'mp';
 
 /**
  * Pantalla de pago (`PagoMRL.dc.html` de la entrega v2).
@@ -22,7 +30,7 @@ import { EVENTOS, datosDeAtribucion, medir } from '@/content/medicion';
  */
 
 const INCLUYE: ReadonlyArray<[string, string, string, string]> = [
-  ['Las 90 lecciones interactivas', 'Paso a paso, desde la idea hasta la apertura.', 'route', 'sage'],
+  [`Las ${LECCIONES_DE_RUTA} lecciones de tu ruta`, `Paso a paso, de la idea a la apertura, y ${CERTIFICACIONES} certificaciones.`, 'route', 'sage'],
   ['Calculadoras y herramientas', 'Números reales para tomar decisiones reales.', 'calc', 'amber'],
   ['Plantillas y checklists', 'Listas para usar en tu restaurante.', 'permit', 'rose'],
   ['Actualizaciones de por vida', 'Nuevos contenidos sin costo adicional.', 'cloud', 'sky'],
@@ -59,6 +67,74 @@ export function Pago() {
   const [precio, setPrecio] = useState(LAUNCH.price);
   const [aviso, setAviso] = useState('');
   const [estadoFinal, setEstadoFinal] = useState<EstadoDeCobro>('listo');
+  const [ficha, setFicha] = useState<FichaOxxo | null>(null);
+  const [metodo, setMetodo] = useState<Metodo>('tarjeta');
+  const [mpDisponible, setMpDisponible] = useState(false);
+  const [mpAbriendo, setMpAbriendo] = useState(false);
+
+  /** Abre (o vuelve a abrir) el cobro de Stripe para tarjeta u OXXO. */
+  const abrirCobro = useCallback(async (m: 'tarjeta' | 'oxxo') => {
+    setFase('abriendo');
+    try {
+      const respuesta = await fetch('/api/pago/intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceId: getDeviceId(), metodo: m, ...datosDeAtribucion() }),
+      });
+      const datos = await respuesta.json();
+      if (!datos.ok) {
+        setFase('sin-cobro');
+        setAviso(
+          m === 'oxxo'
+            ? 'El pago en OXXO todavía no está disponible. Paga con tarjeta o escríbenos.'
+            : (datos.message ?? 'El cobro todavía no está disponible. Escríbenos y lo resolvemos.'),
+        );
+        return null;
+      }
+      setPrecio(datos.price);
+      setCobro({
+        clientSecret: datos.clientSecret,
+        intentId: datos.intentId,
+        publishableKey: datos.publishableKey,
+        price: datos.price,
+        email: datos.email ?? '',
+      });
+      setAviso('');
+      setFase('cobrando');
+      return datos;
+    } catch {
+      setFase('sin-cobro');
+      setAviso('Necesitas conexión para pagar. Revisa tu internet y recarga la página.');
+      return null;
+    }
+  }, []);
+
+  /** Cambia de método: tarjeta y OXXO abren su propio cobro; Mercado Pago va con su botón. */
+  const elegir = (m: Metodo) => {
+    if (m === metodo) return;
+    setMetodo(m);
+    if (m !== 'mp') void abrirCobro(m);
+  };
+
+  /** Mercado Pago: se abre su página de pago con el precio del panel. */
+  const pagarConMP = async () => {
+    setMpAbriendo(true);
+    try {
+      const r = await fetch('/api/pago/mercadopago', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceId: getDeviceId() }),
+      }).then((x) => x.json());
+      if (r.ok && r.url) {
+        window.location.href = r.url;
+        return;
+      }
+      setAviso(r.message ?? 'No pudimos abrir Mercado Pago. Inténtalo otra vez.');
+    } catch {
+      setAviso('Necesitas conexión para pagar. Revisa tu internet e inténtalo otra vez.');
+    }
+    setMpAbriendo(false);
+  };
   const abierto = useRef(false);
 
   /* Abrir el cobro, o retomar el que volvió del banco. */
@@ -76,6 +152,21 @@ export function Pago() {
 
     const params = new URLSearchParams(window.location.search);
     const secretoDeVuelta = params.get('payment_intent_client_secret');
+
+    // ¿Mercado Pago está conectado? Si no, su opción no se enseña.
+    fetch('/api/pago/mercadopago')
+      .then((r) => r.json())
+      .then((r) => setMpDisponible(!!r.disponible))
+      .catch(() => setMpDisponible(false));
+
+    // Volvió de Mercado Pago. El acceso lo emite el webhook cuando el pago queda aprobado.
+    const vueltaMP = params.get('mp');
+    if (vueltaMP === 'listo' || vueltaMP === 'pendiente') {
+      setEstadoFinal(vueltaMP === 'listo' ? 'confirmando' : 'oxxo');
+      setFase('listo');
+      return;
+    }
+    if (vueltaMP === 'fallo') setAviso('El pago en Mercado Pago no se completó y no se hizo ningún cargo. Prueba otra vez.');
 
     const abrir = async () => {
       try {
@@ -101,36 +192,17 @@ export function Pago() {
           setAviso(AVISO_DE_ESTADO[estado]);
         }
 
-        const respuesta = await fetch('/api/pago/intent', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ deviceId: getDeviceId(), ...datosDeAtribucion() }),
-        });
-        const datos = await respuesta.json();
-
-        if (!datos.ok) {
-          setFase('sin-cobro');
-          setAviso(datos.message ?? 'El cobro todavía no está disponible. Escríbenos y lo resolvemos.');
-          return;
+        const datos = await abrirCobro('tarjeta');
+        if (datos) {
+          medir(EVENTOS.initiateCheckout, {
+            // El monto sale de lo que fijó el servidor, nunca de una constante.
+            value: datos.price,
+            currency: 'MXN',
+            content_name: 'MiRestauranteListo · Acceso de por vida',
+            content_ids: ['mrl-lifetime'],
+            content_type: 'product',
+          });
         }
-
-        setPrecio(datos.price);
-        medir(EVENTOS.initiateCheckout, {
-          // El monto sale de lo que fijó el servidor, nunca de una constante.
-          value: datos.price,
-          currency: 'MXN',
-          content_name: 'MiRestauranteListo · Acceso de por vida',
-          content_ids: ['mrl-lifetime'],
-          content_type: 'product',
-        });
-        setCobro({
-          clientSecret: datos.clientSecret,
-          intentId: datos.intentId,
-          publishableKey: datos.publishableKey,
-          price: datos.price,
-          email: datos.email ?? '',
-        });
-        setFase('cobrando');
       } catch {
         setFase('sin-cobro');
         setAviso('Necesitas conexión para pagar. Revisa tu internet y recarga la página.');
@@ -151,8 +223,9 @@ export function Pago() {
     en liquidar. La pantalla no espera al webhook para moverse; el webhook
     emite la licencia por su lado.
   */
-  const listo = useCallback((estado: EstadoDeCobro) => {
+  const listo = useCallback((estado: EstadoDeCobro, fichaDeOxxo?: FichaOxxo) => {
     setEstadoFinal(estado);
+    setFicha(fichaDeOxxo ?? null);
     setFase('listo');
   }, []);
 
@@ -260,7 +333,7 @@ export function Pago() {
           {/* ── El pedido y el cobro ── */}
           <div className="pg-card pg-right">
             {fase === 'listo' ? (
-              <Exito estado={estadoFinal} precio={precio} />
+              <Exito estado={estadoFinal} precio={precio} ficha={ficha} />
             ) : (
               <>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 11, flexWrap: 'wrap' }}>
@@ -318,8 +391,26 @@ export function Pago() {
                   </div>
                 ) : null}
 
-                {fase === 'cobrando' && cobro && stripePromise && opciones ? (
-                  <Elements stripe={stripePromise} options={opciones}>
+                <MetodosDePago metodo={metodo} onElegir={elegir} conMP={mpDisponible} />
+
+                {metodo === 'mp' ? (
+                  <button type="button" className="pg-pay pg-pay-mp" style={{ marginTop: 18 }} disabled={mpAbriendo} onClick={pagarConMP}>
+                    {mpAbriendo ? (
+                      <>
+                        <span className="pg-giro" aria-hidden />
+                        Abriendo Mercado Pago…
+                      </>
+                    ) : (
+                      <>
+                        {`Pagar ${money(precio)} MXN con Mercado Pago`}
+                        <Arrow />
+                      </>
+                    )}
+                  </button>
+                ) : null}
+
+                {metodo !== 'mp' && fase === 'cobrando' && cobro && stripePromise && opciones ? (
+                  <Elements key={cobro.clientSecret} stripe={stripePromise} options={opciones}>
                     <FormaDePago
                       intentId={cobro.intentId}
                       precio={cobro.price}
@@ -329,9 +420,9 @@ export function Pago() {
                   </Elements>
                 ) : null}
 
-                {fase === 'abriendo' ? <Abriendo /> : null}
+                {metodo !== 'mp' && fase === 'abriendo' ? <Abriendo /> : null}
 
-                {fase === 'sin-cobro' ? (
+                {metodo !== 'mp' && fase === 'sin-cobro' ? (
                   <a
                     href="mailto:hola@mirestaurantelisto.com"
                     className="pg-pay"
@@ -517,7 +608,8 @@ function Abriendo() {
  * La licencia la emite el webhook al confirmar Stripe el cobro, así que aquí no
  * se promete nada que dependa del navegador: se dice qué pasó y a dónde entrar.
  */
-function Exito({ estado, precio }: { estado: EstadoDeCobro; precio: number }) {
+function Exito({ estado, precio, ficha }: { estado: EstadoDeCobro; precio: number; ficha?: FichaOxxo | null }) {
+  if (estado === 'oxxo') return <FichaDeOxxo precio={precio} ficha={ficha ?? null} />;
   const confirmando = estado === 'confirmando';
   return (
     <div style={{ textAlign: 'center', padding: '10px 0 4px' }} aria-live="polite">
@@ -553,6 +645,84 @@ function Exito({ estado, precio }: { estado: EstadoDeCobro; precio: number }) {
 
       <p style={{ marginTop: 12, fontSize: 13, lineHeight: 1.55, color: 'var(--ink-3)' }}>
         Si algo no se abre, escríbenos a hola@mirestaurantelisto.com y lo resolvemos.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Pagó con OXXO: la ficha ya existe pero el dinero todavía no. El acceso lo
+ * emite el webhook cuando Stripe confirma que cayó el pago en la tienda.
+ */
+function FichaDeOxxo({ precio, ficha }: { precio: number; ficha: FichaOxxo | null }) {
+  const vence = ficha?.vence
+    ? new Date(ficha.vence * 1000).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })
+    : '';
+  return (
+    <div style={{ textAlign: 'center', padding: '10px 0 4px' }} aria-live="polite">
+      <span className="pg-oxxo-logo" aria-hidden>OXXO</span>
+      <h2 style={{ marginTop: 16, fontFamily: 'var(--disp)', fontSize: 26, fontWeight: 900, letterSpacing: '-.02em' }}>
+        Tu ficha de OXXO está lista
+      </h2>
+      <p style={{ marginTop: 10, fontSize: 15, lineHeight: 1.6, color: 'var(--ink-2)' }}>
+        Paga {money(precio)} MXN en cualquier OXXO{vence ? ` antes del ${vence}` : ''}. {AVISO_DE_ESTADO.oxxo}
+      </p>
+      {ficha ? (
+        <a href={ficha.url} target="_blank" rel="noopener noreferrer" className="pg-pay" style={{ marginTop: 20, textDecoration: 'none' }}>
+          Ver mi ficha para pagar
+          <Arrow />
+        </a>
+      ) : (
+        <a href="/app" className="pg-pay" style={{ marginTop: 20, textDecoration: 'none' }}>
+          Seguir con mi prueba
+          <Arrow />
+        </a>
+      )}
+      <p style={{ marginTop: 12, fontSize: 13, lineHeight: 1.55, color: 'var(--ink-3)' }}>
+        La ficha también te llega a tu correo. Mientras tanto puedes seguir usando tu prueba. Los pagos en OXXO no tienen reembolso.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * «Elige cómo pagar»: tarjeta y OXXO cobran con Stripe dentro de esta página;
+ * Mercado Pago abre su propia página. Las tarjetas grandes son del rediseño de
+ * la app (18 dic 2026).
+ */
+function MetodosDePago({ metodo, onElegir, conMP }: { metodo: Metodo; onElegir: (m: Metodo) => void; conMP: boolean }) {
+  const opciones: ReadonlyArray<[Metodo, string, string]> = [
+    ['tarjeta', 'Tarjeta', 'Débito o crédito · meses sin intereses'],
+    ['oxxo', 'Efectivo en OXXO', 'Tu acceso se activa cuando cae tu pago'],
+    ...(conMP ? [['mp', 'Mercado Pago', 'Tarjeta, saldo o efectivo en OXXO'] as [Metodo, string, string]] : []),
+  ];
+  return (
+    <div style={{ marginTop: 22 }}>
+      <div style={{ fontFamily: 'var(--disp)', fontSize: 17, fontWeight: 800, letterSpacing: '-.01em' }}>Elige cómo pagar</div>
+      <div role="radiogroup" aria-label="Cómo pagar" className="pg-metodos">
+        {opciones.map(([id, titulo, nota]) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={metodo === id}
+            className="pg-metodo"
+            data-on={metodo === id ? 'si' : undefined}
+            onClick={() => onElegir(id)}
+          >
+            <span className={`pg-metodo-logo pg-logo-${id}`} aria-hidden>
+              {id === 'tarjeta' ? <Ico name="card" size={22} width={2.2} /> : id === 'oxxo' ? 'OXXO' : 'MP'}
+            </span>
+            <span className="pg-metodo-txt">
+              <b>{titulo}</b>
+              <span>{nota}</span>
+            </span>
+            <span className="pg-metodo-radio" aria-hidden />
+          </button>
+        ))}
+      </div>
+      <p className="pg-metodo-nota">
+        Garantía de reembolso de {LAUNCH.warrantyDays} días pagando con tarjeta. Los pagos en efectivo en OXXO no tienen reembolso.
       </p>
     </div>
   );

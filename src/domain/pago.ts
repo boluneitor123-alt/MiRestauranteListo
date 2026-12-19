@@ -76,7 +76,25 @@ export function parametrosDeConfirmacion(email: string, origen: string) {
 }
 
 /** Los estados en los que puede quedar un cobro al volver del banco. */
-export type EstadoDeCobro = 'listo' | 'confirmando' | 'reintentar' | 'pendiente';
+export type EstadoDeCobro = 'listo' | 'confirmando' | 'reintentar' | 'pendiente' | 'oxxo';
+
+/** La ficha de OXXO que Stripe genera: se paga en tienda y el acceso se activa hasta que cae el pago. */
+export interface FichaOxxo {
+  url: string;
+  /** Vence a esta hora (segundos Unix). */
+  vence: number;
+}
+
+/** Saca la ficha de OXXO de un cobro que la está esperando. */
+export function fichaOxxo(intent: { status?: string; next_action?: unknown } | undefined): FichaOxxo | null {
+  const accion = intent?.next_action as
+    | { type?: string; oxxo_display_details?: { hosted_voucher_url?: string | null; expires_after?: number | null } }
+    | undefined;
+  if (intent?.status !== 'requires_action' || accion?.type !== 'oxxo_display_details') return null;
+  const d = accion.oxxo_display_details;
+  if (!d?.hosted_voucher_url) return null;
+  return { url: d.hosted_voucher_url, vence: d.expires_after ?? 0 };
+}
 
 export function estadoDeCobro(status: string | undefined): EstadoDeCobro {
   if (status === 'succeeded') return 'listo';
@@ -90,6 +108,7 @@ export const AVISO_DE_ESTADO: Record<EstadoDeCobro, string> = {
   confirmando: 'Tu banco está confirmando el pago. En cuanto termine se desbloquea tu acceso.',
   reintentar: 'El pago no se completó y no se hizo ningún cargo. Prueba otra vez o con otra tarjeta.',
   pendiente: 'El pago quedó a medias. Si ves el cargo en tu banco, escríbenos y lo activamos a mano.',
+  oxxo: 'Tu acceso se activa en cuanto cae tu pago en OXXO. Te avisamos a tu correo.',
 };
 
 /* ─────────────────────────  El aspecto de los campos  ────────────────────── */

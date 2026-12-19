@@ -81,8 +81,11 @@ function steps(platform: PlatformInfo): { n: string; t: string; d: string }[] {
  *   2. no vuelve si dijo "después, gracias"
  *   3. el botón nativo solo se muestra donde el navegador lo permite
  */
-export function shouldShowInstallSheet(platform: PlatformInfo, pending: boolean): boolean {
-  return pending && !platform.installed && !installDismissed();
+/** La hoja de instalar sale hasta que la persona ya hizo estas lecciones: antes estorba. */
+export const LECCIONES_PARA_INSTALAR = 3;
+
+export function shouldShowInstallSheet(platform: PlatformInfo, leccionesHechas: number): boolean {
+  return leccionesHechas >= LECCIONES_PARA_INSTALAR && !platform.installed && !installDismissed();
 }
 
 export function InstallSheet({

@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import type { EstadoDeCobro } from '@/domain/pago';
-import { FALLO_GENERICO, correoValido, errorDeCorreo, mensajeDeError, parametrosDeConfirmacion } from '@/domain/pago';
+import type { EstadoDeCobro, FichaOxxo } from '@/domain/pago';
+import { FALLO_GENERICO, correoValido, fichaOxxo, errorDeCorreo, mensajeDeError, parametrosDeConfirmacion } from '@/domain/pago';
 import { money } from '@/domain/format';
 import { getDeviceId } from '@/lib/device';
 import { Arrow, Ico } from '@/components/landing/pieces';
@@ -24,7 +24,7 @@ export function FormaDePago({
   intentId: string;
   precio: number;
   correoInicial: string;
-  onListo: (estado: EstadoDeCobro) => void;
+  onListo: (estado: EstadoDeCobro, ficha?: FichaOxxo) => void;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -83,6 +83,13 @@ export function FormaDePago({
       // webhook: el webhook emite la licencia del lado del servidor, y si se
       // usara para desbloquear la interfaz, un webhook lento o caído dejaría a
       // la persona mirando un botón que gira.
+      // OXXO: Stripe ya mostró la ficha; el acceso llega hasta que cae el pago.
+      const ficha = fichaOxxo(paymentIntent ?? undefined);
+      if (ficha) {
+        onListo('oxxo', ficha);
+        return;
+      }
+
       if (paymentIntent?.status === 'succeeded' || paymentIntent?.status === 'processing') {
         onListo(paymentIntent.status === 'succeeded' ? 'listo' : 'confirmando');
         return;

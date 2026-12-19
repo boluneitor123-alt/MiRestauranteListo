@@ -1,0 +1,46 @@
+import { getLicenseService } from '@/server/licensing';
+import { currentUser } from '@/server/auth';
+import { crearPreferencia, mercadoPagoConfigurado } from '@/server/payments/mercadopago';
+import { badRequest, json, readJson, str } from '@/server/http';
+import { correoValido } from '@/domain/pago';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+/**
+ * `POST /api/pago/mercadopago` — abre el cobro en Mercado Pago y devuelve la
+ * liga a su página. El precio sale del panel, nunca del navegador.
+ */
+export async function POST(request: Request) {
+  if (!mercadoPagoConfigurado()) {
+    return json({ ok: false, error: 'cobro-no-configurado', message: 'Mercado Pago todavía no está disponible.' }, 503);
+  }
+  const body = await readJson(request);
+  const deviceId = str(body.deviceId);
+  if (!deviceId) return badRequest('Falta el identificador del equipo.');
+
+  const settings = await (await getLicenseService()).settings();
+  const user = await currentUser(request);
+  const email = user?.email ?? str(body.email);
+  const origen = process.env.APP_URL?.replace(/\/$/, '') || new URL(request.url).origin;
+
+  try {
+    const pref = await crearPreferencia({
+      price: settings.price,
+      titulo: 'Curso MiRestauranteListo · Acceso de por vida',
+      email: email && correoValido(email) ? email : undefined,
+      deviceId,
+      userId: user?.id,
+      origen,
+    });
+    return json({ ok: true, url: pref.url, price: settings.price });
+  } catch (error) {
+    console.error('[pago] no se pudo abrir Mercado Pago', error);
+    return json({ ok: false, error: 'cobro-fallido', message: 'No pudimos abrir Mercado Pago. Inténtalo otra vez.' }, 502);
+  }
+}
+
+/** Para que la pantalla sepa si enseñar el botón. */
+export async function GET() {
+  return json({ ok: true, disponible: mercadoPagoConfigurado() });
+}
