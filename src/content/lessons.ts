@@ -571,6 +571,62 @@ export const LESSONS: Record<string, Lesson> = {
       "Sabes si estás arriba o abajo de tu punto de equilibrio"
     ]
   },
+  "Elige tu punto de venta": {
+    "m": 60,
+    "img": "Foto del punto donde piensas poner tu puesto, a la hora de venta",
+    "s": [
+      "Elige 3 puntos donde ya pasa tu cliente: salida de oficinas, escuelas, paradas, tianguis o plazas.",
+      "Párate en cada uno a la hora en que piensas vender y cuenta cuánta gente pasa en 15 minutos.",
+      "Revisa la competencia cercana, dónde te puedes estacionar o instalar, y si hay sombra y piso parejo."
+    ],
+    "e": "Escoger el punto porque está libre o cerca de tu casa. Si ahí no pasa tu cliente, el mejor taco no se vende.",
+    "d": [
+      "Contaste el paso de gente en 3 puntos",
+      "Elegiste un punto principal y uno de respaldo"
+    ]
+  },
+  "Tramita tu permiso de vía pública": {
+    "m": 45,
+    "img": "Foto de la ventanilla de tu municipio o del permiso en la mano",
+    "s": [
+      "Pregunta en el área de comercio o mercados de tu municipio qué permiso aplica: vía pública, tianguis o predio privado.",
+      "Junta lo que te pidan: identificación, comprobante de domicilio y la ubicación exacta del punto.",
+      "Si vas a un predio privado o una plaza, pide por escrito el acuerdo con el dueño y la cuota."
+    ],
+    "e": "Pagarle a alguien que \"te consigue el lugar\" sin papel de por medio. Si el municipio te retira, no tienes nada que mostrar.",
+    "d": [
+      "Sabes qué permiso aplica a tu punto",
+      "Tienes la lista de papeles o el acuerdo por escrito"
+    ]
+  },
+  "Arma tu puesto o food truck": {
+    "m": 60,
+    "img": "Foto o dibujo de tu puesto con sus medidas",
+    "s": [
+      "Mide el espacio que te permiten y dibuja tu puesto: zona de cocina, mostrador y almacenaje.",
+      "Elige materiales que se laven fácil, como acero inoxidable, y un techo o lona que te cubra del sol y la lluvia.",
+      "Cotiza con al menos 2 talleres y pide por escrito medidas, materiales y tiempo de entrega."
+    ],
+    "e": "Comprar el puesto antes de saber el permiso y las medidas del punto. Luego no cabe o no te lo dejan poner.",
+    "d": [
+      "Tienes el dibujo del puesto con medidas",
+      "Tienes 2 cotizaciones por escrito"
+    ]
+  },
+  "Asegura luz, agua y gas en tu punto": {
+    "m": 40,
+    "img": "Foto de tu tanque de gas, garrafón de agua y conexión de luz en el puesto",
+    "s": [
+      "Luz: acuerda una conexión con un local vecino o usa planta o batería; nunca te cuelgues de un poste.",
+      "Agua: lleva garrafones de agua limpia para cocinar y lavar, y una cubeta aparte para el agua sucia.",
+      "Gas: usa un tanque con regulador y manguera en buen estado, lejos del paso de la gente, y ten un extintor a la mano."
+    ],
+    "e": "Revisar el gas hasta que huele. Una fuga en la calle pone en riesgo a tus clientes y a ti.",
+    "d": [
+      "Sabes de dónde sale tu luz, agua y gas",
+      "Tienes extintor y regulador de gas en buen estado"
+    ]
+  },
   "Elige tus 10 platillos estrella": {
     "m": 30,
     "img": "Foto de tus 10 platillos estrella juntos",

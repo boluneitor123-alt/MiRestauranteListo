@@ -352,9 +352,14 @@ export function resumenDeAlcance(level: AccessLevel): string {
   if (level === 'licencia') return 'Tienes todo abierto, de por vida.';
 
   const primera = ETAPAS[0];
-  const tareas = primera.mods
-    .map((id) => ROUTE_MODULES.find((m) => m.id === id))
-    .reduce((suma, m) => suma + (m?.tasks.length ?? 0), 0);
+  // Las que ve un negocio: hay lecciones que sólo aplican a un formato (las del puesto
+  // en Local), así que se cuentan las que aplican a cada formato y se toma la mayor.
+  const mods = primera.mods.map((id) => ROUTE_MODULES.find((m) => m.id === id));
+  const tareas = Math.max(
+    ...['puesto', 'llevar', 'mesas', 'domicilio'].map((f) =>
+      mods.reduce((suma, m) => suma + (m?.tasks.filter((t) => !t.noAplica?.includes(f)).length ?? 0), 0),
+    ),
+  );
 
   if (level === 'bloqueado') {
     return `Todo lo que capturaste sigue aquí, completo y visible: las ${tareas} tareas de ${primera.name}, tus platillos y tus números. Desbloquea con el pago único para volver a editarlo.`;

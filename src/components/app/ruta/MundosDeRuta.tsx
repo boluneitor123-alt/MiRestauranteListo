@@ -33,7 +33,7 @@ const BANDAS: Array<[string, string]> = [
   ['#F08A3C', '#C2631C'],
 ];
 
-type EstadoNivel = 'hecho' | 'actual' | 'pausa' | 'pendiente' | 'na';
+type EstadoNivel = 'hecho' | 'actual' | 'pausa' | 'pendiente' | 'cerrada' | 'na';
 
 /**
  * Mi ruta por etapas, en abanico, sin scroll.
@@ -238,10 +238,14 @@ export function MundosDeRuta({
                 </button>
                 {abiertaEsta ? (
                   <div className="mu-abanico">
-                    <div className="mu-niveles" data-filas={mod.tasks.length > 3 ? 'dos' : 'una'}>
-                      {mod.tasks.map((t, ti) => {
-                        const e = mod.skipped ? 'na' : estadoDe(t);
-                        const visible = e === 'hecho' || e === 'actual' || e === 'pausa';
+                    <div className="mu-niveles" data-filas={mod.tasks.filter((t) => !t.fueraDeFormato).length > 3 ? 'dos' : 'una'}>
+                      {mod.tasks.filter((t) => !t.fueraDeFormato).map((t, ti) => {
+                        // Lo que no aplica a su formato no se enseña: no cuenta y no lo va a hacer.
+                        const base = mod.skipped ? 'na' : estadoDe(t);
+                        // Candado sólo donde de verdad no abre (prueba o licencia vencida); con el pago único no hay ninguno.
+                        const e: EstadoNivel = cerrado && base !== 'hecho' ? 'cerrada' : base;
+                        // El nombre se ve en todas las lecciones que sí puede abrir.
+                        const visible = e !== 'cerrada' && e !== 'na';
                         return (
                           <span
                             key={t.key}
@@ -267,8 +271,10 @@ export function MundosDeRuta({
                                 <Clock size={21} strokeWidth={3} aria-hidden />
                               ) : e === 'actual' ? (
                                 <Star size={22} fill="currentColor" strokeWidth={0} aria-hidden />
-                              ) : (
+                              ) : e === 'cerrada' ? (
                                 <Lock size={16} strokeWidth={3} aria-hidden />
+                              ) : (
+                                <b className="mu-nodo-n" aria-hidden>{ti + 1}</b>
                               )}
                             </button>
                             {e === 'actual' ? <span className="mu-aqui">Vas aquí</span> : null}

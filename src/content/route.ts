@@ -179,6 +179,50 @@ export const CATS: RouteModule[] = [
         "noAplica": [
           "puesto"
         ]
+      },
+      {
+        "t": "Elige tu punto de venta",
+        "h": "La esquina correcta vale más que el puesto.",
+        "why": "En un puesto la ubicación lo es todo: el cliente pasa por ahí o no te encuentra.",
+        "n": "Cuenta cuánta gente pasa por 3 puntos posibles a la hora en que piensas vender.",
+        "noAplica": [
+          "llevar",
+          "mesas",
+          "domicilio"
+        ]
+      },
+      {
+        "t": "Tramita tu permiso de vía pública",
+        "h": "Con tu municipio, antes de instalarte.",
+        "why": "Vender sin permiso en la calle te expone a que te retiren el puesto y pierdas la mercancía.",
+        "n": "Pregunta en tu municipio qué permiso necesitas para tu punto y qué papeles te piden.",
+        "noAplica": [
+          "llevar",
+          "mesas",
+          "domicilio"
+        ]
+      },
+      {
+        "t": "Arma tu puesto o food truck",
+        "h": "Medidas, mostrador y orden de trabajo.",
+        "why": "Un puesto bien armado te deja servir rápido en poco espacio y aguanta el uso diario.",
+        "n": "Dibuja tu puesto con medidas: dónde cocinas, dónde cobras y dónde guardas.",
+        "noAplica": [
+          "llevar",
+          "mesas",
+          "domicilio"
+        ]
+      },
+      {
+        "t": "Asegura luz, agua y gas en tu punto",
+        "h": "Sin esto no abres aunque tengas todo lo demás.",
+        "why": "Sin luz, agua limpia y gas seguro no puedes cocinar ni cumplir la higiene.",
+        "n": "Decide de dónde vas a sacar luz, agua y gas en tu punto y cuánto te cuesta al día.",
+        "noAplica": [
+          "llevar",
+          "mesas",
+          "domicilio"
+        ]
       }
     ]
   },

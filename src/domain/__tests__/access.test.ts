@@ -36,9 +36,14 @@ describe('la etapa de cada módulo sale de ETAPAS, no de una lista aparte', () =
     expect(CURSOS).toHaveLength(8);
   });
 
-  it('la etapa 1 son las 17 tareas de la estructura 2, contadas del código', () => {
-    const tareas = DEFINE.reduce((n, id) => n + (ROUTE_MODULES.find((m) => m.id === id)?.tasks.length ?? 0), 0);
-    expect(tareas).toBe(17);
+  it('la etapa 1 son 17 tareas para cualquier formato, contadas del código', () => {
+    for (const f of ['puesto', 'llevar', 'mesas', 'domicilio']) {
+      const tareas = DEFINE.reduce(
+        (n, id) => n + (ROUTE_MODULES.find((m) => m.id === id)?.tasks.filter((t) => !t.noAplica?.includes(f)).length ?? 0),
+        0,
+      );
+      expect(tareas).toBe(17);
+    }
   });
 });
 

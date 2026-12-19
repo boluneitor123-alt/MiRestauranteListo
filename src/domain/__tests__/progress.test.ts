@@ -38,9 +38,9 @@ const modules: RouteModule[] = [
 ];
 
 describe('contenido de Mi Ruta (README § 1.6)', () => {
-  it('trae 22 módulos y 177 tareas (13 lecciones nuevas en la ruta, 18 dic 2026)', () => {
+  it('trae 22 módulos y 181 tareas (17 lecciones nuevas en la ruta, 18 dic 2026)', () => {
     expect(ROUTE_MODULES).toHaveLength(22);
-    expect(TOTAL_ROUTE_TASKS).toBe(177);
+    expect(TOTAL_ROUTE_TASKS).toBe(181);
   });
 
   it('separa los 14 módulos de ruta de los 8 cursos extendidos', () => {
@@ -66,7 +66,7 @@ describe('contenido de Mi Ruta (README § 1.6)', () => {
     expect(porModulo).toEqual({
       concepto: 6,
       numeros: 5,
-      local: 6,
+      local: 10,
       permisos: 4,
       menu: 6,
       costeo: 4,
@@ -193,7 +193,7 @@ describe('avance del proyecto (README § 4 · "Avance del proyecto")', () => {
       });
     }
     const p = projectProgress({ modules: ROUTE_MODULES, done });
-    expect(p.total).toBe(71);
+    expect(p.total).toBe(75);
     expect(p.done).toBe(11);
     expect(p.pct).toBe(15);
     expect(p.level).toBe('Etapa de idea');
@@ -232,7 +232,7 @@ describe('los mini cursos no entran en el avance para abrir', () => {
   it('los dos conteos son disjuntos y juntos son el catálogo entero', () => {
     const p = projectProgress({ modules: ROUTE_MODULES, done: {} });
     const lecciones = ROUTE_MODULES.reduce((a, m) => a + m.tasks.length, 0);
-    expect(p.total).toBe(71);
+    expect(p.total).toBe(75);
     expect(p.cursos.total).toBe(106);
     expect(p.total + p.cursos.total).toBe(lecciones);
   });
@@ -240,7 +240,7 @@ describe('los mini cursos no entran en el avance para abrir', () => {
   it('omitir un módulo de la ruta lo saca del denominador, como siempre', () => {
     const p = projectProgress({ modules: ROUTE_MODULES, done: {}, skipped: { local: 'Ya tengo local' } });
     const local = ROUTE_MODULES.find((m) => m.id === 'local')!;
-    expect(p.total).toBe(71 - local.tasks.length);
+    expect(p.total).toBe(75 - local.tasks.length);
     expect(p.cursos.total).toBe(106);
   });
 });
