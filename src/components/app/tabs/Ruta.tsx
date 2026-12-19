@@ -3,7 +3,7 @@
 import { IMAGENES_LECCIONES } from '@/content/imagenesLecciones';
 import { useEffect, useRef, useState } from 'react';
 import { desbloquearAudio, sonar } from '@/lib/sonidos';
-import { ArrowLeft, Bike, Check, ChevronDown, ChevronRight, ClipboardList, Lock, Megaphone, Star } from 'lucide-react';
+import { ArrowLeft, Bike, Check, ChevronDown, ChevronRight, ClipboardList, Lock, Megaphone, Plus, Star } from 'lucide-react';
 import { ETAPAS, ROUTE_MODULES, SKIP_REASONS } from '@/content/route';
 import {
   projectProgress,
@@ -29,7 +29,7 @@ import { ListaModulos } from '../ruta/ListaModulos';
 import { ResumenDeAvance } from '../ruta/ResumenDeAvance';
 import { moduleIcon } from '../ruta/moduleIcons';
 import { Chrome } from '../inicio/Chrome';
-import { Escena, ColinasPie } from '../ruta/Escena';
+import { Escena } from '../ruta/Escena';
 import { Certificacion } from '../ruta/Certificacion';
 import type { Certificado } from '@/domain/projectState';
 
@@ -283,16 +283,25 @@ export function Ruta({
   const siguienteAqui = current.tasks.find((t) => !t.fueraDeFormato && !state.done[t.key])?.key;
 
   return (
-    <div className="mrl-measure v3-pantalla" data-sonidos style={{ padding: '0 20px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
-      <Escena
-        tipo="modulo"
-        moduloId={current.id}
-        atras={current.course ? 'Certificaciones' : 'Mi ruta'}
-        onAtras={() => {
-          onSelectModule(null);
-          onOpenTask(null);
-        }}
-      />
+    <div
+      className="mrl-measure v3-pantalla mp"
+      data-curso={current.course ? 'si' : undefined}
+      data-sonidos
+      style={{ padding: '10px 16px 22px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}
+    >
+      <div>
+        <button
+          type="button"
+          className="v3-lec-atras"
+          onClick={() => {
+            onSelectModule(null);
+            onOpenTask(null);
+          }}
+        >
+          <ArrowLeft size={19} strokeWidth={2.8} aria-hidden />
+          <span>{current.course ? 'Certificaciones' : 'Mi ruta'}</span>
+        </button>
+      </div>
 
       <ModuleCard
         module={current}
@@ -309,7 +318,8 @@ export function Ruta({
       */}
       <ModuleTool moduleId={current.id} onOpen={onOpenTool} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
+      <h2 className="mp-h2">Tu ruta</h2>
+      <div className="mp-lista">
         {current.tasks.map((task, index) => {
           const alcance = alcanceDeModulo(level, current.id);
           return (
@@ -371,13 +381,11 @@ export function Ruta({
           </Row>
         </Card>
       ) : (
-        <button type="button" className="v3-agregar" onClick={() => setShowForm(true)}>
-          <span aria-hidden>+</span>
+        <button type="button" className="mp-agregar" onClick={() => setShowForm(true)}>
+          <Plus size={20} strokeWidth={3} aria-hidden />
           Agregar tarea a este módulo
         </button>
       )}
-
-      <ColinasPie />
 
       {skipFlow ? (
         <SkipDialog
@@ -395,7 +403,7 @@ export function Ruta({
   );
 }
 
-/** Tarjeta del módulo activo: icono, nombre, descripción, avance y el botón de omitir. */
+/** Cabecera del módulo (diseño de ChatGPT): título, descripción, avance y el personaje. */
 function ModuleCard({
   module,
   onSkip,
@@ -406,37 +414,32 @@ function ModuleCard({
   onRestore: () => void;
 }) {
   return (
-    <section className="v3-modcard">
-      {module.course ? (
-        <Row gap={7} style={{ marginBottom: 8 }}>
-          <Star size={13} fill="currentColor" strokeWidth={2.6} color="#b7860b" />
-          <span style={{ fontSize: 10.5, letterSpacing: '.09em', textTransform: 'uppercase', fontWeight: 800, color: '#8a6508' }}>
-            Certificación para Restauranteros
+    <section className="mp-cab">
+      <div className="mp-cab-txt">
+        {module.course ? (
+          <span className="mp-cab-chip">
+            <Star size={12} fill="currentColor" strokeWidth={0} aria-hidden /> Certificación
           </span>
-        </Row>
-      ) : null}
-      <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-        <span className="v3-modcard-ico" aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/ruta/${module.course ? 'curso' : 'mod'}-${module.id}.webp`}
-            alt=""
-          />
-        </span>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h1 className="v3-modcard-h">{module.name}</h1>
-          <p className="v3-modcard-p">{module.desc}</p>
-        </div>
+        ) : null}
+        <h1>{module.name}</h1>
+        <p>{module.desc}</p>
       </div>
-      <div className="v3-modcard-av">
-        <span className="v3-progreso" aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="mp-cab-img"
+        src={module.course ? `/certificaciones/${module.id}-per.webp` : `/ruta/mod-${module.id}.webp`}
+        alt=""
+        aria-hidden
+      />
+      <div className="mp-cab-av">
+        <span className="mp-barra" aria-hidden>
           <span style={{ width: `${module.skipped ? 0 : module.pct}%` }} />
         </span>
-        <b>{module.skipped ? 'omitido' : `${module.pct}%`}</b>
+        <b>{module.skipped ? 'omitido' : `${module.done} de ${module.total} lecciones`}</b>
       </div>
 
       {module.skipped ? (
-        <div style={{ marginTop: 12 }}>
+        <div style={{ marginTop: 10, position: 'relative' }}>
           <Muted size={12.5}>Motivo: {module.reason}</Muted>
           <div style={{ marginTop: 10 }}>
             <Button variant="secondary" onClick={onRestore}>
@@ -445,7 +448,7 @@ function ModuleCard({
           </div>
         </div>
       ) : (
-        <button type="button" className="v3-modcard-omitir" onClick={onSkip}>
+        <button type="button" className="v3-modcard-omitir mp-omitir" onClick={onSkip}>
           No usaré este módulo
         </button>
       )}
@@ -474,10 +477,12 @@ function TarjetaCertificacion({
 }) {
   const lista = abierta && pendientes === 0;
   return (
-    <section className="v3-certcard" data-estado={certificado ? 'hecho' : lista ? 'lista' : 'pendiente'}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/ruta/lec-destellos.webp" alt="" aria-hidden className="v3-certcard-dest" />
-      <span className="v3-lec-chip">{certificado ? 'Certificado' : 'Tu certificación'}</span>
+    <section className="mp-cert" data-estado={certificado ? 'hecho' : lista ? 'lista' : 'pendiente'}>
+      <div className="mp-cert-cab">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/certificaciones/medalla.webp" alt="" aria-hidden />
+        <i className="v3-sep" aria-hidden />
+        <div style={{ flex: 1, minWidth: 0 }}>
       <h2>{certificado ? 'Ya estás certificado' : 'Certifícate en este tema'}</h2>
       <p>
         {certificado
@@ -488,6 +493,8 @@ function TarjetaCertificacion({
               ? `Termina ${pendientes === 1 ? 'la lección que te falta' : `las ${pendientes} lecciones que te faltan`} y presenta tus casos prácticos: decisiones de la vida real de un restaurante.`
               : 'Ya terminaste las lecciones. Presenta tus casos prácticos: decisiones de la vida real de un restaurante.'}
       </p>
+        </div>
+      </div>
       {!abierta ? (
         <button type="button" className="v3-btn" onClick={onOpenPaywall}>
           Ver cómo desbloquear
@@ -498,6 +505,7 @@ function TarjetaCertificacion({
         </button>
       ) : (
         <button type="button" className="v3-btn" onClick={onAbrir} disabled={!lista}>
+          {!lista ? <Lock size={18} strokeWidth={2.8} aria-hidden /> : null}
           Presentar certificación
         </button>
       )}
@@ -536,39 +544,21 @@ function ModuleTool({
   if (!entry) return null;
 
   return (
-    <Card style={{ background: 'var(--color-neutral-200)' }}>
-      <Row gap={11} align="flex-start">
-        <span
-          style={{
-            width: 38,
-            height: 38,
-            flex: 'none',
-            borderRadius: 13,
-            display: 'grid',
-            placeItems: 'center',
-            background: 'var(--color-accent)',
-            color: 'var(--color-bg)',
-          }}
-        >
-          {entry.tool === 'delivery' ? (
-            <Bike size={19} strokeWidth={2.6} />
-          ) : (
-            <Megaphone size={19} strokeWidth={2.6} />
-          )}
+    <section className="mp-tool">
+      <div className="mp-tool-cab">
+        <span className="mp-tool-ico" aria-hidden>
+          {entry.tool === 'delivery' ? <Bike size={24} strokeWidth={2.4} /> : <Megaphone size={24} strokeWidth={2.4} />}
         </span>
+        <i className="v3-sep" aria-hidden />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14.5, fontWeight: 800 }}>{entry.title}</div>
-          <p className="mrl-prose" style={{ margin: '4px 0 0', fontSize: 12.6, lineHeight: 1.5, color: text(70) }}>
-            {entry.body}
-          </p>
+          <h2>{entry.title}</h2>
+          <p>{entry.body}</p>
         </div>
-      </Row>
-      <div style={{ marginTop: 12 }}>
-        <Button variant="secondary" onClick={() => onOpen(entry.tool)}>
-          {entry.cta}
-        </Button>
       </div>
-    </Card>
+      <button type="button" className="mp-tool-btn" onClick={() => onOpen(entry.tool)}>
+        {entry.cta}
+      </button>
+    </section>
   );
 }
 
@@ -616,7 +606,6 @@ function TaskCard({
   done,
   actual,
   onOpen,
-  onToggle,
 }: {
   task: RouteTask;
   index: number;
@@ -640,57 +629,47 @@ function TaskCard({
   /* Cerrada marca el candado en la fila, pero la fila sigue abriendo: dentro
      está el resumen y el letrero. Lo que no aparece es la lección. */
   const locked = alcance === 'cerrado';
+  const estado = done ? 'hecha' : actual ? 'actual' : locked ? 'cerrada' : task.fueraDeFormato ? 'na' : 'pendiente';
 
   return (
-    <div className="v3-fila" data-actual={actual ? 'si' : undefined} data-hecha={done ? 'si' : undefined}>
-      {actual && !done ? (
-        <button type="button" className="v3-fila-play" onClick={onOpen} aria-label={`Abrir la lección: ${task.title}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ruta/lec-play.webp" alt="" />
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={done ? 'Marcar como pendiente' : 'Marcar como completada'}
-          className="v3-fila-check"
-          data-hecha={done ? 'si' : undefined}
-        >
-          {done ? <Check size={16} color="#fff" strokeWidth={3} /> : null}
-        </button>
-      )}
-
-      <button
-        type="button"
-        onClick={onOpen}
-        /*
-          Se pide la lección en cuanto el dedo toca, antes de que cambie la
-          pantalla. Para cuando la lección se muestra, la respuesta casi
-          siempre ya llegó y el esqueleto no alcanza a verse.
-        */
-        onPointerDown={() => {
-          if (alcance !== 'cerrado' && !task.customId) precargarLeccion(moduleId, task.title);
-        }}
-        className="v3-fila-txt"
-      >
-        <span className="v3-fila-t">
-          {task.title}
-          {locked ? <Lock size={13} strokeWidth={2.8} color={text(45)} style={{ marginLeft: 6, verticalAlign: '-1px' }} /> : null}
-        </span>
-        <span className="v3-fila-h">{task.hint}</span>
+    <button
+      type="button"
+      className="mp-fila"
+      data-estado={estado}
+      onClick={onOpen}
+      /*
+        Se pide la lección en cuanto el dedo toca, antes de que cambie la
+        pantalla. Para cuando la lección se muestra, la respuesta casi
+        siempre ya llegó y el esqueleto no alcanza a verse.
+      */
+      onPointerDown={() => {
+        if (alcance !== 'cerrado' && !task.customId) precargarLeccion(moduleId, task.title);
+      }}
+      aria-label={`${task.title}${done ? ', hecha' : actual ? ', la que sigue' : ''}${locked ? ', se abre con el pago único' : ''}`}
+    >
+      <span className="mp-nodo" aria-hidden>
+        {done ? (
+          <Check size={22} strokeWidth={3.6} />
+        ) : actual ? (
+          <Star size={22} fill="currentColor" strokeWidth={0} />
+        ) : locked ? (
+          <Lock size={16} strokeWidth={3} />
+        ) : null}
+      </span>
+      <i className="v3-sep" aria-hidden />
+      <span className="mp-fila-txt">
+        <span className="mp-fila-t">{task.title}</span>
+        {actual && !done ? <span className="mu-aqui mp-aqui">Vas aquí</span> : null}
         {task.fueraDeFormato ? <span className="v3-fila-na">No aplica a tu formato · no cuenta para tu avance</span> : null}
-      </button>
-
+      </span>
       {!task.customId && IMAGENES_LECCIONES.has(task.key) ? (
         /* El dibujo de la lección: se ve antes de abrirla y dice de qué trata. */
-        <button type="button" className="v3-fila-dibujo" onClick={onOpen} tabIndex={-1} aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/lecciones/${task.key}.webp`} alt="" width={56} height={56} loading="lazy" />
-        </button>
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="mp-fila-ico" src={`/lecciones/${task.key}.webp`} alt="" width={56} height={56} loading="lazy" />
       ) : (
-        <ChevronDown size={20} strokeWidth={2.6} className="v3-fila-flecha" aria-hidden />
+        <ChevronRight size={20} strokeWidth={2.6} className="v3-fila-flecha" aria-hidden />
       )}
-    </div>
+    </button>
   );
 }
 

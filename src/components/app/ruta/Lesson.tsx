@@ -7,6 +7,7 @@ import { useLeccion } from './useLeccion';
 import { type Alcance, type AccessLevel } from '@/domain/access';
 import { Candado } from '@/components/app/Candado';
 import { RADIUS, text } from '@/components/ui';
+import { IMAGENES_LECCIONES } from '@/content/imagenesLecciones';
 
 const FORMATOS: [string, string][] = [
   ['puesto', 'Puesto o food truck'],
@@ -368,15 +369,12 @@ export function Lesson({
           aria-label={`Video de la lección: ${title}`}
           className="v3-lec-video"
         />
-      ) : lesson && art ? (
-        <div
-          className="mrl-illo"
-          role="img"
-          aria-label={lesson?.img ?? title}
-          dangerouslySetInnerHTML={{ __html: art }}
-        />
-      ) : lesson?.img && !lesson.capturas?.length ? (
-        <PhotoSlot hint={lesson.img} />
+      ) : !esPropia && IMAGENES_LECCIONES.has(`${moduleId}${index}`) ? (
+        /* Sin video: el dibujo 3D de la lección, grande, sobre su tarjeta. */
+        <div className="v3-lec-hero" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/lecciones/${moduleId}${index}.webp`} alt="" />
+        </div>
       ) : null}
 
       <section className="v3-porque">
