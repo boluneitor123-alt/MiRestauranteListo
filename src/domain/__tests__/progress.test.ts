@@ -38,9 +38,9 @@ const modules: RouteModule[] = [
 ];
 
 describe('contenido de Mi Ruta (README § 1.6)', () => {
-  it('trae 22 módulos y 164 tareas (estructura 2 + Meta Ads + Diseño de cocina, 17 dic 2026)', () => {
+  it('trae 22 módulos y 177 tareas (13 lecciones nuevas en la ruta, 18 dic 2026)', () => {
     expect(ROUTE_MODULES).toHaveLength(22);
-    expect(TOTAL_ROUTE_TASKS).toBe(164);
+    expect(TOTAL_ROUTE_TASKS).toBe(177);
   });
 
   it('separa los 14 módulos de ruta de los 8 cursos extendidos', () => {
@@ -68,16 +68,16 @@ describe('contenido de Mi Ruta (README § 1.6)', () => {
       numeros: 5,
       local: 6,
       permisos: 4,
-      menu: 3,
+      menu: 6,
       costeo: 4,
       equipamiento: 4,
       proveedores: 4,
       cocina: 4,
-      personal: 3,
-      operacion: 4,
-      marketing: 3,
+      personal: 6,
+      operacion: 6,
+      marketing: 6,
       apertura: 4,
-      primeros30: 4,
+      primeros30: 6,
       ventas: 9,
       metaads: 27,
       maps: 12,
@@ -193,9 +193,9 @@ describe('avance del proyecto (README § 4 · "Avance del proyecto")', () => {
       });
     }
     const p = projectProgress({ modules: ROUTE_MODULES, done });
-    expect(p.total).toBe(58);
+    expect(p.total).toBe(71);
     expect(p.done).toBe(11);
-    expect(p.pct).toBe(19);
+    expect(p.pct).toBe(15);
     expect(p.level).toBe('Etapa de idea');
   });
 });
@@ -232,7 +232,7 @@ describe('los mini cursos no entran en el avance para abrir', () => {
   it('los dos conteos son disjuntos y juntos son el catálogo entero', () => {
     const p = projectProgress({ modules: ROUTE_MODULES, done: {} });
     const lecciones = ROUTE_MODULES.reduce((a, m) => a + m.tasks.length, 0);
-    expect(p.total).toBe(58);
+    expect(p.total).toBe(71);
     expect(p.cursos.total).toBe(106);
     expect(p.total + p.cursos.total).toBe(lecciones);
   });
@@ -240,7 +240,7 @@ describe('los mini cursos no entran en el avance para abrir', () => {
   it('omitir un módulo de la ruta lo saca del denominador, como siempre', () => {
     const p = projectProgress({ modules: ROUTE_MODULES, done: {}, skipped: { local: 'Ya tengo local' } });
     const local = ROUTE_MODULES.find((m) => m.id === 'local')!;
-    expect(p.total).toBe(58 - local.tasks.length);
+    expect(p.total).toBe(71 - local.tasks.length);
     expect(p.cursos.total).toBe(106);
   });
 });

@@ -244,6 +244,24 @@ export const CATS: RouteModule[] = [
         "d": 0,
         "why": "El orden de la carta empuja los platillos que más te dejan.",
         "n": "Coloca tus platillos de mayor margen arriba y a la derecha."
+      },
+      {
+        "t": "Escribe la receta estándar de cada platillo",
+        "h": "Ficha técnica: que sepa igual siempre.",
+        "why": "Si la receta vive en tu cabeza, el platillo cambia según quién cocine.",
+        "n": "Escribe la ficha de tu platillo más vendido: ingredientes, gramos, pasos y foto del montaje."
+      },
+      {
+        "t": "Toma fotos de tu menú",
+        "h": "Con tu celular y luz de ventana.",
+        "why": "La gente decide con los ojos: la foto vende antes que el precio.",
+        "n": "Toma la foto de tus 3 platillos estrella con luz natural y fondo limpio."
+      },
+      {
+        "t": "Suma bebidas y postres",
+        "h": "Lo que sube tu ticket sin más cocina.",
+        "why": "Una bebida bien elegida sube tu ticket promedio sin cargar la cocina.",
+        "n": "Elige 3 bebidas y 1 postre que puedas preparar sin equipo nuevo y cuéstalos."
       }
     ]
   },
@@ -414,6 +432,24 @@ export const CATS: RouteModule[] = [
         "d": 0,
         "why": "Los turnos alineados a tus picos te dan manos cuando más se necesitan.",
         "n": "Grafica tu venta por hora esperada y asigna personal ahí."
+      },
+      {
+        "t": "Escribe tu reglamento interno",
+        "h": "Horarios, uniforme y lo que no se permite.",
+        "why": "Lo que no está escrito se discute todos los días.",
+        "n": "Escribe una hoja con 10 reglas y que cada persona la firme."
+      },
+      {
+        "t": "Capacita el primer día",
+        "h": "Recorrido, estación y una sola tarea.",
+        "why": "El primer día define si alguien se queda o se va en la primera semana.",
+        "n": "Arma el plan del primer día de tu primer empleado, hora por hora."
+      },
+      {
+        "t": "Decide cómo se reparten las propinas",
+        "h": "Una regla clara desde el día uno.",
+        "why": "Las propinas sin regla generan pleitos en el equipo.",
+        "n": "Escribe tu regla de propinas y explícala antes del primer turno."
       }
     ]
   },
@@ -446,6 +482,18 @@ export const CATS: RouteModule[] = [
         "h": "Qué decir y qué hacer en el momento.",
         "why": "Un cliente que se queja y sale bien atendido muchas veces regresa; uno que se va molesto se lo cuenta a otros.",
         "n": "Escribe cómo va a responder tu equipo ante una queja y practícalo una vez."
+      },
+      {
+        "t": "Abre y cierra con checklist",
+        "h": "Lo mismo todos los días, aunque no estés.",
+        "why": "Un olvido al cerrar —el gas, el refrigerador abierto, la caja— cuesta más que un mal día de ventas.",
+        "n": "Escribe tu checklist de apertura y de cierre y pégalo en la cocina."
+      },
+      {
+        "t": "Dale mantenimiento a tu equipo",
+        "h": "Antes de que falle en hora pico.",
+        "why": "Un refrigerador o una freidora que falla un viernes te tira la venta del fin de semana.",
+        "n": "Haz el calendario de limpieza y mantenimiento de tus 5 equipos clave."
       }
     ]
   },
@@ -474,6 +522,24 @@ export const CATS: RouteModule[] = [
         "h": "El cliente que ya vino es el más barato.",
         "why": "Conseguir un cliente nuevo cuesta anuncios y promociones; el que ya te conoce solo necesita un motivo para volver.",
         "n": "Decide qué premio le das a un cliente por regresar y cómo le vas a recordar que existes."
+      },
+      {
+        "t": "Arma tus redes antes de abrir",
+        "h": "Que ya te sigan el día uno.",
+        "why": "Abrir sin que nadie lo sepa desperdicia la semana en que más gente tiene curiosidad.",
+        "n": "Publica 3 adelantos: el local, un platillo y la fecha de apertura."
+      },
+      {
+        "t": "Date de alta en Google Maps",
+        "h": "Que te encuentren el día que abres.",
+        "why": "Mucha gente busca dónde comer en Google Maps antes de salir.",
+        "n": "Crea tu Perfil de Empresa en Google con dirección, horario y 5 fotos."
+      },
+      {
+        "t": "Organiza tu inauguración",
+        "h": "Un día para que te prueben.",
+        "why": "La inauguración llena el local la primera vez; lo que pase ese día decide si regresan.",
+        "n": "Define fecha, invitados, promoción del día y cómo vas a pedir sus datos."
       }
     ]
   },
@@ -542,6 +608,18 @@ export const CATS: RouteModule[] = [
         "h": "Las primeras palancas antes de bajar precios.",
         "why": "Bajar precios es lo primero que se intenta y casi siempre lo que más daña. Hay que revisar en orden.",
         "n": "Revisa en orden: que te encuentren, que te prueben y que regresen. Escribe dónde está tu falla."
+      },
+      {
+        "t": "Pide opiniones a tus primeros clientes",
+        "h": "Pregunta antes de que se vayan.",
+        "why": "Tus primeros clientes te dicen gratis lo que tendrías que adivinar.",
+        "n": "Pregunta a 10 clientes qué les gustó y qué cambiarían, y anótalo."
+      },
+      {
+        "t": "Haz tu primer cierre de mes",
+        "h": "¿Ganaste o perdiste?",
+        "why": "Sin cierre de mes no sabes si el negocio te da dinero o te lo quita.",
+        "n": "Suma tus ventas y resta compras, nómina, renta y servicios del primer mes."
       }
     ]
   },

@@ -389,6 +389,188 @@ export const LESSONS: Record<string, Lesson> = {
       "n": "Si presupuestas $24,000 y el costo real es $31,200, tu punto de equilibrio está mal calculado todo el año."
     }
   },
+  "Escribe la receta estándar de cada platillo": {
+    "m": 60,
+    "img": "Foto de una ficha técnica llena junto al platillo montado",
+    "s": [
+      "Usa una hoja por platillo con el nombre, la porción y el utensilio con que se sirve.",
+      "Anota cada ingrediente con su gramaje y el orden exacto de preparación.",
+      "Toma una foto del platillo montado y pégala en la ficha: así se ve cuando está bien."
+    ],
+    "e": "Escribir la receta \"a ojo\": \"un poco de sal\" o \"un puño de cebolla\". Si no tiene medida, cada quien la sirve distinto.",
+    "d": [
+      "Tu platillo más vendido tiene ficha con gramos y pasos",
+      "La ficha tiene la foto del montaje"
+    ]
+  },
+  "Toma fotos de tu menú": {
+    "m": 45,
+    "img": "Foto de un platillo junto a una ventana, tomada con el celular",
+    "s": [
+      "Sirve el platillo como lo recibe el cliente, recién hecho.",
+      "Ponlo junto a una ventana, sin flash, sobre una mesa o tabla sin cosas alrededor.",
+      "Toma varias desde arriba y desde un costado, y quédate con la que se vea más antojable."
+    ],
+    "e": "Tomar las fotos de noche con el foco de la cocina o con flash: la comida se ve amarilla y grasosa.",
+    "d": [
+      "Tienes una foto clara de cada platillo estrella",
+      "Las fotos se tomaron con luz natural y sin flash"
+    ]
+  },
+  "Suma bebidas y postres": {
+    "m": 30,
+    "img": "Foto de tus bebidas y tu postre junto a un platillo",
+    "s": [
+      "Elige bebidas que combinen con tu comida y se preparen rápido: aguas frescas, café, refresco.",
+      "Agrega un solo postre sencillo que puedas dejar listo desde temprano.",
+      "Cuéstalos en Pon precio a tus platillos como cualquier platillo."
+    ],
+    "e": "Poner muchas bebidas y postres: cada uno es un insumo más que comprar y que se puede echar a perder.",
+    "d": [
+      "Tienes 3 bebidas y 1 postre elegidos",
+      "Están costeados y con precio"
+    ]
+  },
+  "Escribe tu reglamento interno": {
+    "m": 45,
+    "img": "Foto del reglamento firmado pegado en la cocina",
+    "s": [
+      "Anota horario de entrada, tolerancia y qué pasa si alguien llega tarde.",
+      "Define uniforme, higiene personal y uso del celular en turno.",
+      "Léelo con cada persona antes de su primer día y pídele que lo firme."
+    ],
+    "e": "Decir las reglas solo de palabra. Cuando hay un problema, nadie recuerda lo mismo.",
+    "d": [
+      "Tienes un reglamento de una hoja",
+      "Cada persona lo firmó"
+    ]
+  },
+  "Capacita el primer día": {
+    "m": 40,
+    "img": "Foto de un empleado nuevo aprendiendo en su estación",
+    "s": [
+      "Empieza con un recorrido: dónde está todo, el baño, la salida y el botiquín.",
+      "Asígnale una sola estación y una sola tarea para dominar ese día.",
+      "Al cerrar, pregúntale qué le costó trabajo y qué no entendió."
+    ],
+    "e": "Ponerlo a trabajar en hora pico sin explicarle nada. Se equivoca, se frustra y no regresa.",
+    "d": [
+      "Tienes el plan del primer día por escrito",
+      "Sabes qué estación aprende primero"
+    ]
+  },
+  "Decide cómo se reparten las propinas": {
+    "m": 20,
+    "img": "Foto del bote de propinas y la regla escrita",
+    "s": [
+      "Decide si cada quien se queda con las suyas o si se juntan y se reparten.",
+      "Si se juntan, define quién entra en el reparto y cada cuándo: diario o semanal.",
+      "Escríbelo en tu reglamento y repártelas siempre a la vista de todos."
+    ],
+    "e": "Cambiar la regla según el día o quedarte con una parte sin avisar. Se pierde la confianza del equipo.",
+    "d": [
+      "Tu regla de propinas está por escrito",
+      "Todo el equipo la conoce antes de empezar"
+    ]
+  },
+  "Abre y cierra con checklist": {
+    "m": 30,
+    "img": "Foto del checklist de apertura y cierre pegado en la pared",
+    "s": [
+      "Anota todo lo que se revisa al abrir: temperaturas, insumos del día, cambio en caja.",
+      "Anota todo lo que se hace al cerrar: gas, luces, refrigeradores, basura y corte de caja.",
+      "Pégalo a la vista y que quien abre y quien cierra lo firme cada día."
+    ],
+    "e": "Confiar en la memoria. El día que más prisa hay es el día que algo se queda abierto.",
+    "d": [
+      "Tienes checklist de apertura y de cierre",
+      "Está pegado en la cocina"
+    ]
+  },
+  "Dale mantenimiento a tu equipo": {
+    "m": 30,
+    "img": "Foto del calendario de mantenimiento junto al equipo",
+    "s": [
+      "Lista tus 5 equipos que no pueden fallar: refrigeración, estufa, freidora, campana y el que más uses.",
+      "Anota qué limpieza lleva cada uno y cada cuándo: diaria, semanal o mensual.",
+      "Ten a la mano el teléfono de un técnico para cada equipo antes de necesitarlo."
+    ],
+    "e": "Llamar al técnico hasta que el equipo ya no prende. La reparación de urgencia sale más cara y te deja sin vender.",
+    "d": [
+      "Tus 5 equipos clave tienen calendario de mantenimiento",
+      "Tienes el contacto de un técnico para cada uno"
+    ]
+  },
+  "Arma tus redes antes de abrir": {
+    "m": 45,
+    "img": "Captura de tu publicación con la fecha de apertura",
+    "s": [
+      "Abre tu página de Facebook y tu Instagram con el nombre y el logo del negocio.",
+      "Publica el avance del local y tus platillos mientras preparas la apertura.",
+      "Anuncia la fecha de apertura con dirección y horario."
+    ],
+    "e": "Abrir las redes el mismo día que abres. Llegas sin seguidores y nadie se entera.",
+    "d": [
+      "Tu página y tu Instagram están abiertos",
+      "Publicaste la fecha de apertura"
+    ]
+  },
+  "Date de alta en Google Maps": {
+    "m": 30,
+    "img": "Captura de tu Perfil de Empresa en Google Maps",
+    "s": [
+      "Crea tu Perfil de Empresa de Google con el nombre exacto de tu negocio.",
+      "Llena dirección, teléfono, horario y categoría.",
+      "Sube fotos de la fachada, el interior y tus platillos estrella."
+    ],
+    "e": "Dejar el perfil sin horario ni fotos. Google muestra primero las fichas completas.",
+    "d": [
+      "Tu negocio aparece en Google Maps",
+      "Tiene horario y al menos 5 fotos"
+    ]
+  },
+  "Organiza tu inauguración": {
+    "m": 60,
+    "img": "Foto del local listo el día de la inauguración",
+    "s": [
+      "Elige la fecha cuando ya hiciste la prueba de cocina y el simulacro de servicio.",
+      "Invita a vecinos, aliados locales y a quien te sigue en redes.",
+      "Prepara una promoción del día y una forma de guardar su WhatsApp para invitarlos de nuevo."
+    ],
+    "e": "Hacer una inauguración más grande de lo que tu cocina aguanta. La gente espera, se desespera y no regresa.",
+    "d": [
+      "Tienes fecha, invitados y promoción del día",
+      "Sabes cómo vas a guardar el contacto de quien venga"
+    ]
+  },
+  "Pide opiniones a tus primeros clientes": {
+    "m": 20,
+    "img": "Foto de tu libreta con las opiniones de los clientes",
+    "s": [
+      "Pregunta al entregar la cuenta: ¿qué te gustó y qué le cambiarías?",
+      "Anota las respuestas el mismo día, sin defenderte ni discutir.",
+      "Al final de la semana, busca lo que se repite y cámbialo primero."
+    ],
+    "e": "Preguntar solo a familia y amigos. Te dicen lo que quieres oír.",
+    "d": [
+      "Tienes anotadas las opiniones de 10 clientes",
+      "Elegiste una cosa para cambiar esta semana"
+    ]
+  },
+  "Haz tu primer cierre de mes": {
+    "m": 45,
+    "img": "Foto de tu hoja de cierre del primer mes",
+    "s": [
+      "Suma todas tus ventas del mes con tus cortes de caja.",
+      "Resta compras de insumos, nómina, renta, servicios y comisiones.",
+      "Compara el resultado con tu punto de equilibrio y decide qué ajustar el siguiente mes."
+    ],
+    "e": "Ver solo cuánto entró a la caja. Vender mucho no es lo mismo que ganar.",
+    "d": [
+      "Tienes el resultado de tu primer mes",
+      "Sabes si estás arriba o abajo de tu punto de equilibrio"
+    ]
+  },
   "Elige tus 10 platillos estrella": {
     "m": 30,
     "img": "Foto de tus 10 platillos estrella juntos",
