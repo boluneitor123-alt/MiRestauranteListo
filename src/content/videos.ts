@@ -616,6 +616,74 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/diseno-12-arma-tu-plano-a-escala.mp4',
     portadaPrivada: 'lecciones/diseno-12-arma-tu-plano-a-escala.jpg',
   },
+  'Elige tu punto de venta': {
+    privado: 'lecciones/local-03-elige-tu-punto-de-venta.mp4',
+    portadaPrivada: 'lecciones/local-03-elige-tu-punto-de-venta.jpg',
+  },
+  'Tramita tu permiso de vía pública': {
+    privado: 'lecciones/local-04-tramita-tu-permiso-de-via-publica.mp4',
+    portadaPrivada: 'lecciones/local-04-tramita-tu-permiso-de-via-publica.jpg',
+  },
+  'Arma tu puesto o food truck': {
+    privado: 'lecciones/local-05-arma-tu-puesto-o-food-truck.mp4',
+    portadaPrivada: 'lecciones/local-05-arma-tu-puesto-o-food-truck.jpg',
+  },
+  'Asegura luz, agua y gas en tu punto': {
+    privado: 'lecciones/local-06-asegura-luz-agua-y-gas-en-tu-punto.mp4',
+    portadaPrivada: 'lecciones/local-06-asegura-luz-agua-y-gas-en-tu-punto.jpg',
+  },
+  'Escribe la receta estándar de cada platillo': {
+    privado: 'lecciones/menu-04-escribe-la-receta-estandar-de-cada-platillo.mp4',
+    portadaPrivada: 'lecciones/menu-04-escribe-la-receta-estandar-de-cada-platillo.jpg',
+  },
+  'Toma fotos de tu menú': {
+    privado: 'lecciones/menu-05-toma-fotos-de-tu-menu.mp4',
+    portadaPrivada: 'lecciones/menu-05-toma-fotos-de-tu-menu.jpg',
+  },
+  'Suma bebidas y postres': {
+    privado: 'lecciones/menu-06-suma-bebidas-y-postres.mp4',
+    portadaPrivada: 'lecciones/menu-06-suma-bebidas-y-postres.jpg',
+  },
+  'Escribe tu reglamento interno': {
+    privado: 'lecciones/personal-04-escribe-tu-reglamento-interno.mp4',
+    portadaPrivada: 'lecciones/personal-04-escribe-tu-reglamento-interno.jpg',
+  },
+  'Capacita el primer día': {
+    privado: 'lecciones/personal-05-capacita-el-primer-dia.mp4',
+    portadaPrivada: 'lecciones/personal-05-capacita-el-primer-dia.jpg',
+  },
+  'Decide cómo se reparten las propinas': {
+    privado: 'lecciones/personal-06-decide-como-se-reparten-las-propinas.mp4',
+    portadaPrivada: 'lecciones/personal-06-decide-como-se-reparten-las-propinas.jpg',
+  },
+  'Abre y cierra con checklist': {
+    privado: 'lecciones/operacion-05-abre-y-cierra-con-checklist.mp4',
+    portadaPrivada: 'lecciones/operacion-05-abre-y-cierra-con-checklist.jpg',
+  },
+  'Dale mantenimiento a tu equipo': {
+    privado: 'lecciones/operacion-06-dale-mantenimiento-a-tu-equipo.mp4',
+    portadaPrivada: 'lecciones/operacion-06-dale-mantenimiento-a-tu-equipo.jpg',
+  },
+  'Arma tus redes antes de abrir': {
+    privado: 'lecciones/marketing-04-arma-tus-redes-antes-de-abrir.mp4',
+    portadaPrivada: 'lecciones/marketing-04-arma-tus-redes-antes-de-abrir.jpg',
+  },
+  'Date de alta en Google Maps': {
+    privado: 'lecciones/marketing-05-date-de-alta-en-google-maps.mp4',
+    portadaPrivada: 'lecciones/marketing-05-date-de-alta-en-google-maps.jpg',
+  },
+  'Organiza tu inauguración': {
+    privado: 'lecciones/marketing-06-organiza-tu-inauguracion.mp4',
+    portadaPrivada: 'lecciones/marketing-06-organiza-tu-inauguracion.jpg',
+  },
+  'Pide opiniones a tus primeros clientes': {
+    privado: 'lecciones/primeros30-05-pide-opiniones-a-tus-primeros-clientes.mp4',
+    portadaPrivada: 'lecciones/primeros30-05-pide-opiniones-a-tus-primeros-clientes.jpg',
+  },
+  'Haz tu primer cierre de mes': {
+    privado: 'lecciones/primeros30-06-haz-tu-primer-cierre-de-mes.mp4',
+    portadaPrivada: 'lecciones/primeros30-06-haz-tu-primer-cierre-de-mes.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {
