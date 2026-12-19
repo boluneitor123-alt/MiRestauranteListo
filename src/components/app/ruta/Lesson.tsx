@@ -294,30 +294,8 @@ export function Lesson({
     Cerrada: no se abre el contenido. Se ve el título y el resumen en la lista,
     que es lo que deja entender el alcance de lo que se compra sin regalarlo.
   */
-  if (alcance === 'cerrado') {
-    return (
-      <div style={{ marginTop: 14 }}>
-        <Candado
-          level={level}
-          motivo="contenido"
-          detalle={`Toma ${minutos} min y trae sus pasos, el error típico y el checklist.`}
-          onOpenPaywall={onOpenPaywall}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      style={{
-        marginTop: 14,
-        animation: 'mrlUp .2s ease both',
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        gap: 12,
-      }}
-    >
-      {pantalla ? (
+  const encabezado = (
+    pantalla ? (
         <>
           <div className="v3-lec-arriba">
             {onAtras ? (
@@ -368,7 +346,35 @@ export function Lesson({
             <span style={{ width: `${Math.round(((index + 1) / Math.max(total, 1)) * 100)}%` }} />
           </div>
         </>
-      )}
+      )
+  );
+
+  if (alcance === 'cerrado') {
+    // Cerrada: su encabezado (para saber qué lección es y poder volver) y el candado.
+    return (
+      <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
+        {encabezado}
+        <Candado
+          level={level}
+          motivo="contenido"
+          detalle={`Toma ${minutos} min y trae sus pasos, el error típico y el checklist.`}
+          onOpenPaywall={onOpenPaywall}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        marginTop: 14,
+        animation: 'mrlUp .2s ease both',
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gap: 12,
+      }}
+    >
+      {encabezado}
 
       {!esPropia && contenido.estado === 'cargando' ? <Esqueleto /> : null}
       {!esPropia && contenido.estado === 'sin-contenido' ? (
