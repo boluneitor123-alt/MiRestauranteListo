@@ -25,6 +25,7 @@ import type { Diagnosis, Target } from '@/domain/diagnosis';
 import type { PlatformInfo } from '@/lib/device';
 import type { Entitlement } from '@/state/store';
 import { Button, Card, Field, H, Muted, Pill, ProgressBar, RADIUS, Row, ScreenHeader, Switch, text } from '@/components/ui';
+import { ultimosDigitos } from '@/lib/cuentaWhatsapp';
 
 export type SubScreen =
   | 'perfil'
@@ -275,7 +276,9 @@ export function Mas({
         </span>
         <div className="mc-perfil-txt">
           <b className="mrl-trunc">{state.profile.name || 'Tu perfil'}</b>
-          <span className="mrl-trunc">{state.profile.email || 'Sin correo capturado'}</span>
+          <span className="mrl-trunc">
+            {state.profile.email || (state.profile.phone ? `Tu WhatsApp ${ultimosDigitos(state.profile.phone, 4)}` : 'Sin correo capturado')}
+          </span>
           <span className="mc-acceso" data-pagado={licensed ? 'si' : undefined}>
             {licensed ? <Check size={14} strokeWidth={3.2} /> : null}
             {etiquetaDeAcceso(nivelDeAcceso(entitlement), entitlement?.trial.label)}

@@ -1,0 +1,35 @@
+import { NextResponse } from 'next/server';
+import { getAuthService, SESSION_COOKIE } from '@/server/auth';
+import { sessionCookie } from '@/server/auth/cookie';
+import { baseUrl } from '@/server/auth/oauth';
+import { abrirEnlace, correoDeWhatsapp } from '@/server/auth/whatsapp';
+import { registrarEvento } from '@/server/medicion/eventos';
+import { EVENTOS } from '@/content/medicion';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+/**
+ * `GET /entrar/<token>` — el botón de WhatsApp.
+ *
+ * Su teléfono es su usuario: si no tiene cuenta se crea, y entra con la sesión
+ * abierta, sin contraseña. Cae en la app con la bienvenida de WhatsApp.
+ */
+export async function GET(request: Request, { params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  const base = baseUrl(request);
+  const datos = abrirEnlace(token);
+  if (!datos) return NextResponse.redirect(`${base}/cuenta?entrar=enlace#login`, 303);
+
+  const service = await getAuthService();
+  const r = await service.loginExternal({ email: correoDeWhatsapp(datos.p), name: datos.n || 'Futuro restaurantero' });
+  if (!r.ok) return NextResponse.redirect(`${base}/cuenta?entrar=error#login`, 303);
+
+  const fuente = new URL(request.url).searchParams.get('utm_source') ?? 'whatsapp';
+  await registrarEvento({ name: EVENTOS.entroPorWhatsapp, userId: r.user.id, path: '/entrar', source: fuente, props: { nueva: !!r.created } }).catch(() => undefined);
+
+  const res = NextResponse.redirect(`${base}/app?wa=${r.created ? 'nueva' : '1'}`, 303);
+  res.headers.append('Set-Cookie', sessionCookie(SESSION_COOKIE, r.token, r.expiresAt));
+  res.headers.set('Cache-Control', 'no-store');
+  return res;
+}

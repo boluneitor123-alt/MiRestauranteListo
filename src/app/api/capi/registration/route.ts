@@ -1,6 +1,7 @@
 import { currentUser } from '@/server/auth';
 import { enviarACapi } from '@/server/medicion/capi';
 import { json, readJson, str } from '@/server/http';
+import { correoReal, telefonoDeCorreo } from '@/server/auth/whatsapp';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,8 @@ export async function POST(request: Request) {
     cuando: Date.now(),
     urlDeOrigen: str(body.eventSourceUrl),
     persona: {
-      email: user.email,
+      email: correoReal(user.email),
+      telefono: telefonoDeCorreo(user.email) ?? undefined,
       nombre: user.name,
       userId: user.id,
       // Las cookies de Meta llegan en la petición: esta sí la hace el navegador.

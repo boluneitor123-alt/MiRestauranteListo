@@ -31,6 +31,7 @@ const MENSAJES: Record<string, string> = {
   cancelado: 'Cancelaste la entrada. Puedes intentarlo otra vez.',
   error: 'No pudimos entrar con esa cuenta. Inténtalo otra vez o usa tu correo.',
   no: 'Esa opción todavía no está disponible. Usa tu correo y contraseña.',
+  enlace: 'Ese botón de WhatsApp no se pudo abrir. Escríbenos por WhatsApp y te mandamos uno nuevo.',
 };
 
 /** "Continuar con Google / Facebook", al final del formulario. Solo aparece lo que ya está configurado. */

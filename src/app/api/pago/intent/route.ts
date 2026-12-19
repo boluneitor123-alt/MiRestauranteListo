@@ -3,6 +3,7 @@ import { currentUser } from '@/server/auth';
 import { createPaymentIntent, setIntentEmail, stripeConfigured } from '@/server/payments/stripe';
 import { badRequest, json, readJson, str } from '@/server/http';
 import { correoValido } from '@/domain/pago';
+import { correoReal } from '@/server/auth/whatsapp';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
   const service = await getLicenseService();
   const settings = await service.settings();
   const user = await currentUser(request);
-  const email = user?.email ?? str(body.email);
+  const email = correoReal(user?.email) ?? str(body.email);
 
   try {
     const intent = await createPaymentIntent({
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
       price: settings.price,
       warrantyDays: settings.warrantyDays,
       // El correo de la sesión llena el campo sin que lo teclee otra vez.
-      email: user?.email ?? null,
+      email: correoReal(user?.email) ?? null,
     });
   } catch (error) {
     console.error('[pago] no se pudo abrir el cobro', error);

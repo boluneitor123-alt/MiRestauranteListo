@@ -29,6 +29,7 @@ import {
 } from '@/domain/entitlement';
 import { emptyProjectState, importBackup, type ProjectState } from '@/domain/projectState';
 import { getDeviceId } from '@/lib/device';
+import { correoDeMarcador, telefonoDeMarcador } from '@/lib/cuentaWhatsapp';
 
 const STATE_KEY = 'mrl.state.v3';
 /** De qué cuenta es el caché local: una cuenta nueva en el mismo navegador no hereda el avance de otra. */
@@ -186,7 +187,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 profile: {
                   ...current.profile,
                   name: current.profile.name || cuenta.name,
-                  email: current.profile.email || cuenta.email,
+                  // Quien entró con el botón de WhatsApp no tiene correo: su
+                  // teléfono es su usuario y va en el teléfono del perfil.
+                  email: current.profile.email || (correoDeMarcador(cuenta.email) ? '' : cuenta.email),
+                  phone: current.profile.phone || telefonoDeMarcador(cuenta.email),
                 },
               }),
             });

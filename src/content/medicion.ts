@@ -55,6 +55,8 @@ export const EVENTOS = {
   metodoDePagoElegido: 'MetodoDePagoElegido',
   fichaOxxoGenerada: 'FichaOxxoGenerada',
   appInstalada: 'AppInstalada',
+  /* Entró con el botón de WhatsApp (su teléfono es su usuario). */
+  entroPorWhatsapp: 'EntroPorWhatsapp',
 } as const;
 
 export type EventoMedicion = (typeof EVENTOS)[keyof typeof EVENTOS];

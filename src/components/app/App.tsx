@@ -21,6 +21,9 @@ import { RecorridoGuiado, RECORRIDO_VISTO, PRIMERA_LECCION, llaveDeRecorrido } f
 import { diaLocal } from '@/domain/logros';
 import { Celebration, type CelebrationState } from './ruta/Celebration';
 import { InstallSheet, shouldShowInstallSheet } from './screens/InstallSheet';
+import { BienvenidaWhatsapp } from './screens/BienvenidaWhatsapp';
+import { telefonoDeMarcador } from '@/lib/cuentaWhatsapp';
+import { LAUNCH } from '@/content/landing';
 
 /** Las preguntas del diagnóstico salen hasta que la persona lleva estas lecciones hechas. */
 const LECCIONES_PARA_DIAGNOSTICO = 5;
@@ -101,6 +104,16 @@ export function App() {
   const [costView, setCostView] = useState<CostView>('platillos');
   const [celebration, setCelebration] = useState<CelebrationState | null>(null);
   const [recorrido, setRecorrido] = useState(false);
+  /** Entró con el botón de WhatsApp (`/entrar/<token>` → `/app?wa=…`): su bienvenida va antes que todo. */
+  const [bienvenidaWa, setBienvenidaWa] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('wa')) return;
+    setBienvenidaWa(true);
+    params.delete('wa');
+    const q = params.toString();
+    window.history.replaceState(null, '', `${window.location.pathname}${q ? `?${q}` : ''}${window.location.hash}`);
+  }, []);
   /** La lección cuyo video arranca solo al terminar el recorrido. */
   const [reproducir, setReproducir] = useState<string | null>(null);
   // Sólo la primera vez que se abre: al salir de esa lección ya no arranca sola.
@@ -362,7 +375,7 @@ export function App() {
   };
   // La primera vez que se entra a la app, el recorrido sale solo.
   useEffect(() => {
-    if (screen !== 'app' || !accessReady || recorrido) return;
+    if (screen !== 'app' || !accessReady || recorrido || bienvenidaWa) return;
     let visto = true;
     try {
       // Por cuenta: una cuenta nueva en este mismo navegador también lo ve. La
@@ -375,7 +388,27 @@ export function App() {
     }
     if (!visto) abrirRecorrido();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, accessReady]);
+  }, [screen, accessReady, bienvenidaWa]);
+
+  /** «Empezar mi 1.ª lección»: si es nuevo sale el recorrido (que termina en la lección 1); si no, su siguiente lección. */
+  const empezarDesdeWhatsapp = () => {
+    setBienvenidaWa(false);
+    let visto = true;
+    try {
+      visto = !!window.localStorage.getItem(llaveDeRecorrido(user?.id));
+    } catch {
+      visto = true;
+    }
+    if (!visto) return;
+    const sig = projectProgress({
+      modules: ROUTE_MODULES,
+      done: state.done,
+      skipped: state.skipped,
+      formato: state.settings.formato,
+      extraTasks: state.extraTasks,
+    }).nextTask;
+    if (sig) go({ tab: 'ruta', module: sig.moduleId, task: sig.key });
+  };
   /** Los cursos (certificaciones) viven en su propia pestaña, aparte de Mi ruta. */
   const esCurso = (id: string | null | undefined) => !!id && !!ROUTE_MODULES.find((m) => m.id === id)?.course;
 
@@ -1024,6 +1057,10 @@ export function App() {
           }}
           onFlash={flash}
         />
+      ) : null}
+
+      {bienvenidaWa && authReady && user ? (
+        <BienvenidaWhatsapp telefono={telefonoDeMarcador(user.email)} diasDePrueba={LAUNCH.trialDays} onEmpezar={empezarDesdeWhatsapp} />
       ) : null}
 
       {recorrido && screen === 'app' ? (

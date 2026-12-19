@@ -3,6 +3,7 @@ import { currentUser } from '@/server/auth';
 import { crearPreferencia, mercadoPagoConfigurado } from '@/server/payments/mercadopago';
 import { badRequest, json, readJson, str } from '@/server/http';
 import { correoValido } from '@/domain/pago';
+import { correoReal } from '@/server/auth/whatsapp';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
 
   const settings = await (await getLicenseService()).settings();
   const user = await currentUser(request);
-  const email = user?.email ?? str(body.email);
+  const email = correoReal(user?.email) ?? str(body.email);
   const origen = process.env.APP_URL?.replace(/\/$/, '') || new URL(request.url).origin;
 
   try {
