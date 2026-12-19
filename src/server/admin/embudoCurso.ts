@@ -1,5 +1,7 @@
 import { getPrisma } from '@/server/licensing/prismaStore';
 import { EVENTOS } from '@/content/medicion';
+import { ROUTE_MODULES } from '@/content/route';
+import { minutosDeLeccion } from '@/content/leccionesMeta';
 import { telefonoDeCorreo } from '@/server/auth/whatsapp';
 
 /**
@@ -9,6 +11,8 @@ import { telefonoDeCorreo } from '@/server/auth/whatsapp';
  */
 
 const DIA = 86_400_000;
+/** La primera lección de la ruta, leída del contenido (no se escribe a mano). */
+const PRIMERA = ROUTE_MODULES[0].tasks[0].title;
 
 export interface PasoEmbudo {
   id: string;
@@ -154,10 +158,10 @@ export async function leerActivacion(trialDays: number): Promise<FilaActivacion[
       mensaje = `${hola} ¡Gracias por confiar en el curso! ¿Cómo vas con tu ruta? Si te atoras en algo, aquí estoy.`;
     } else if (!mios.some((e) => e.name === EVENTOS.appAbierta)) {
       atorado = 'No ha entrado a la app';
-      mensaje = `${hola} Vi que creaste tu cuenta del curso. Tu primera lección dura menos de 2 minutos: ¿te ayudo a empezar?`;
+      mensaje = `${hola} Vi que creaste tu cuenta del curso. Tu primera lección, «${PRIMERA}», dura ${minutosDeLeccion(PRIMERA)} minutos: ¿te ayudo a empezar?`;
     } else if (lecciones === 0) {
       atorado = 'Entró pero no termina una lección';
-      mensaje = `${hola} Ya estás dentro del curso. Empieza con «Define el tipo de negocio»: es un video corto y con eso ya sabes qué abrir. ¿Te ayudo?`;
+      mensaje = `${hola} Ya estás dentro del curso. Empieza con «${PRIMERA}»: son ${minutosDeLeccion(PRIMERA)} minutos y con eso ya sabes qué abrir. ¿Te ayudo?`;
     } else if (lecciones < 5) {
       atorado = `Lleva ${lecciones} lección${lecciones === 1 ? '' : 'es'}`;
       mensaje = `${hola} ¡Vas muy bien con tus primeras lecciones! ¿Qué negocio estás armando? Te digo cuáles te convienen después.`;
