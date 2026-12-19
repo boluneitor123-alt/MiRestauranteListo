@@ -29,7 +29,6 @@ import { ListaModulos } from '../ruta/ListaModulos';
 import { ResumenDeAvance } from '../ruta/ResumenDeAvance';
 import { moduleIcon } from '../ruta/moduleIcons';
 import { Chrome } from '../inicio/Chrome';
-import { Escena } from '../ruta/Escena';
 import { Certificacion } from '../ruta/Certificacion';
 import type { Certificado } from '@/domain/projectState';
 
@@ -216,7 +215,12 @@ export function Ruta({
   if (current.course && openTaskKey === `cert:${current.id}`) {
     return (
       <div className="mrl-measure v3-pantalla" data-sonidos style={{ padding: '0 20px 22px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
-        <Escena tipo="leccion" moduloId={current.id} atras={current.name} onAtras={() => onOpenTask(null)} />
+        <div style={{ marginTop: 10 }}>
+          <button type="button" className="v3-lec-atras" style={{ maxWidth: 'none' }} onClick={() => onOpenTask(null)}>
+            <ArrowLeft size={19} strokeWidth={2.8} aria-hidden />
+            <span>Volver</span>
+          </button>
+        </div>
         <Certificacion
           cursoId={current.id}
           curso={current.name}
