@@ -25,6 +25,8 @@ interface Paso {
   objetivo?: string;
   /** Fondo negro en vez del velo de siempre (el paso final). */
   oscuro?: boolean;
+  /** Forma de la luz: círculo para botones y lecciones, píldora para barras. */
+  forma?: 'circulo' | 'pildora';
   pose: Pose;
   titulo: string;
   texto: string;
@@ -38,36 +40,42 @@ const PASOS: Paso[] = [
   },
   {
     objetivo: '.mu-tabs',
+    forma: 'pildora',
     pose: 'abajo',
     titulo: 'Tu ruta tiene 3 etapas',
     texto: 'Define tu idea, construye tu negocio y abre tu restaurante. Cambia de etapa aquí o deslizando el dedo a los lados.',
   },
   {
     objetivo: '.mu-nodo[data-estado="actual"]',
+    forma: 'circulo',
     pose: 'estrella',
     titulo: 'Cada círculo es una lección',
     texto: 'La estrella es la que sigue: tócala para empezar. Las que termines se pintan de verde.',
   },
   {
     objetivo: '.mrl-nav [data-herramienta="ruta"]',
+    forma: 'circulo',
     pose: 'abajo',
     titulo: 'Mi ruta',
     texto: 'Tu camino completo para abrir, de la idea al primer mes. Aquí siempre ves dónde vas.',
   },
   {
     objetivo: '.mrl-nav [data-herramienta="cursos"]',
+    forma: 'circulo',
     pose: 'birrete',
     titulo: 'Certificaciones',
     texto: 'Cursos para dominar temas clave de tu restaurante. Al terminar cada uno te llevas tu constancia.',
   },
   {
     objetivo: '.mrl-nav [data-herramienta="numeros"]',
+    forma: 'circulo',
     pose: 'dinero',
     titulo: 'Mis números',
     texto: 'Tu inversión, tus gastos y el precio de tus platillos, con calculadoras hechas para restaurantes.',
   },
   {
     objetivo: '.mu-resumen',
+    forma: 'pildora',
     pose: 'estrella',
     titulo: 'Tu documento para socios',
     texto: 'Lo que escribes en cada lección se va juntando aquí, listo para presentarlo en PDF.',
@@ -76,13 +84,14 @@ const PASOS: Paso[] = [
     // El círculo con su nombre encima, y todo lo demás en negro.
     objetivo: `.mu-nivel:has(.mu-nodo[data-key="${PRIMERA_LECCION.key}"])`,
     oscuro: true,
+    forma: 'circulo',
     pose: 'festeja',
     titulo: '¡Iniciemos con tu primera lección!',
     texto: 'Qué abrir: aquí empieza todo. Toca «¡A darle!» y te la abro con su video.',
   },
 ];
 
-type Caja = { top: number; left: number; width: number; height: number };
+type Caja = { top: number; left: number; width: number; height: number; radio: string };
 
 export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean) => void }) {
   const [i, setI] = useState(0);
@@ -95,7 +104,14 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean)
     if (!el) return setCaja(null);
     const r = el.getBoundingClientRect();
     if (!r.width) return setCaja(null);
-    setCaja({ top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12 });
+    if (paso.forma === 'circulo') {
+      // Un círculo que envuelve todo el objetivo, centrado en él.
+      const d = Math.hypot(r.width, r.height) * 0.86 + 12;
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      return setCaja({ top: cy - d / 2, left: cx - d / 2, width: d, height: d, radio: '50%' });
+    }
+    setCaja({ top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12, radio: '999px' });
   }, [paso]);
 
   useLayoutEffect(() => {
@@ -148,12 +164,9 @@ export function RecorridoGuiado({ onTerminar }: { onTerminar: (empezar: boolean)
     <div className="rg" data-oscuro={paso.oscuro ? 'si' : undefined} data-saliendo={saliendo ? 'si' : undefined} role="dialog" aria-modal="true" aria-label="Recorrido de la app">
       {caja ? (
         <>
-          {/* Cuatro velos alrededor de lo que se ilumina: arriba, abajo, izquierda y derecha. */}
-          <div className="rg-velo" style={{ top: 0, left: 0, right: 0, height: Math.max(0, caja.top) }} aria-hidden />
-          <div className="rg-velo" style={{ top: caja.top + caja.height, left: 0, right: 0, bottom: 0 }} aria-hidden />
-          <div className="rg-velo" style={{ top: caja.top, left: 0, width: Math.max(0, caja.left), height: caja.height }} aria-hidden />
-          <div className="rg-velo" style={{ top: caja.top, left: caja.left + caja.width, right: 0, height: caja.height }} aria-hidden />
-          <div className="rg-luz" style={{ top: caja.top, left: caja.left, width: caja.width, height: caja.height }} aria-hidden />
+          {/* El velo es la sombra de la luz: así el hueco sigue su forma redonda, sin esquinas. */}
+          <div className="rg-fundido" aria-hidden />
+          <div className="rg-luz" style={{ top: caja.top, left: caja.left, width: caja.width, height: caja.height, borderRadius: caja.radio }} aria-hidden />
         </>
       ) : (
         <div className="rg-velo" style={{ inset: 0 }} aria-hidden />
