@@ -77,8 +77,8 @@ const PASOS: Paso[] = [
     objetivo: `.mu-nivel:has(.mu-nodo[data-key="${PRIMERA_LECCION.key}"])`,
     oscuro: true,
     pose: 'festeja',
-    titulo: 'Tu primera lección: Qué abrir',
-    texto: 'Aquí empieza todo. Toca «¡A darle!» y te la abro con su video.',
+    titulo: '¡Iniciemos con tu primera lección!',
+    texto: 'Qué abrir: aquí empieza todo. Toca «¡A darle!» y te la abro con su video.',
   },
 ];
 
