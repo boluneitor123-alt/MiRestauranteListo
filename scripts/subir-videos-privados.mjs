@@ -20,20 +20,38 @@ async function main() {
     console.log('[videos privados] sin BLOB_STORE_ID: no se sube nada (build local).');
     return;
   }
-  const { put, head } = await import('@vercel/blob');
+  const { put, list } = await import('@vercel/blob');
   const archivos = (await readdir(CARPETA)).filter((f) => TIPOS[path.extname(f)]);
+
+  /*
+    Una sola consulta para saber qué ya está arriba. Antes se preguntaba
+    archivo por archivo (head) en cada build: ~300 operaciones por despliegue
+    agotaron el límite del plan Hobby y Vercel suspendió el almacén.
+  */
+  const arriba = new Map();
+  try {
+    let cursor;
+    do {
+      const r = await list({ prefix: 'lecciones/', cursor, limit: 1000 });
+      for (const b of r.blobs) arriba.set(b.pathname, b.size);
+      cursor = r.hasMore ? r.cursor : undefined;
+    } while (cursor);
+  } catch (e) {
+    console.warn('[videos privados] no se pudo listar el almacén; no se sube nada:', e instanceof Error ? e.message : e);
+    return;
+  }
+
   let subidos = 0;
   let iguales = 0;
   for (const f of archivos) {
     const ruta = `lecciones/${f}`;
     const local = path.join(CARPETA, f);
     const { size } = await stat(local);
+    if (arriba.get(ruta) === size) {
+      iguales++;
+      continue;
+    }
     try {
-      const arriba = await head(ruta).catch(() => null);
-      if (arriba && arriba.size === size) {
-        iguales++;
-        continue;
-      }
       await put(ruta, await readFile(local), {
         access: 'private',
         addRandomSuffix: false,
