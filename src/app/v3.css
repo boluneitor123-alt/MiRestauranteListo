@@ -1452,6 +1452,6 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .mp-cert small { color: #6d6c66 !important; }
 .mp-agregar { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border-radius: 999px; border: 2px solid var(--mp); background: #fff; color: var(--mp-osc); font-family: var(--font-heading); font-weight: 800; font-size: 16px; cursor: pointer; }
 .mp[data-curso='si'] .mp-agregar { color: #1F6FC0; }
-.v3-lec-hero { border-radius: 22px; background: radial-gradient(120% 90% at 50% 10%, #fff, #FFF1D6 70%); border: 2px solid #F7DF9C; box-shadow: 0 3px 0 #F1D486; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; }
+.v3-lec-hero { border-radius: 22px; background: radial-gradient(120% 90% at 50% 10%, #fff, #FFF1D6 70%); border: 2px solid #F7DF9C; box-shadow: 0 3px 0 #F1D486; height: clamp(170px, 46vw, 260px); display: grid; place-items: center; overflow: hidden; }
 .v3-lec-hero img { width: auto; height: 78%; max-width: 70%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.12)); animation: muNivel .5s cubic-bezier(.2,.8,.3,1.3) both; }
 .mp .v3-lec-atras { max-width: none; }
