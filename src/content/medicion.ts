@@ -61,6 +61,8 @@ export const EVENTOS = {
   primerCalculoPropio: 'PrimerCalculoPropio',
   /* Vio la pantalla del último día de prueba. */
   cierreDePruebaVisto: 'CierreDePruebaVisto',
+  /* Sólo para el panel (no va al píxel): qué pestaña abrió dentro de la app. */
+  pantallaAbierta: 'PantallaAbierta',
 } as const;
 
 export type EventoMedicion = (typeof EVENTOS)[keyof typeof EVENTOS];

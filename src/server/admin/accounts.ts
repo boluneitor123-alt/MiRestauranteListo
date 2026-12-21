@@ -73,6 +73,8 @@ export interface AccountRow {
   presupuesto?: number;
   /** Ausente en las cuentas que no han entrado desde que se registra el dato. */
   lastLoginAt?: number;
+  /** Lo último que hizo: evento, lección marcada o inicio de sesión, lo más reciente. */
+  ultimaActividad?: number;
   /** Se le acabó la prueba sin pagar y sin terminar la ruta. */
   abandonada: boolean;
   acceso: AccesoCuenta;
@@ -88,6 +90,7 @@ export interface AccountInput {
   name: string;
   createdAt: number;
   lastLoginAt?: number;
+  ultimaActividad?: number;
   /** Licencia viva de esta persona, si compró. */
   license?: CompraDeCuenta;
   /** Llaves de tarea completadas, tal como las guarda el proyecto. */
@@ -151,6 +154,7 @@ export function buildAccount(input: AccountInput, opts: { now: number; trialDays
     giro: input.giro,
     presupuesto: input.presupuesto,
     lastLoginAt: input.lastLoginAt,
+    ultimaActividad: Math.max(input.ultimaActividad ?? 0, input.lastLoginAt ?? 0) || undefined,
     abandonada: estado === 'prueba-vencida' && hechos < TOTAL_TASKS,
     acceso: accesoDe(estado, input.license),
     compra: input.license,

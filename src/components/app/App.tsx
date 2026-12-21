@@ -39,7 +39,7 @@ import { FORMATO_INICIAL_KEY } from '@/components/cuenta/Cuenta';
 import { instalarMusica } from '@/lib/musica';
 import { DishEditor } from './costeador/DishEditor';
 import { SubrecipeEditor } from './costeador/SubrecipeEditor';
-import { EVENTOS, medir } from '@/content/medicion';
+import { EVENTOS, espejo, medir } from '@/content/medicion';
 import { calculoPropio } from '@/domain/primerCalculo';
 import { cierreDePrueba } from '@/domain/access';
 import { CierreDePrueba } from './screens/CierreDePrueba';
@@ -205,6 +205,14 @@ export function App() {
     medir(EVENTOS.cierreDePruebaVisto, { conCalculo: !!calculo });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cierre?.fase, user?.id, screen, accessReady, recorrido, bienvenidaWa]);
+
+  /* Qué pestaña abre: sólo a la bitácora del panel, no al píxel (sería ruido para Meta). */
+  useEffect(() => {
+    if (!user || !accessReady) return;
+    const pantalla = screen === 'app' ? tab : screen === 'dish' || screen === 'subedit' ? 'platillo' : null;
+    if (pantalla) espejo(EVENTOS.pantallaAbierta, { pantalla });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, screen, user?.id, accessReady]);
 
   useEffect(() => {
     if (screen === 'paywall') medir(EVENTOS.pagoUnicoVisto, { nivel: entitlement?.level ?? '' });

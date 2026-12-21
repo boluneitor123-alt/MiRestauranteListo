@@ -7,6 +7,7 @@
  */
 
 import { getPrisma } from '../licensing/prismaStore';
+import { leerUltimaActividad } from './historialAlumno';
 import { buildAccounts, type AccountInput, type AccountRow, type CompraDeCuenta } from './accounts';
 
 export async function readAccounts(opts: { now: number; trialDays: number }): Promise<AccountRow[]> {
@@ -35,6 +36,7 @@ export async function readAccounts(opts: { now: number; trialDays: number }): Pr
 
   // La prueba vive en el equipo. Para la persona vale la más antigua de sus
   // equipos: es cuando de verdad empezó a usar el producto.
+  const ultima = await leerUltimaActividad();
   const trials = await db.trial.findMany({
     select: { startedAt: true, device: { select: { userId: true } } },
   });
@@ -95,6 +97,7 @@ export async function readAccounts(opts: { now: number; trialDays: number }): Pr
       name: u.name,
       createdAt: u.createdAt.getTime(),
       lastLoginAt: u.lastLoginAt ? u.lastLoginAt.getTime() : undefined,
+      ultimaActividad: ultima.get(u.id),
       license: porId.get(u.id) ?? porCorreo.get(u.email.trim().toLowerCase()),
       doneKeys: proyecto?.completedTasks.map((t) => t.taskKey) ?? [],
       giro: contesto ? proyecto?.giro : undefined,
