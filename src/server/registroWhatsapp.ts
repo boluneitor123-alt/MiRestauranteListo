@@ -18,7 +18,7 @@ export function firmaRegistro(telefono: string, minuto: number, secreto: string)
 export type AvisoAlClub = { ok: boolean; motivo?: string };
 
 /** `nueva`: se acaba de crear su cuenta. `false`: ya existía y solo pide su acceso. */
-export async function avisarAlClub(input: { telefono: string; nueva: boolean; origen: string }): Promise<AvisoAlClub> {
+export async function avisarAlClub(input: { telefono: string; nueva: boolean; origen: string; soloAcceso?: boolean }): Promise<AvisoAlClub> {
   const secreto = process.env.CURSO_ENLACE_SECRETO;
   if (!secreto || secreto.length < 16) return { ok: false, motivo: 'sin-secreto' };
   const m = Math.floor(Date.now() / 60_000);
@@ -31,7 +31,7 @@ export async function avisarAlClub(input: { telefono: string; nueva: boolean; or
         telefono: input.telefono,
         nueva: input.nueva,
         origen: input.origen.slice(0, 40),
-        permiso: { texto: PERMISO_WEB_TEXTO, version: PERMISO_WEB_VERSION },
+        ...(input.soloAcceso ? {} : { permiso: { texto: PERMISO_WEB_TEXTO, version: PERMISO_WEB_VERSION } }),
         m,
         f: firmaRegistro(input.telefono, m, secreto),
       }),

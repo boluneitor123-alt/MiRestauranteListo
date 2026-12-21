@@ -7,6 +7,7 @@ import { GUARANTEE_SHORT, LAUNCH } from '@/content/landing';
 import { Arrow } from '@/components/landing/pieces';
 import { EVENTOS, datosDeAtribucion, medir, vieneDeIntencion } from '@/content/medicion';
 import { Social } from './Social';
+import { EntrarWhatsapp } from './EntrarWhatsapp';
 import { Icono } from '@/components/app/Icono';
 
 /**
@@ -70,7 +71,7 @@ const TEXTOS: Record<CuentaVista, { titulo: string; apoyo: string }> = {
   },
   login: {
     titulo: 'Continúa donde lo dejaste',
-    apoyo: 'Entra con tu correo y tu contraseña.',
+    apoyo: 'Entra con tu WhatsApp o con tu correo y tu contraseña.',
   },
   reset: {
     titulo: 'Recupera tu acceso',
@@ -235,6 +236,17 @@ export function Cuenta({ vistaInicial }: { vistaInicial: CuentaVista }) {
 
         <div className="cv3-card">
           <h2>{esSignup ? 'Crea tu cuenta' : esLogin ? 'Entra a tu cuenta' : 'Tu correo'}</h2>
+          {esLogin ? <EntrarWhatsapp /> : null}
+          {esSignup ? (
+            <div className="cwa">
+              <a className="cwa-btn" href="/empieza">
+                Crear cuenta con tu WhatsApp 📲
+              </a>
+              <p className="cwa-o">
+                <span>o con tu correo</span>
+              </p>
+            </div>
+          ) : null}
           <form onSubmit={enviar} className="cta-form">
             {esSignup ? (
               <Campo
