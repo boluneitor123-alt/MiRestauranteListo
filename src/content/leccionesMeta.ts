@@ -190,7 +190,17 @@ export const MINUTOS_DE_LECCION: Record<string, number> = {
   "Elige el piso correcto": 25,
   "Muros y techo: azulejo blanco brillante": 25,
   "Planea tarjas, lavado y lavamanos": 25,
-  "Arma tu plano a escala": 40
+  "Arma tu plano a escala": 40,
+  "¿Cómo comprar café en mayoreo?": 60,
+  "¿Cómo revisar tu máquina de espresso?": 45,
+  "¿Cómo tener pan casero en tu cafetería?": 40,
+  "¿Qué platillo deja más margen?": 60,
+  "¿Por qué no puedes tener solo bebidas?": 30,
+  "¿Cafetería de paso o para quedarse?": 20,
+  "¿Quién va a ser tu cliente de todos los días?": 20,
+  "¿Café de especialidad o café tradicional?": 30,
+  "¿Qué hace diferente a tu cafetería?": 20,
+  "¿Dónde poner tu cafetería?": 90
 };
 
 /** Minutos de una lección. El de reserva es el mismo de `FALLBACK_LESSON`. */

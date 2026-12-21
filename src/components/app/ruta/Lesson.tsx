@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Camera, Check, ChevronDown, Clock, Lock } from 'lucide-react';
-import { minutosDeLeccion } from '@/content/leccionesMeta';
+import { MINUTOS_DE_LECCION, minutosDeLeccion } from '@/content/leccionesMeta';
 import { useLeccion } from './useLeccion';
 import { textoDeCandado, type Alcance, type AccessLevel } from '@/domain/access';
 import { money } from '@/domain/format';
@@ -258,7 +258,10 @@ export function Lesson({
   */
   const minutos = minutosDeLeccion(title);
   /* Certificación por tipo de restaurante: sin video ni duración medida todavía. */
-  const giro = ROUTE_MODULES.find((m) => m.id === moduleId && m.giro);
+  const giroMod = ROUTE_MODULES.find((m) => m.id === moduleId && m.giro);
+  /* Certificación por tipo de restaurante: mientras la lección no tenga contenido completo, va «En construcción». */
+  const giro = giroMod && !(title in MINUTOS_DE_LECCION) ? giroMod : undefined;
+  const emojiGiro = giroMod?.emoji;
   const contenido = useLeccion(moduleId, title, alcance !== 'cerrado' && !esPropia);
   const lesson = contenido.estado === 'lista' ? contenido.contenido.leccion : null;
   const art = contenido.estado === 'lista' ? contenido.contenido.arte : null;
@@ -338,8 +341,8 @@ export function Lesson({
             <span className="v3-lec-ilustra" aria-hidden>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="v3-lec-destellos" src="/ruta/lec-destellos.webp" alt="" />
-              {giro ? (
-                <span className="v3-lec-emoji">{giro.emoji}</span>
+              {emojiGiro ? (
+                <span className="v3-lec-emoji">{emojiGiro}</span>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={enCurso ? `/certificaciones/ico-${moduleId}.webp` : `/ruta/mod-${moduleId}.webp`} alt="" />

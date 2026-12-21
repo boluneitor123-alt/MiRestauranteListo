@@ -684,6 +684,46 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/primeros30-06-haz-tu-primer-cierre-de-mes.mp4',
     portadaPrivada: 'lecciones/primeros30-06-haz-tu-primer-cierre-de-mes.jpg',
   },
+  '¿Cómo comprar café en mayoreo?': {
+    privado: 'lecciones/cafeteria-01-como-comprar-cafe-en-mayoreo.mp4',
+    portadaPrivada: 'lecciones/cafeteria-01-como-comprar-cafe-en-mayoreo.jpg',
+  },
+  '¿Cómo revisar tu máquina de espresso?': {
+    privado: 'lecciones/cafeteria-02-como-revisar-tu-maquina-de-espresso.mp4',
+    portadaPrivada: 'lecciones/cafeteria-02-como-revisar-tu-maquina-de-espresso.jpg',
+  },
+  '¿Cómo tener pan casero en tu cafetería?': {
+    privado: 'lecciones/cafeteria-03-como-tener-pan-casero-en-tu-cafeteria.mp4',
+    portadaPrivada: 'lecciones/cafeteria-03-como-tener-pan-casero-en-tu-cafeteria.jpg',
+  },
+  '¿Qué platillo deja más margen?': {
+    privado: 'lecciones/cafeteria-04-que-platillo-deja-mas-margen.mp4',
+    portadaPrivada: 'lecciones/cafeteria-04-que-platillo-deja-mas-margen.jpg',
+  },
+  '¿Por qué no puedes tener solo bebidas?': {
+    privado: 'lecciones/cafeteria-05-por-que-no-puedes-tener-solo-bebidas.mp4',
+    portadaPrivada: 'lecciones/cafeteria-05-por-que-no-puedes-tener-solo-bebidas.jpg',
+  },
+  '¿Cafetería de paso o para quedarse?': {
+    privado: 'lecciones/cafeteria-06-cafeteria-de-paso-o-para-quedarse.mp4',
+    portadaPrivada: 'lecciones/cafeteria-06-cafeteria-de-paso-o-para-quedarse.jpg',
+  },
+  '¿Quién va a ser tu cliente de todos los días?': {
+    privado: 'lecciones/cafeteria-07-quien-va-a-ser-tu-cliente-de-todos-los-dias.mp4',
+    portadaPrivada: 'lecciones/cafeteria-07-quien-va-a-ser-tu-cliente-de-todos-los-dias.jpg',
+  },
+  '¿Café de especialidad o café tradicional?': {
+    privado: 'lecciones/cafeteria-08-cafe-de-especialidad-o-cafe-tradicional.mp4',
+    portadaPrivada: 'lecciones/cafeteria-08-cafe-de-especialidad-o-cafe-tradicional.jpg',
+  },
+  '¿Qué hace diferente a tu cafetería?': {
+    privado: 'lecciones/cafeteria-09-que-hace-diferente-a-tu-cafeteria.mp4',
+    portadaPrivada: 'lecciones/cafeteria-09-que-hace-diferente-a-tu-cafeteria.jpg',
+  },
+  '¿Dónde poner tu cafetería?': {
+    privado: 'lecciones/cafeteria-10-donde-poner-tu-cafeteria.mp4',
+    portadaPrivada: 'lecciones/cafeteria-10-donde-poner-tu-cafeteria.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {

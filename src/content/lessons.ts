@@ -4500,6 +4500,153 @@ export const LESSONS: Record<string, Lesson> = {
       ],
       "n": "Con la escala fija, cualquier cosa que dibujes te dice si cabe o no."
     }
+  },
+  "¿Cómo comprar café en mayoreo?": {
+    "m": 60,
+    "img": "Bolsas de café en grano de dos tostadores, lado a lado, con sus etiquetas",
+    "s": [
+      "Busca al menos dos tostadores o distribuidores de tu ciudad y pide su lista de precios por kilo.",
+      "Pide una muestra de cada uno y prepara el mismo café con los dos para comparar el sabor.",
+      "Pregunta la fecha de tostado, cada cuánto entregan y cuál es el pedido mínimo.",
+      "Elige uno principal y deja otro de respaldo por si un día te falla."
+    ],
+    "e": "Comprar el café más barato sin probarlo. Si cambia de sabor cada semana, tu cliente lo nota antes que tú.",
+    "d": [
+      "Tienes precio por kilo de dos proveedores",
+      "Probaste las dos muestras con la misma receta"
+    ]
+  },
+  "¿Cómo revisar tu máquina de espresso?": {
+    "m": 45,
+    "img": "Máquina de espresso con el manómetro a la vista y una taza debajo del grupo",
+    "s": [
+      "Pide verla funcionando: que saque varios cafés seguidos, no solo uno.",
+      "Revisa el manómetro de presión y que el agua salga caliente y pareja.",
+      "Busca fugas, sarro y empaques gastados alrededor de los grupos y la vaporera.",
+      "Pregunta quién le da servicio en tu ciudad y si consigues refacciones."
+    ],
+    "e": "Comprar una máquina usada sin verla trabajar. Si nadie le da servicio cerca, una pieza rota te deja días sin vender café.",
+    "d": [
+      "Tienes tu lista de revisión escrita",
+      "Sabes quién le da servicio a esa máquina en tu ciudad"
+    ]
+  },
+  "¿Cómo tener pan casero en tu cafetería?": {
+    "m": 40,
+    "img": "Charola con tres tipos de pan recién horneado junto a una taza de café",
+    "s": [
+      "Elige tres panes que vayan con tus bebidas y que tu cliente ya conozca.",
+      "Para cada uno decide: hacerlo tú, comprarlo a una panadería o comprarlo congelado y hornearlo.",
+      "Si lo haces tú, calcula cuánto tiempo y equipo te pide cada mañana.",
+      "Empieza con poca cantidad y anota cuánto sobra cada día."
+    ],
+    "e": "Hornear de más para que la vitrina se vea llena. El pan que sobra al cierre es dinero que ya gastaste.",
+    "d": [
+      "Elegiste tus tres panes",
+      "Sabes cómo vas a tener cada uno"
+    ]
+  },
+  "¿Qué platillo deja más margen?": {
+    "m": 60,
+    "img": "Lista del menú con el costo y el precio escritos junto a cada producto",
+    "s": [
+      "Costea cada producto con todo: insumos, vaso o plato y desechables.",
+      "Resta el costo al precio de venta: eso es lo que te deja cada uno.",
+      "Ordena tus productos de lo que más deja a lo que menos.",
+      "Pon los que más dejan en el lugar más visible de tu menú."
+    ],
+    "e": "Fijarte solo en lo que más se vende. Puedes vender mucho de algo que casi no te deja nada.",
+    "d": [
+      "Tienes costeados tus cinco productos principales",
+      "Sabes cuál te deja más por venta"
+    ]
+  },
+  "¿Por qué no puedes tener solo bebidas?": {
+    "m": 30,
+    "img": "Taza de café acompañada de un pan y un sándwich sobre la barra",
+    "s": [
+      "Piensa a qué horas llega tu cliente y qué se le antoja con su café.",
+      "Elige dos cosas de comer que puedas preparar con tu equipo, sin cocina grande.",
+      "Cuéstalas y ofrécelas juntas con la bebida."
+    ],
+    "e": "Llenar el menú de comida que pide cocina y personal que no tienes. Empieza con dos cosas sencillas.",
+    "d": [
+      "Elegiste dos cosas de comer",
+      "Las puedes preparar con tu equipo"
+    ]
+  },
+  "¿Cafetería de paso o para quedarse?": {
+    "m": 20,
+    "img": "Tres formatos de cafetería: ventanilla para llevar, barra con bancos y salón con mesas",
+    "s": [
+      "Para llevar: local chico, venta rápida y fila que avanza.",
+      "Barra: pocos lugares, el cliente se queda un rato y platica contigo.",
+      "Con mesas: más renta y más personal, pero el cliente se queda y pide más.",
+      "Elige el que tu cliente necesita y tu dinero aguanta."
+    ],
+    "e": "Rentar un local grande con mesas cuando tu cliente va de paso. Pagas metros que nadie usa.",
+    "d": [
+      "Elegiste tu formato",
+      "Escribiste por qué tu cliente lo prefiere"
+    ]
+  },
+  "¿Quién va a ser tu cliente de todos los días?": {
+    "m": 20,
+    "img": "Personas de distintas edades formadas en la barra de una cafetería",
+    "s": [
+      "Piensa quién pasa por tu zona: trabaja, estudia, vive o pasea ahí.",
+      "Anota a qué hora pasa y cuánto tiempo tiene.",
+      "Calcula cuánto puede gastar en un café y en algo de comer."
+    ],
+    "e": "Querer venderle a todo el mundo. Si no sabes quién es tu cliente, tu menú y tus precios no le hablan a nadie.",
+    "d": [
+      "Describiste a tu cliente en tres líneas",
+      "Sabes a qué hora llega"
+    ]
+  },
+  "¿Café de especialidad o café tradicional?": {
+    "m": 30,
+    "img": "Dos tazas: un café de olla y un espresso servido con arte latte",
+    "s": [
+      "El tradicional se vende por costumbre: café de olla, americano, con leche.",
+      "El de especialidad cuida el origen, el tostado y la preparación, y se cobra más.",
+      "Elige el que va con tu cliente y con lo que puede pagar.",
+      "Escribe en tu menú, en palabras sencillas, qué hace especial a tu café."
+    ],
+    "e": "Cobrar precio de especialidad sin explicar por qué. Si el cliente no entiende la diferencia, solo ve un café caro.",
+    "d": [
+      "Decidiste qué tipo de café vas a servir",
+      "Tu menú explica qué lo hace especial"
+    ]
+  },
+  "¿Qué hace diferente a tu cafetería?": {
+    "m": 20,
+    "img": "Fachada de una cafetería con un letrero que dice lo que la hace única",
+    "s": [
+      "Visita las cafeterías de tu zona y anota qué ofrece cada una.",
+      "Busca lo que nadie hace bien: un pan, un horario, una bebida o el trato.",
+      "Escríbelo en una frase corta que tu cliente pueda repetir."
+    ],
+    "e": "Decir que tu diferencia es «buen café y buen servicio». Eso lo dicen todos; necesitas algo que se vea.",
+    "d": [
+      "Visitaste las cafeterías de tu zona",
+      "Completaste tu frase"
+    ]
+  },
+  "¿Dónde poner tu cafetería?": {
+    "m": 90,
+    "img": "Banqueta frente a un local en renta con gente pasando por la mañana",
+    "s": [
+      "Párate frente al local a la hora en que venderías más café.",
+      "Cuenta cuántas personas pasan en una hora y hacia dónde van.",
+      "Fíjate si hay oficinas, escuelas o paradas de transporte cerca.",
+      "Repite la cuenta otro día y en la tarde antes de decidir."
+    ],
+    "e": "Elegir el local porque la renta es barata. Si no pasa nadie a la hora del café, lo barato sale caro.",
+    "d": [
+      "Contaste la gente en tu hora fuerte",
+      "Lo revisaste en dos días distintos"
+    ]
   }
 };
 

@@ -61,7 +61,7 @@ describe('licencia: salen las 90', () => {
       for (const t of m.tasks) {
         const r = leerLeccion('licencia', m.id, t.title);
         expect(r.ok).toBe(true);
-        if (!m.giro) servidas += 1;
+        if (!m.giro || t.title in LESSONS) servidas += 1;
       }
     }
     expect(servidas).toBe(Object.keys(LESSONS).length);
