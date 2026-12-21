@@ -102,7 +102,7 @@ export function Inicio({
             </span>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="ini-plan-guia" src="/inicio/guia-pulgar.webp" alt="" aria-hidden />
+          <img className="ini-plan-guia" src="/inicio/guia-vamos.webp" alt="" aria-hidden />
         </div>
         <div className="ini-plan-cuerpo">
           <button type="button" className="ini-pasos" onClick={onOpenPlan} aria-label="Ver mi plan de apertura">

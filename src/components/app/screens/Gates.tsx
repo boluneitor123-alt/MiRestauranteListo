@@ -75,7 +75,7 @@ export function Paywall({
           </span>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/inicio/guia-pulgar.webp" alt="" />
+        <img src="/inicio/guia-vamos.webp" alt="" />
       </div>
 
       <h1 className="pw-titulo">Desbloquea todo tu curso</h1>
