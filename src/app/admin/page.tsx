@@ -541,7 +541,7 @@ function Clientes({ accounts, acciones, call }: { accounts: AccountRow[]; accion
                   <span className="muted trunc" style={{ fontSize: 12.5 }}>{f.email}</span>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12.5, color: 'var(--n-700)', marginTop: 2 }}>
                     <Clock size={12} aria-hidden style={{ flex: 'none' }} />
-                    <span className="trunc">Activo: {haceCuanto(f.ultimaActividad).toLowerCase()}</span>
+                    <span className="trunc">{f.ultimaActividad ? `Activo: ${haceCuanto(f.ultimaActividad).toLowerCase()}` : 'Sin actividad'}</span>
                   </span>
                 </span>
                 <span className="hide-sm muted" style={{ width: 130, fontSize: 12.5 }}>
