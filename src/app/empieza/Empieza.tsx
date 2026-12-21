@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { EMPIEZA as T } from '@/content/empieza';
+import { EMPIEZA as T, enlaceWhatsapp } from '@/content/empieza';
 import { EVENTOS, medir } from '@/content/medicion';
 import { agruparTelefono, telefonoMx } from '@/domain/telefono';
 import { getDeviceId } from '@/lib/device';
@@ -90,9 +90,15 @@ export function Empieza({ trialDays }: { trialDays: number }) {
       </p>
 
       {estado.tipo === 'existe' ? (
-        <p className="em-existe" role="status">
-          <span aria-hidden>📲</span> {T.yaTienes}
-        </p>
+        <div className="em-existe" role="status">
+          <p>
+            <span aria-hidden>📲</span> {T.yaTienes}
+          </p>
+          <p className="em-nollego">{T.noLlego}</p>
+          <a className="em-wa" href={enlaceWhatsapp()} onClick={() => medir(EVENTOS.entroPorWhatsapp, { donde: 'empieza-ya-tiene' })}>
+            {T.abrirWhatsapp}
+          </a>
+        </div>
       ) : (
         <form className="em-form" onSubmit={enviar} noValidate>
           <label className="em-tel">

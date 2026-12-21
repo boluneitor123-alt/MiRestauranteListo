@@ -192,6 +192,9 @@ body:has(.em) {
 
 .em-existe {
   padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   border-radius: 16px;
   background: #e8f7ec;
   border: 2px solid #25d366;
@@ -202,4 +205,24 @@ body:has(.em) {
   .em {
     padding-top: 16px;
   }
+}
+
+.em-existe p {
+  margin: 0;
+}
+.em-nollego {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--em-gris);
+}
+.em-wa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border-radius: 14px;
+  background: #25d366;
+  color: #0b2e17;
+  font: 800 17px 'Figtree', sans-serif;
+  text-decoration: none;
 }

@@ -15,7 +15,7 @@ export const CORREO = 'hola@mirestaurantelisto.com';
  * Fecha de la versión publicada. Va escrita a mano y no se calcula: un
  * documento legal dice cuándo se actualizó, no "hoy".
  */
-export const ACTUALIZADO = '3 de septiembre de 2026';
+export const ACTUALIZADO = '21 de diciembre de 2026';
 
 const PRECIO = `${money(LICENSE_DEFAULTS.price)} MXN`;
 const PRUEBA = LICENSE_DEFAULTS.trialDays;
@@ -76,6 +76,7 @@ const TERMINOS: LegalSection[] = [
     title: 'Tu cuenta',
     body: [
       'Necesitas una cuenta para usar el servicio. Eres responsable de la información que registras y de mantener tu contraseña segura.',
+      'También puedes crear tu cuenta con tu número de WhatsApp: tu número es tu usuario y entras con el enlace personal que te mandamos por ese medio. Registra solo un número que sea tuyo. Si alguien registró tu número sin ser tú, toca «No fui yo» o responde BAJA y no te volvemos a escribir.',
       'Una cuenta es para una persona. No compartas tu acceso, no lo revendas y no lo uses para redistribuir el contenido.',
       'Podemos suspender o cancelar una cuenta que comparta accesos, copie el contenido para redistribuirlo, intente vulnerar el servicio o incumpla estos términos.',
     ],
@@ -115,6 +116,14 @@ const TERMINOS: LegalSection[] = [
       'Tu pago te da una licencia personal, intransferible y no exclusiva para usar el contenido. No te transfiere la propiedad.',
       'Puedes usar los documentos que genera la aplicación —tu plan, tu carta, tus fichas técnicas, tus resúmenes— libremente en tu negocio, imprimirlos y compartirlos con tus socios, contador o banco. Eso es tuyo.',
       'No puedes copiar, revender, redistribuir ni publicar el contenido de las lecciones ni las herramientas.',
+    ],
+  },
+  {
+    id: 'whatsapp',
+    title: 'Mensajes de WhatsApp',
+    body: [
+      'Si nos das tu número y lo aceptas, te escribimos desde nuestra cuenta de WhatsApp solo para tu prueba: el enlace para entrar a tu curso, recordatorios para avanzar y el aviso antes de que termine. Las ofertas solo te llegan si las aceptaste aparte.',
+      'Para dejar de recibirlos, responde BAJA en cualquier momento. Tu cuenta y tu proyecto siguen igual.',
     ],
   },
   {
@@ -167,7 +176,8 @@ const PRIVACIDAD: LegalSection[] = [
     title: 'Qué datos recabamos',
     body: ['Recabamos únicamente lo necesario para que el servicio funcione:'],
     list: [
-      'Datos de identificación: nombre y correo electrónico.',
+      'Datos de identificación: nombre y correo electrónico, o tu número de WhatsApp si te registras con él.',
+      'Datos de tus mensajes: si aceptaste recibir mensajes por WhatsApp, cuándo y con qué texto lo aceptaste, los mensajes que nos escribas por ese medio y si los nuestros te llegaron.',
       'Datos de tu proyecto: los que tú capturas sobre tu negocio — giro, presupuesto, platillos, costos, gastos, avance en la ruta.',
       'Datos de la compra: monto, fecha y estado del pago. Tu tarjeta la procesa y almacena Stripe; nosotros no la vemos ni la guardamos.',
       'Datos técnicos: dirección IP, tipo de navegador y páginas visitadas, para operar y proteger el servicio.',
@@ -182,6 +192,7 @@ const PRIVACIDAD: LegalSection[] = [
       'Guardar tu proyecto y generar tus cálculos y documentos.',
       'Procesar tu pago y emitir tu comprobante.',
       'Responder tus dudas y darte soporte.',
+      'Mandarte por WhatsApp el enlace para entrar a tu cuenta, si te registraste con tu número.',
       'Cumplir obligaciones fiscales y legales.',
     ],
   },
@@ -190,7 +201,8 @@ const PRIVACIDAD: LegalSection[] = [
     title: 'Finalidades secundarias',
     body: [
       'Si nos lo autorizas, también podemos enviarte correos con novedades del producto, contenido nuevo y consejos para tu negocio.',
-      'Esto no es necesario para usar el servicio. Puedes negarte desde el inicio o darte de baja en cualquier momento con el enlace al pie de cada correo, sin que afecte tu acceso.',
+      'Si lo aceptas, también podemos escribirte por WhatsApp con recordatorios para avanzar en tu prueba, el aviso antes de que termine y, solo si también lo aceptas, la oferta del curso completo.',
+      'Esto no es necesario para usar el servicio. Puedes negarte desde el inicio o darte de baja en cualquier momento con el enlace al pie de cada correo o respondiendo BAJA por WhatsApp, sin que afecte tu acceso.',
     ],
   },
   {
@@ -201,6 +213,7 @@ const PRIVACIDAD: LegalSection[] = [
       'Stripe, para procesar pagos.',
       'Nuestro proveedor de alojamiento y base de datos, para guardar tu cuenta y tu proyecto.',
       'Nuestro proveedor de correo, para enviarte mensajes del servicio.',
+      'Meta (WhatsApp), para mandarte los mensajes de WhatsApp que aceptaste.',
       'Meta (Facebook e Instagram), para medir si nuestros anuncios funcionan. Le compartimos qué pasos diste en el sitio y, cuando compras, el monto de la venta. Tu correo y tu nombre viajan convertidos en una huella cifrada e irreversible: Meta puede usarla para reconocerte si ya tenías cuenta con ellos, pero no puede leer tus datos a partir de ella.',
       'Autoridades, cuando exista una obligación legal.',
     ],

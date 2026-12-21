@@ -22,4 +22,11 @@ export const EMPIEZA = {
   errorPermiso: 'Marca la casilla para poder mandarte tu acceso.',
   errorGeneral: 'No pudimos abrir tu curso. Intenta otra vez en un momento.',
   yaTienes: 'Ya tienes cuenta con ese número. Te mandamos tu acceso por WhatsApp: toca «Abrir mi curso» en el mensaje.',
+  noLlego: '¿No te llegó? Escríbenos y te lo mandamos al momento.',
+  abrirWhatsapp: 'Abrir WhatsApp',
 } as const;
+
+/** El WhatsApp del vendedor del curso. El código del mensaje lo manda con el vendedor del curso. */
+export const WHATSAPP_CURSO = '524428222945';
+export const MENSAJE_NO_LLEGO = 'Hola, quiero entrar a mi curso (MRL-curso-web)';
+export const enlaceWhatsapp = () => `https://wa.me/${WHATSAPP_CURSO}?text=${encodeURIComponent(MENSAJE_NO_LLEGO)}`;
