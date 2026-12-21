@@ -18,6 +18,7 @@ export function firmaRegistro(telefono: string, minuto: number, secreto: string)
 export type AvisoAlClub = { ok: boolean; motivo?: string };
 
 /** `nueva`: se acaba de crear su cuenta. `false`: ya existía y solo pide su acceso. */
+/** `soloAcceso`: no marcó la casilla (o pidió su acceso desde Iniciar sesión): se le manda el acceso, sin permiso de mensajes. */
 export async function avisarAlClub(input: { telefono: string; nueva: boolean; origen: string; soloAcceso?: boolean }): Promise<AvisoAlClub> {
   const secreto = process.env.CURSO_ENLACE_SECRETO;
   if (!secreto || secreto.length < 16) return { ok: false, motivo: 'sin-secreto' };

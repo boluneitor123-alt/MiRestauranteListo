@@ -22,7 +22,8 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(request: Request) {
   const body = await readJson(request);
-  if (body.acepta !== true) return json({ ok: false, error: 'sin-permiso' }, 400);
+  // La casilla es opcional: sin ella solo le mandamos su acceso (sin consejos ni promociones).
+  const conPermiso = body.acepta === true;
   const telefono = telefonoMx(str(body.telefono) ?? '');
   if (!telefono) return json({ ok: false, error: 'telefono-invalido' }, 400);
   const origen = (str(body.origen) ?? 'empieza').replace(/[^\w-]/g, '').slice(0, 40) || 'empieza';
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
   const correo = correoDeWhatsapp(telefono);
 
   if (await service.tieneCuenta(correo)) {
-    const aviso = await avisarAlClub({ telefono, nueva: false, origen });
+    const aviso = await avisarAlClub({ telefono, nueva: false, origen, soloAcceso: !conPermiso });
     if (!aviso.ok) console.error('[empieza] el Club no mandó el acceso', aviso.motivo);
     return json({ ok: true, existe: true });
   }
@@ -44,11 +45,11 @@ export async function POST(request: Request) {
     userId: r.user.id,
     path: '/empieza',
     source: origen,
-    props: { via: 'whatsapp-web', permiso: PERMISO_WEB_VERSION },
+    props: { via: 'whatsapp-web', permiso: conPermiso ? PERMISO_WEB_VERSION : 'sin-permiso' },
   }).catch(() => undefined);
 
   // Si el Club no contesta, la persona entra igual: su curso no depende del mensaje.
-  const aviso = await avisarAlClub({ telefono, nueva: true, origen });
+  const aviso = await avisarAlClub({ telefono, nueva: true, origen, soloAcceso: !conPermiso });
   if (!aviso.ok) console.error('[empieza] el Club no mandó el acceso', aviso.motivo);
 
   const res = json({ ok: true, existe: false, redirectTo: `/app?wa=nueva&utm_source=${encodeURIComponent(origen)}` }, 201);

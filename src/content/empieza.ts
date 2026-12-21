@@ -3,10 +3,13 @@
  * A ella llegan los anuncios de clics al enlace.
  */
 
-/** Lo que acepta al marcar la casilla. Si cambia el texto, cambia la versión. */
-export const PERMISO_WEB_VERSION = 'curso-permiso-web-2026-12-21';
+/**
+ * Lo que acepta al marcar la casilla (opcional desde el diseño B, 21 dic 2026). Si cambia el texto, cambia la versión.
+ * Sin la casilla igual se registra: solo le llega su acceso, sin consejos, recordatorios ni promociones.
+ */
+export const PERMISO_WEB_VERSION = 'curso-permiso-web-2026-12-21b';
 export const PERMISO_WEB_TEXTO =
-  'Acepto recibir por WhatsApp recordatorios y seguimiento de mi prueba, y los Términos y el Aviso de privacidad. Salgo cuando quiera escribiendo BAJA.';
+  'Acepto recibir por WhatsApp consejos, recordatorios de mi prueba y promociones de MiRestauranteListo. Opcional · Cancela escribiendo BAJA.';
 
 export const EMPIEZA = {
   marca: 'MiRestauranteListo',
