@@ -4647,6 +4647,301 @@ export const LESSONS: Record<string, Lesson> = {
       "Contaste la gente en tu hora fuerte",
       "Lo revisaste en dos días distintos"
     ]
+  },
+  "¿Qué tacos te conviene vender?": {
+    "m": 30,
+    "img": "Mostrador de taquería con trompo, plancha y cazuelas de guisado",
+    "s": [
+      "Haz la lista de los tacos que te gustaría vender: pastor, bistec, guisados, carnitas o birria.",
+      "Para cada uno anota qué equipo pide: trompo, plancha, comal, cazo o vaporera.",
+      "Anota también en qué horario se vende más cada uno en tu zona.",
+      "Quédate con los que comparten equipo y horario: así compras menos y trabajas más rápido."
+    ],
+    "e": "Querer vender de todo desde el primer día. Cada tipo de taco suma equipo, compras y merma.",
+    "d": [
+      "Elegiste los tacos que vas a vender",
+      "Sabes qué equipo necesita cada uno"
+    ]
+  },
+  "¿Cuántos tacos salen de un kilo de carne?": {
+    "m": 40,
+    "img": "Báscula de cocina con carne cruda junto a la misma carne ya cocida",
+    "s": [
+      "Pesa un kilo de carne cruda tal como te la entregan.",
+      "Límpiala y cocínala como la vas a servir.",
+      "Pésala otra vez: eso es lo que de verdad puedes servir.",
+      "Divide ese peso entre los gramos que lleva cada taco: así sabes cuántos tacos salen."
+    ],
+    "e": "Calcular tus tacos con el peso crudo. La carne pierde peso al limpiarla y cocinarla, y esa diferencia también la pagaste.",
+    "d": [
+      "Pesaste la carne cruda y cocida",
+      "Sabes cuántos tacos te salen por kilo"
+    ]
+  },
+  "¿Cómo evitar regalar carne sin darte cuenta?": {
+    "m": 30,
+    "img": "Taquero sirviendo carne con una cuchara medidora junto a una báscula",
+    "s": [
+      "Decide cuántos gramos lleva cada taco.",
+      "Elige una cuchara o pinza que siempre sirva esa cantidad.",
+      "Pesa diez tacos servidos y revisa si se cumple.",
+      "Repite la revisión una vez por semana, sobre todo si cambia quién sirve."
+    ],
+    "e": "Dejar que cada quien sirva a ojo. Unos gramos de más en cada taco, todos los días, se vuelven dinero perdido.",
+    "d": [
+      "Definiste los gramos por taco",
+      "Pesaste diez tacos servidos"
+    ]
+  },
+  "¿Puesto, cochera o local?": {
+    "m": 45,
+    "img": "Tres opciones lado a lado: un puesto en la banqueta, una cochera y un local con cortina",
+    "s": [
+      "Puesto: lo más barato para empezar, pero depende de tu permiso y del clima.",
+      "Cochera: usas tu casa, sin renta, pero con menos paso de gente.",
+      "Local: más visible y cómodo, pero con renta, depósito y arreglos desde el primer día.",
+      "Anota cuánto te cuesta empezar en cada uno y elige el que puedes pagar sin pedir prestado."
+    ],
+    "e": "Rentar local antes de probar que tus tacos se venden. La renta se paga aunque no vendas.",
+    "d": [
+      "Comparaste los tres formatos",
+      "Elegiste el que puedes pagar sin pedir prestado"
+    ]
+  },
+  "¿Cuántos tacos necesitas vender al día?": {
+    "m": 40,
+    "img": "Libreta con la cuenta de gastos del mes y la meta de tacos del día",
+    "s": [
+      "Suma tus gastos fijos del mes en Mis números: renta, gas, luz, sueldos.",
+      "Calcula cuánto te deja cada taco: precio menos lo que te cuesta.",
+      "Divide tus gastos fijos entre lo que te deja cada taco: es tu punto de equilibrio del mes.",
+      "Divídelo entre los días que abres: esa es tu meta diaria."
+    ],
+    "e": "Abrir sin una meta diaria. Sin ella no sabes si un día fue bueno ni si tu taquería se paga sola.",
+    "d": [
+      "Calculaste tu punto de equilibrio",
+      "Tienes tu meta de tacos por día"
+    ]
+  },
+  "¿Taquería de mañana, de comida o de noche?": {
+    "m": 20,
+    "img": "Tres escenas de taquería: desayuno, mediodía y noche",
+    "s": [
+      "De mañana: tacos de canasta y guisados para quien va a trabajar.",
+      "De comida: guisados y tacos para quien come rápido a mediodía.",
+      "De noche: pastor y plancha para familias, amigos y salidas.",
+      "Elige el horario en que tu zona tiene más gente con antojo de tacos."
+    ],
+    "e": "Abrir todo el día desde el inicio. Pagas gas, luz y gente en horas en que casi no vendes.",
+    "d": [
+      "Elegiste tu horario",
+      "Sabes qué cliente pasa a esa hora"
+    ]
+  },
+  "¿Quién va a ser tu cliente?": {
+    "m": 20,
+    "img": "Clientes en una taquería: trabajadores, una familia y un grupo de amigos",
+    "s": [
+      "Observa quién pasa por tu zona a la hora que vas a abrir.",
+      "Anota qué busca: comer rápido, salir en familia o algo después de la fiesta.",
+      "Calcula cuánto gastaría en tu taquería y cuántos tacos pediría."
+    ],
+    "e": "Querer venderle a todos con lo mismo. Si no sabes quién es tu cliente, tu menú y tus precios no le hablan a nadie.",
+    "d": [
+      "Describiste a tu cliente más común",
+      "Sabes cuánto gastaría"
+    ]
+  },
+  "¿Qué hace especial a tus tacos?": {
+    "m": 20,
+    "img": "Salsas caseras en molcajete junto a tacos recién servidos",
+    "s": [
+      "Prueba los tacos de tu competencia y anota qué hacen bien y qué no.",
+      "Busca tu diferencia: la salsa, la tortilla, la carne o la rapidez.",
+      "Escríbela en una frase corta que tu cliente pueda repetir."
+    ],
+    "e": "Decir que tus tacos son «los más ricos». Eso lo dicen todos; necesitas algo que el cliente vea o pruebe.",
+    "d": [
+      "Probaste tacos de tu competencia",
+      "Escribiste tu frase"
+    ]
+  },
+  "¿Cómo escoger la ubicación de tu taquería?": {
+    "m": 90,
+    "img": "Esquina con mucha gente por la noche frente a un local disponible",
+    "s": [
+      "Ve a la zona a la hora en que abrirías, no a otra.",
+      "Cuenta cuánta gente pasa en una hora y hacia dónde va.",
+      "Fíjate si hay paradas, oficinas, escuelas o lugares de reunión cerca.",
+      "Repite la cuenta otro día antes de decidir."
+    ],
+    "e": "Escoger el lugar porque es barato o porque te queda cerca. Si no pasa gente a tu hora, no vas a vender.",
+    "d": [
+      "Contaste la gente a tu hora de abrir",
+      "Lo revisaste en dos días distintos"
+    ]
+  },
+  "¿Qué tan cerca está tu competencia?": {
+    "m": 60,
+    "img": "Mapa de una colonia con tres taquerías marcadas",
+    "s": [
+      "Marca en un mapa las taquerías que hay a pocas cuadras.",
+      "Visita tres y anota precios, horarios y qué piden más.",
+      "Fíjate qué les falta: un horario, un taco o un servicio.",
+      "Decide si te conviene abrir cerca, más lejos o con algo diferente."
+    ],
+    "e": "Abrir junto a una taquería con clientela fiel ofreciendo lo mismo. Te toca competir solo por precio.",
+    "d": [
+      "Visitaste tres taquerías cercanas",
+      "Sabes qué les falta"
+    ]
+  },
+  "¿Smash, clásica o artesanal?": {
+    "m": 30,
+    "img": "Tres hamburguesas lado a lado: smash delgada, clásica y artesanal alta",
+    "s": [
+      "Smash: carne delgada aplastada en la plancha, rápida de hacer.",
+      "Clásica: medallón de grosor medio, la que más gente conoce.",
+      "Artesanal: medallón grueso y pan especial; cuesta más y tarda más.",
+      "Elige un estilo principal según tu cliente, tu equipo y la velocidad que necesitas."
+    ],
+    "e": "Mezclar los tres estilos sin plan. Cada uno pide tiempos y carnes distintos y complica tu cocina.",
+    "d": [
+      "Elegiste tu estilo principal",
+      "Escribiste por qué tu cliente lo preferiría"
+    ]
+  },
+  "¿Cómo comprar y porcionar la carne?": {
+    "m": 45,
+    "img": "Medallones de carne del mismo tamaño sobre una charola con báscula",
+    "s": [
+      "Decide el peso de tu medallón según tu estilo de hamburguesa.",
+      "Cotiza la carne con dos proveedores y pregunta qué mezcla y qué tanta grasa tiene.",
+      "Pesa y forma cada medallón igual, con báscula o con un molde.",
+      "Guárdalos en frío, separados, y usa primero los más viejos."
+    ],
+    "e": "Formar los medallones a ojo. Si cada uno pesa distinto, tu costo y tu cocción cambian en cada hamburguesa.",
+    "d": [
+      "Definiste el peso de tu medallón",
+      "Cotizaste la carne con dos proveedores"
+    ]
+  },
+  "¿Cuántas hamburguesas saca tu plancha por hora?": {
+    "m": 40,
+    "img": "Plancha llena de medallones con un cronómetro al lado",
+    "s": [
+      "Cuenta cuántos medallones caben en tu plancha al mismo tiempo.",
+      "Mide cuánto tarda una tanda desde que entra la carne hasta que sale.",
+      "Haz la cuenta de cuántas tandas caben en una hora: esa es tu capacidad.",
+      "Compárala con los pedidos que esperas en tu hora más fuerte."
+    ],
+    "e": "Abrir sin saber cuánto aguanta tu equipo. En hora pico los pedidos se atrasan y el cliente se va.",
+    "d": [
+      "Mediste tu capacidad por hora",
+      "La comparaste con tu hora más fuerte"
+    ]
+  },
+  "¿Qué combo te deja más dinero?": {
+    "m": 45,
+    "img": "Combo de hamburguesa con papas y refresco junto a una hamburguesa sola",
+    "s": [
+      "Costea en Mis números tu hamburguesa sola, con pan, carne, queso, verdura y empaque.",
+      "Costea las papas y la bebida por separado.",
+      "Suma el combo y compara lo que te deja contra la hamburguesa sola.",
+      "Pon el combo que más te deja en el lugar más visible de tu menú."
+    ],
+    "e": "Poner precio al combo sin costearlo. A veces el descuento del combo se come lo que ganabas con las papas.",
+    "d": [
+      "Costeaste la hamburguesa sola y el combo",
+      "Sabes cuál te deja más"
+    ]
+  },
+  "¿Cómo llega bien una hamburguesa a domicilio?": {
+    "m": 40,
+    "img": "Hamburguesa en su caja con papas aparte, lista para entregar",
+    "s": [
+      "Prueba dos empaques: caja de cartón y envoltura de papel.",
+      "Manda las papas aparte y con ventilación para que no se aguaden.",
+      "Deja una hamburguesa veinte minutos en su empaque y revisa cómo queda.",
+      "Costea en Mis números lo que te queda después de la comisión de la app."
+    ],
+    "e": "Usar el empaque más barato sin probarlo. Una hamburguesa aguada trae malas reseñas y no se vuelve a pedir.",
+    "d": [
+      "Probaste tu empaque con el tiempo de entrega",
+      "Sabes lo que te queda después de la comisión"
+    ]
+  },
+  "¿Hamburguesería en local, desde casa o en food truck?": {
+    "m": 40,
+    "img": "Tres formatos: una cocina de casa, un food truck y un local con mesas",
+    "s": [
+      "Desde casa: la inversión más baja; vendes por pedidos y redes.",
+      "Food truck: te mueves a donde está la gente, pero pide permiso y equipo especial.",
+      "Local: más visible y con mesas, pero con renta y gastos fijos desde el primer día.",
+      "Compara lo que cuesta empezar en cada uno y elige con cuál puedes arrancar."
+    ],
+    "e": "Empezar con el formato más caro sin haber probado tus hamburguesas. Prueba primero con lo más chico que puedas.",
+    "d": [
+      "Comparaste los tres formatos",
+      "Elegiste con cuál vas a empezar"
+    ]
+  },
+  "¿Quién va a comer tus hamburguesas?": {
+    "m": 20,
+    "img": "Grupo de estudiantes y una familia comiendo hamburguesas",
+    "s": [
+      "Piensa quién vive, estudia o trabaja cerca de donde vas a vender.",
+      "Anota a qué hora se le antoja una hamburguesa y con quién la come.",
+      "Calcula cuánto pagaría por un combo."
+    ],
+    "e": "Hacer la hamburguesa que a ti te gusta sin pensar en quién la va a pagar.",
+    "d": [
+      "Describiste a tu cliente",
+      "Sabes cuánto pagaría por un combo"
+    ]
+  },
+  "¿Qué hace diferente a tu hamburguesa?": {
+    "m": 20,
+    "img": "Hamburguesa con una salsa de la casa escurriendo junto a la competencia",
+    "s": [
+      "Prueba las hamburguesas de tu competencia y anota qué hacen bien y qué no.",
+      "Busca tu diferencia: el pan, la carne, una salsa de la casa o la presentación.",
+      "Escríbela en una frase que se vea en tu menú y en tus fotos."
+    ],
+    "e": "Decir que tu hamburguesa es «la mejor». Eso lo dicen todos; necesitas algo que el cliente vea o pruebe.",
+    "d": [
+      "Probaste hamburguesas de tu competencia",
+      "Escribiste tu frase"
+    ]
+  },
+  "¿Cómo ponerle nombre a tus hamburguesas?": {
+    "m": 20,
+    "img": "Menú con nombres cortos y llamativos para cada hamburguesa",
+    "s": [
+      "Usa nombres cortos, fáciles de decir en voz alta.",
+      "Que el nombre dé una pista de lo que lleva o de tu estilo.",
+      "Evita nombres que se confundan entre sí o que nadie sepa pronunciar."
+    ],
+    "e": "Poner nombres largos o en otro idioma que tu cliente no sabe pronunciar. Si le da pena pedirla, pide otra cosa.",
+    "d": [
+      "Nombraste tus tres hamburguesas principales",
+      "Se pueden decir en voz alta sin trabarse"
+    ]
+  },
+  "¿Dónde te conviene vender hamburguesas?": {
+    "m": 90,
+    "img": "Calle con escuelas y gente por la noche frente a un local",
+    "s": [
+      "Ve a tu zona en la noche, que es cuando más se venden hamburguesas.",
+      "Cuenta cuánta gente pasa en una hora y hacia dónde va.",
+      "Fíjate si hay escuelas, gimnasios, oficinas o lugares de reunión cerca.",
+      "Si vendes a domicilio, revisa hasta dónde llegas sin que se enfríe."
+    ],
+    "e": "Escoger el lugar solo por la renta. Si no pasa gente cuando se antoja una hamburguesa, no vas a vender.",
+    "d": [
+      "Contaste la gente en la noche",
+      "Sabes hasta dónde puedes repartir"
+    ]
   }
 };
 

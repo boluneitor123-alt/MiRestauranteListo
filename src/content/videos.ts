@@ -724,6 +724,86 @@ export const VIDEOS_PRIVADOS: Record<string, VideoPrivado> = {
     privado: 'lecciones/cafeteria-10-donde-poner-tu-cafeteria.mp4',
     portadaPrivada: 'lecciones/cafeteria-10-donde-poner-tu-cafeteria.jpg',
   },
+  '¿Qué tacos te conviene vender?': {
+    privado: 'lecciones/taqueria-01-que-tacos-te-conviene-vender.mp4',
+    portadaPrivada: 'lecciones/taqueria-01-que-tacos-te-conviene-vender.jpg',
+  },
+  '¿Cuántos tacos salen de un kilo de carne?': {
+    privado: 'lecciones/taqueria-02-cuantos-tacos-salen-de-un-kilo-de-carne.mp4',
+    portadaPrivada: 'lecciones/taqueria-02-cuantos-tacos-salen-de-un-kilo-de-carne.jpg',
+  },
+  '¿Cómo evitar regalar carne sin darte cuenta?': {
+    privado: 'lecciones/taqueria-03-como-evitar-regalar-carne-sin-darte-cuenta.mp4',
+    portadaPrivada: 'lecciones/taqueria-03-como-evitar-regalar-carne-sin-darte-cuenta.jpg',
+  },
+  '¿Puesto, cochera o local?': {
+    privado: 'lecciones/taqueria-04-puesto-cochera-o-local.mp4',
+    portadaPrivada: 'lecciones/taqueria-04-puesto-cochera-o-local.jpg',
+  },
+  '¿Cuántos tacos necesitas vender al día?': {
+    privado: 'lecciones/taqueria-05-cuantos-tacos-necesitas-vender-al-dia.mp4',
+    portadaPrivada: 'lecciones/taqueria-05-cuantos-tacos-necesitas-vender-al-dia.jpg',
+  },
+  '¿Taquería de mañana, de comida o de noche?': {
+    privado: 'lecciones/taqueria-06-taqueria-de-manana-de-comida-o-de-noche.mp4',
+    portadaPrivada: 'lecciones/taqueria-06-taqueria-de-manana-de-comida-o-de-noche.jpg',
+  },
+  '¿Quién va a ser tu cliente?': {
+    privado: 'lecciones/taqueria-07-quien-va-a-ser-tu-cliente.mp4',
+    portadaPrivada: 'lecciones/taqueria-07-quien-va-a-ser-tu-cliente.jpg',
+  },
+  '¿Qué hace especial a tus tacos?': {
+    privado: 'lecciones/taqueria-08-que-hace-especial-a-tus-tacos.mp4',
+    portadaPrivada: 'lecciones/taqueria-08-que-hace-especial-a-tus-tacos.jpg',
+  },
+  '¿Cómo escoger la ubicación de tu taquería?': {
+    privado: 'lecciones/taqueria-09-como-escoger-la-ubicacion-de-tu-taqueria.mp4',
+    portadaPrivada: 'lecciones/taqueria-09-como-escoger-la-ubicacion-de-tu-taqueria.jpg',
+  },
+  '¿Qué tan cerca está tu competencia?': {
+    privado: 'lecciones/taqueria-10-que-tan-cerca-esta-tu-competencia.mp4',
+    portadaPrivada: 'lecciones/taqueria-10-que-tan-cerca-esta-tu-competencia.jpg',
+  },
+  '¿Smash, clásica o artesanal?': {
+    privado: 'lecciones/hamburgueseria-01-smash-clasica-o-artesanal.mp4',
+    portadaPrivada: 'lecciones/hamburgueseria-01-smash-clasica-o-artesanal.jpg',
+  },
+  '¿Cómo comprar y porcionar la carne?': {
+    privado: 'lecciones/hamburgueseria-02-como-comprar-y-porcionar-la-carne.mp4',
+    portadaPrivada: 'lecciones/hamburgueseria-02-como-comprar-y-porcionar-la-carne.jpg',
+  },
+  '¿Cuántas hamburguesas saca tu plancha por hora?': {
+    privado: 'lecciones/hamburgueseria-03-cuantas-hamburguesas-saca-tu-plancha-por-hora.mp4',
+    portadaPrivada: 'lecciones/hamburgueseria-03-cuantas-hamburguesas-saca-tu-plancha-por-hora.jpg',
+  },
+  '¿Qué combo te deja más dinero?': {
+    privado: 'lecciones/hamburgueseria-04-que-combo-te-deja-mas-dinero.mp4',
+    portadaPrivada: 'lecciones/hamburgueseria-04-que-combo-te-deja-mas-dinero.jpg',
+  },
+  '¿Cómo llega bien una hamburguesa a domicilio?': {
+    privado: 'lecciones/hamburgueseria-05-como-llega-bien-una-hamburguesa-a-domicilio.mp4',
+    portadaPrivada: 'lecciones/hamburgueseria-05-como-llega-bien-una-hamburguesa-a-domicilio.jpg',
+  },
+  '¿Hamburguesería en local, desde casa o en food truck?': {
+    privado: 'lecciones/hamburgueseria-06-hamburgueseria-en-local-desde-casa-o-en-food-truck.mp4',
+    portadaPrivada: 'lecciones/hamburgueseria-06-hamburgueseria-en-local-desde-casa-o-en-food-truck.jpg',
+  },
+  '¿Quién va a comer tus hamburguesas?': {
+    privado: 'lecciones/hamburgueseria-07-quien-va-a-comer-tus-hamburguesas.mp4',
+    portadaPrivada: 'lecciones/hamburgueseria-07-quien-va-a-comer-tus-hamburguesas.jpg',
+  },
+  '¿Qué hace diferente a tu hamburguesa?': {
+    privado: 'lecciones/hamburgueseria-08-que-hace-diferente-a-tu-hamburguesa.mp4',
+    portadaPrivada: 'lecciones/hamburgueseria-08-que-hace-diferente-a-tu-hamburguesa.jpg',
+  },
+  '¿Cómo ponerle nombre a tus hamburguesas?': {
+    privado: 'lecciones/hamburgueseria-09-como-ponerle-nombre-a-tus-hamburguesas.mp4',
+    portadaPrivada: 'lecciones/hamburgueseria-09-como-ponerle-nombre-a-tus-hamburguesas.jpg',
+  },
+  '¿Dónde te conviene vender hamburguesas?': {
+    privado: 'lecciones/hamburgueseria-10-donde-te-conviene-vender-hamburguesas.mp4',
+    portadaPrivada: 'lecciones/hamburgueseria-10-donde-te-conviene-vender-hamburguesas.jpg',
+  },
 };
 
 export const VIDEOS: Record<string, VideoDeLeccion> = {

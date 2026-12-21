@@ -200,7 +200,27 @@ export const MINUTOS_DE_LECCION: Record<string, number> = {
   "¿Quién va a ser tu cliente de todos los días?": 20,
   "¿Café de especialidad o café tradicional?": 30,
   "¿Qué hace diferente a tu cafetería?": 20,
-  "¿Dónde poner tu cafetería?": 90
+  "¿Dónde poner tu cafetería?": 90,
+  "¿Qué tacos te conviene vender?": 30,
+  "¿Cuántos tacos salen de un kilo de carne?": 40,
+  "¿Cómo evitar regalar carne sin darte cuenta?": 30,
+  "¿Puesto, cochera o local?": 45,
+  "¿Cuántos tacos necesitas vender al día?": 40,
+  "¿Taquería de mañana, de comida o de noche?": 20,
+  "¿Quién va a ser tu cliente?": 20,
+  "¿Qué hace especial a tus tacos?": 20,
+  "¿Cómo escoger la ubicación de tu taquería?": 90,
+  "¿Qué tan cerca está tu competencia?": 60,
+  "¿Smash, clásica o artesanal?": 30,
+  "¿Cómo comprar y porcionar la carne?": 45,
+  "¿Cuántas hamburguesas saca tu plancha por hora?": 40,
+  "¿Qué combo te deja más dinero?": 45,
+  "¿Cómo llega bien una hamburguesa a domicilio?": 40,
+  "¿Hamburguesería en local, desde casa o en food truck?": 40,
+  "¿Quién va a comer tus hamburguesas?": 20,
+  "¿Qué hace diferente a tu hamburguesa?": 20,
+  "¿Cómo ponerle nombre a tus hamburguesas?": 20,
+  "¿Dónde te conviene vender hamburguesas?": 90
 };
 
 /** Minutos de una lección. El de reserva es el mismo de `FALLBACK_LESSON`. */
