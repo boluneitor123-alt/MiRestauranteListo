@@ -220,13 +220,30 @@ export function fuenteDeVisita(): string {
  * embudo y la activación del panel. `sendBeacon` no espera respuesta y
  * sobrevive a cerrar la pestaña.
  */
+/**
+ * El id del equipo; si no existe, se crea aquí (el mismo formato que `getDeviceId`).
+ * Sin esto, quien entra directo a una página sin la app (como /empieza desde un anuncio)
+ * mandaba su visita sin equipo y el embudo, que cuenta equipos distintos, no la veía.
+ */
+function equipo(): string {
+  try {
+    const guardado = window.localStorage.getItem(CLAVE_EQUIPO);
+    if (guardado) return guardado;
+    const id = globalThis.crypto?.randomUUID?.() ?? `dev-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+    window.localStorage.setItem(CLAVE_EQUIPO, id);
+    return id;
+  } catch {
+    return '';
+  }
+}
+
 export function espejo(nombre: string, datos: Record<string, unknown> = {}): void {
   if (typeof window === 'undefined') return;
   try {
     const cuerpo = JSON.stringify({
       name: nombre,
       props: datos,
-      deviceId: window.localStorage.getItem(CLAVE_EQUIPO) ?? '',
+      deviceId: equipo(),
       path: window.location.pathname,
       source: fuenteDeVisita(),
     });

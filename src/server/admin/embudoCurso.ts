@@ -233,11 +233,15 @@ const NOMBRES: Record<string, string> = {
   [EVENTOS.calculadoraUsada]: 'Usó la calculadora',
 };
 
-/** Lo último que pasó, en vivo (sin las visitas sueltas, que serían ruido). */
+/** Lo último que pasó, en vivo (sin las visitas sueltas, salvo las de /empieza). */
 export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
   const prisma = getPrisma();
   const ev = await prisma.appEvent.findMany({
-    where: { name: { not: EVENTOS.pageView }, createdAt: { gte: new Date(INICIO_DATOS) } },
+    // Las visitas sueltas serían ruido, salvo la llegada a /empieza: es la entrada de los anuncios.
+    where: {
+      createdAt: { gte: new Date(INICIO_DATOS) },
+      OR: [{ name: { not: EVENTOS.pageView } }, { name: EVENTOS.pageView, path: { startsWith: '/empieza' } }],
+    },
     orderBy: { createdAt: 'desc' },
     take: limite,
   });
@@ -252,7 +256,7 @@ export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
     return {
       cuando: e.createdAt.toISOString(),
       quien: (e.userId && quien.get(e.userId)) || `Visitante ${(e.deviceId ?? '').slice(0, 6)}`,
-      evento: NOMBRES[e.name] ?? e.name,
+      evento: e.name === EVENTOS.pageView && e.path?.startsWith('/empieza') ? 'Llegó a la página de registro' : NOMBRES[e.name] ?? e.name,
       detalle,
       fuente: e.source || 'directo',
     };
