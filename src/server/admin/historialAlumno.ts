@@ -216,7 +216,7 @@ export async function leerHistorialAlumno(userId: string): Promise<PasoHistorial
 export async function leerUltimaActividad(): Promise<Map<string, number>> {
   const db = getPrisma();
   const [ev, tareas] = await Promise.all([
-    db.appEvent.groupBy({ by: ['userId'], where: { userId: { not: null } }, _max: { createdAt: true } }),
+    db.appEvent.groupBy({ by: ['userId'], where: { userId: { not: null }, OR: [{ path: null }, { NOT: { path: { startsWith: '/admin' } } }] }, _max: { createdAt: true } }),
     db.completedTask.groupBy({ by: ['projectId'], _max: { doneAt: true } }),
   ]);
   const proyectos = await db.project.findMany({ select: { id: true, userId: true } });
