@@ -106,6 +106,8 @@ export function Empieza({ trialDays }: { trialDays: number }) {
         return;
       }
       medir(EVENTOS.completeRegistration, { via: 'whatsapp-web', permiso: ok }, { unaVez: true });
+      // Lead = contacto con permiso de promociones por WhatsApp (lo que más le sirve a Meta para optimizar).
+      if (ok) medir(EVENTOS.lead, { via: 'whatsapp-web', permiso: 'promociones' }, { unaVez: true });
       window.location.href = b.redirectTo || '/app';
     } catch {
       setEstado('listo');
@@ -114,6 +116,7 @@ export function Empieza({ trialDays }: { trialDays: number }) {
   };
 
   const volverAlFormulario = () => {
+    medir(EVENTOS.verApp, { donde: 'boton-final' });
     tel.current?.focus();
     formulario.current?.scrollIntoView({ block: 'center' });
   };
@@ -122,7 +125,7 @@ export function Empieza({ trialDays }: { trialDays: number }) {
     <main className="emb">
       <header>
         <Marca />
-        <a href="#recorrido">
+        <a href="#recorrido" onClick={() => medir(EVENTOS.verApp, { donde: 'encabezado' }, { unaVez: true })}>
           <span>▶</span> Ver la app
         </a>
       </header>
@@ -155,7 +158,7 @@ export function Empieza({ trialDays }: { trialDays: number }) {
                 <p>Te mandamos tu acceso por WhatsApp: toca «Abrir mi curso» en el mensaje.</p>
                 <small>{T.noLlego}</small>
               </div>
-              <a className="cta" href={enlaceWhatsapp()} onClick={() => medir(EVENTOS.entroPorWhatsapp, { donde: 'empieza-ya-tiene' })}>
+              <a className="cta" href={enlaceWhatsapp()} onClick={() => medir(EVENTOS.contactoWhatsApp, { donde: 'empieza-ya-tiene' })}>
                 <IconoWhatsapp />
                 {T.abrirWhatsapp}
               </a>
@@ -179,12 +182,21 @@ export function Empieza({ trialDays }: { trialDays: number }) {
                   onChange={(ev) => {
                     setNumero(ev.target.value);
                     setError('');
+                    medir(EVENTOS.leadIntent, { donde: 'empieza' }, { unaVez: true });
                   }}
                 />
               </div>
               <div role="alert">{error}</div>
               <label className="opt">
-                <input id="ok" type="checkbox" checked={ok} onChange={(ev) => setOk(ev.target.checked)} />
+                <input
+                  id="ok"
+                  type="checkbox"
+                  checked={ok}
+                  onChange={(ev) => {
+                    setOk(ev.target.checked);
+                    if (ev.target.checked) medir(EVENTOS.permisoMarcado, { donde: 'empieza' }, { unaVez: true });
+                  }}
+                />
                 <span>
                   <strong>Quiero recibir consejos gratis</strong>
                   Acepto recibir por WhatsApp consejos, recordatorios de mi prueba y promociones de MiRestauranteListo.
@@ -207,7 +219,11 @@ export function Empieza({ trialDays }: { trialDays: number }) {
 
       <section id="recorrido">
         <div className="movie">
-          <video src={`${A}/ruta.mp4`} poster={`${A}/ruta-portada.jpg`} muted autoPlay loop playsInline controls preload="metadata" aria-label="Recorrido por Mi ruta" />
+          <video
+            onVolumeChange={(ev) => {
+              if (!ev.currentTarget.muted) medir(EVENTOS.videoReproducido, { video: 'ruta', donde: 'empieza' }, { unaVez: true });
+            }}
+            src={`${A}/ruta.mp4`} poster={`${A}/ruta-portada.jpg`} muted autoPlay loop playsInline controls preload="metadata" aria-label="Recorrido por Mi ruta" />
         </div>
         <div>
           <h2>Mira la app por dentro</h2>

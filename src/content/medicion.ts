@@ -61,6 +61,9 @@ export const EVENTOS = {
   primerCalculoPropio: 'PrimerCalculoPropio',
   /* Vio la pantalla del último día de prueba. */
   cierreDePruebaVisto: 'CierreDePruebaVisto',
+  /* Página /empieza (diseño B, 21 dic 2026). */
+  permisoMarcado: 'PermisoMarcado',
+  verApp: 'VerApp',
   /* Sólo para el panel (no va al píxel): qué pestaña abrió dentro de la app. */
   pantallaAbierta: 'PantallaAbierta',
 } as const;
