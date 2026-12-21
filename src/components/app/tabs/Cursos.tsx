@@ -63,6 +63,12 @@ const ESCENA: Record<string, string> = {
 
 type Estado = 'certificado' | 'cerrado' | 'curso' | 'nuevo';
 
+/** «Dueño de una Cafetería» → «Cafetería»: en el catálogo el título ya dice que son para dueños. */
+const corto = (nombre: string) => {
+  const r = nombre.replace(/^Dueño de (una|un) /, '');
+  return r.charAt(0).toUpperCase() + r.slice(1);
+};
+
 export function Cursos({
   state,
   level,
@@ -122,8 +128,8 @@ export function Cursos({
           <ArrowLeft size={18} strokeWidth={2.8} aria-hidden /> Certificaciones
         </button>
         <header className="lg-cab lg-cat-cab">
-          <h1>¿Qué negocio quieres abrir?</h1>
-          <p>Certifícate como dueño del negocio que sueñas: lo que solo se aprende en ese tipo de restaurante.</p>
+          <h1>Certifícate como dueño de…</h1>
+          <p>Lo que solo se aprende en cada tipo de restaurante. Elige el negocio que quieres abrir.</p>
         </header>
         <div className="lg-giros">
           {giros.map((m) => (
@@ -143,7 +149,7 @@ export function Cursos({
                 {m.emoji}
               </span>
               <span className="lg-reto-txt">
-                <b>{m.name}</b>
+                <b>{corto(m.name)}</b>
                 <small>
                   En construcción · {m.done}/{m.total}
                 </small>
