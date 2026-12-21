@@ -14,7 +14,7 @@ import { ROUTE_MODULES } from '@/content/route';
 
 /** Cuántas lecciones trae la ruta, contadas del contenido (sin escribirlas a mano). */
 const LECCIONES_DE_RUTA = ROUTE_MODULES.filter((m) => !m.course).reduce((n, m) => n + m.tasks.length, 0);
-const CERTIFICACIONES = ROUTE_MODULES.filter((m) => m.course).length;
+const CERTIFICACIONES = ROUTE_MODULES.filter((m) => m.course && !m.giro).length;
 
 /** Cómo eligió pagar. */
 type Metodo = 'tarjeta' | 'oxxo' | 'mp';

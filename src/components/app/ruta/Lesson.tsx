@@ -9,6 +9,7 @@ import { money } from '@/domain/format';
 import { Candado } from '@/components/app/Candado';
 import { RADIUS, text } from '@/components/ui';
 import { IMAGENES_LECCIONES } from '@/content/imagenesLecciones';
+import { ROUTE_MODULES } from '@/content/route';
 
 const FORMATOS: [string, string][] = [
   ['puesto', 'Puesto o food truck'],
@@ -256,6 +257,8 @@ export function Lesson({
     enseñan **antes** de comprar, en el letrero de la lección cerrada.
   */
   const minutos = minutosDeLeccion(title);
+  /* Certificación por tipo de restaurante: sin video ni duración medida todavía. */
+  const giro = ROUTE_MODULES.find((m) => m.id === moduleId && m.giro);
   const contenido = useLeccion(moduleId, title, alcance !== 'cerrado' && !esPropia);
   const lesson = contenido.estado === 'lista' ? contenido.contenido.leccion : null;
   const art = contenido.estado === 'lista' ? contenido.contenido.arte : null;
@@ -317,9 +320,11 @@ export function Lesson({
             <div className="v3-progreso" aria-hidden>
               <span style={{ width: `${Math.round(((index + 1) / Math.max(total, 1)) * 100)}%` }} />
             </div>
-            <span>
-              <Clock size={15} strokeWidth={2.4} aria-hidden /> {minutos} min
-            </span>
+            {giro ? null : (
+              <span>
+                <Clock size={15} strokeWidth={2.4} aria-hidden /> {minutos} min
+              </span>
+            )}
           </div>
           <div className="v3-lec-cab">
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -333,8 +338,12 @@ export function Lesson({
             <span className="v3-lec-ilustra" aria-hidden>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="v3-lec-destellos" src="/ruta/lec-destellos.webp" alt="" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={enCurso ? `/certificaciones/ico-${moduleId}.webp` : `/ruta/mod-${moduleId}.webp`} alt="" />
+              {giro ? (
+                <span className="v3-lec-emoji">{giro.emoji}</span>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={enCurso ? `/certificaciones/ico-${moduleId}.webp` : `/ruta/mod-${moduleId}.webp`} alt="" />
+              )}
             </span>
           </div>
         </>
@@ -390,6 +399,12 @@ export function Lesson({
       }}
     >
       {encabezado}
+
+      {giro ? (
+        <p className="v3-construccion" role="note">
+          <b>En construcción.</b> Estamos preparando el video y el contenido completo de esta lección.
+        </p>
+      ) : null}
 
       {!esPropia && contenido.estado === 'cargando' ? <Esqueleto /> : null}
       {!esPropia && contenido.estado === 'sin-contenido' ? (

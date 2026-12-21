@@ -37,15 +37,40 @@ const modules: RouteModule[] = [
   },
 ];
 
+/** Sin las certificaciones por tipo de restaurante (20 dic 2026), que van aparte. */
+const BASE = ROUTE_MODULES.filter((m) => !m.giro);
+
+describe('certificaciones por tipo de restaurante', () => {
+  const giros = ROUTE_MODULES.filter((m) => m.giro);
+  it('son 10, de 5 lecciones cada una, y van al final del catálogo', () => {
+    expect(giros).toHaveLength(10);
+    for (const m of giros) {
+      expect(m.course).toBe(true);
+      expect(m.tasks).toHaveLength(5);
+      expect(m.emoji).toBeTruthy();
+    }
+    expect(ROUTE_MODULES.slice(-10)).toEqual(giros);
+  });
+  it('no suman a las lecciones que se venden ni al avance de certificaciones', () => {
+    expect(TOTAL_ROUTE_TASKS).toBe(181);
+    const p = projectProgress({ modules: ROUTE_MODULES, done: {} });
+    expect(p.cursos.total).toBe(106);
+  });
+  it('sus títulos no chocan con los de otras lecciones', () => {
+    const titulos = ROUTE_MODULES.flatMap((m) => m.tasks.map((t) => t.title));
+    expect(new Set(titulos).size).toBe(titulos.length);
+  });
+});
+
 describe('contenido de Mi Ruta (README § 1.6)', () => {
   it('trae 22 módulos y 181 tareas (17 lecciones nuevas en la ruta, 18 dic 2026)', () => {
-    expect(ROUTE_MODULES).toHaveLength(22);
+    expect(BASE).toHaveLength(22);
     expect(TOTAL_ROUTE_TASKS).toBe(181);
   });
 
   it('separa los 14 módulos de ruta de los 8 cursos extendidos', () => {
-    expect(ROUTE_MODULES.filter((m) => !m.course)).toHaveLength(14);
-    expect(ROUTE_MODULES.filter((m) => m.course).map((m) => m.id)).toEqual([
+    expect(BASE.filter((m) => !m.course)).toHaveLength(14);
+    expect(BASE.filter((m) => m.course).map((m) => m.id)).toEqual([
       'ventas',
       'metaads',
       'maps',
@@ -62,7 +87,7 @@ describe('contenido de Mi Ruta (README § 1.6)', () => {
   });
 
   it('reparte las tareas como el prototipo', () => {
-    const porModulo = Object.fromEntries(ROUTE_MODULES.map((m) => [m.id, m.tasks.length]));
+    const porModulo = Object.fromEntries(BASE.map((m) => [m.id, m.tasks.length]));
     expect(porModulo).toEqual({
       concepto: 6,
       numeros: 5,
@@ -231,7 +256,7 @@ describe('los mini cursos no entran en el avance para abrir', () => {
 
   it('los dos conteos son disjuntos y juntos son el catálogo entero', () => {
     const p = projectProgress({ modules: ROUTE_MODULES, done: {} });
-    const lecciones = ROUTE_MODULES.reduce((a, m) => a + m.tasks.length, 0);
+    const lecciones = BASE.reduce((a, m) => a + m.tasks.length, 0);
     expect(p.total).toBe(75);
     expect(p.cursos.total).toBe(106);
     expect(p.total + p.cursos.total).toBe(lecciones);

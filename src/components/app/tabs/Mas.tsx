@@ -301,7 +301,7 @@ export function Mas({
       <InterruptoresDeSonido />
 
       <SeccionesDeMas
-        cursos={diagnosis.progress.modules.filter((m) => m.course)}
+        cursos={diagnosis.progress.modules.filter((m) => m.course && !m.giro)}
         recursos={RESOURCES.length}
         level={nivelDeAcceso(entitlement)}
         onAbrirModulo={(module) => onGo({ tab: 'ruta', module })}

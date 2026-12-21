@@ -89,7 +89,7 @@ export function Etapas({
     etapas.find((e) => e.state === 'En progreso') ??
     etapas.find((e) => e.state !== 'Completado') ??
     etapas.at(-1);
-  const cursos = progress.modules.filter((m) => m.course);
+  const cursos = progress.modules.filter((m) => m.course && !m.giro);
   const lecciones = cursos.reduce((a, c) => a + c.total, 0);
 
   return (

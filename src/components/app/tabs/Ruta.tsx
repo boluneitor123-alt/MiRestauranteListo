@@ -348,7 +348,19 @@ export function Ruta({
         })}
       </div>
 
-      {current.course ? (
+      {current.giro ? (
+        <section className="mp-cert" data-estado="pendiente">
+          <div className="mp-cert-cab">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/certificaciones/medalla.webp" alt="" aria-hidden />
+            <i className="v3-sep" aria-hidden />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <h2>En construcción</h2>
+              <p>Estamos preparando los videos y los casos prácticos de esta certificación. Mientras, ya puedes avanzar con sus lecciones.</p>
+            </div>
+          </div>
+        </section>
+      ) : current.course ? (
         <TarjetaCertificacion
           module={current}
           abierta={alcanceDeModulo(level, current.id) !== 'cerrado'}
@@ -420,18 +432,25 @@ function ModuleCard({
         {module.course ? (
           <span className="mp-cab-chip">
             <Star size={12} fill="currentColor" strokeWidth={0} aria-hidden /> Certificación
+            {module.giro ? ' · En construcción' : ''}
           </span>
         ) : null}
         <h1>{module.name}</h1>
         <p>{module.desc}</p>
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        className="mp-cab-img"
-        src={module.course ? `/certificaciones/${module.id}-per.webp` : `/ruta/mod-${module.id}.webp`}
-        alt=""
-        aria-hidden
-      />
+      {module.giro ? (
+        <span className="mp-cab-img mp-cab-emoji" aria-hidden>
+          {module.emoji}
+        </span>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          className="mp-cab-img"
+          src={module.course ? `/certificaciones/${module.id}-per.webp` : `/ruta/mod-${module.id}.webp`}
+          alt=""
+          aria-hidden
+        />
+      )}
       <div className="mp-cab-av">
         <span className="mp-barra" aria-hidden>
           <span style={{ width: `${module.skipped ? 0 : module.pct}%` }} />

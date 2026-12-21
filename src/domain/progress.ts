@@ -37,6 +37,9 @@ export interface RouteModule {
   col?: string;
   /** true en los cuatro mini cursos con estrella. */
   course?: boolean;
+  /** Certificación por tipo de restaurante: no entra al avance de certificaciones. */
+  giro?: boolean;
+  emoji?: string;
   tasks: Array<Omit<RouteTask, 'key' | 'moduleId'>>;
 }
 
@@ -101,6 +104,9 @@ export interface ModuleProgress {
   col: string;
   /** true en los cuatro mini cursos con estrella. */
   course: boolean;
+  /** Certificación por tipo de restaurante (su propio catálogo). */
+  giro: boolean;
+  emoji?: string;
   skipped: boolean;
   /** Motivo declarado al omitir el módulo. */
   reason?: string;
@@ -162,6 +168,8 @@ export function projectProgress(input: ProgressInput): ProjectProgress {
       desc: m.desc,
       col: m.col ?? 'accent-500',
       course: !!m.course,
+      giro: !!m.giro,
+      ...(m.emoji ? { emoji: m.emoji } : {}),
       skipped: isSkipped,
       reason: skipped[m.id],
       total: cuentan.length,
@@ -181,7 +189,7 @@ export function projectProgress(input: ProgressInput): ProjectProgress {
   };
 
   const ruta = avance(deLaRuta);
-  const cursos = avance(counted.filter((m) => m.course));
+  const cursos = avance(counted.filter((m) => m.course && !m.giro));
 
   /*
     La siguiente tarea sí recorre todo, ruta primero: los mini cursos van al
@@ -189,7 +197,7 @@ export function projectProgress(input: ProgressInput): ProjectProgress {
     no queda nada de la ruta pendiente. Quien terminó de abrir merece que la
     app le siga diciendo qué sigue.
   */
-  const nextTask = counted.flatMap((m) => m.tasks).find((t) => !t.fueraDeFormato && !input.done[t.key]);
+  const nextTask = counted.filter((m) => !m.giro).flatMap((m) => m.tasks).find((t) => !t.fueraDeFormato && !input.done[t.key]);
 
   return { ...ruta, cursos, level: progressLevel(ruta.pct), modules, nextTask };
 }

@@ -27,7 +27,7 @@ export function ListaModulos({
   onBack: () => void;
 }) {
   const ruta = progress.modules.filter((m) => !m.course);
-  const cursos = progress.modules.filter((m) => m.course);
+  const cursos = progress.modules.filter((m) => m.course && !m.giro);
   const lecciones = cursos.reduce((a, c) => a + c.total, 0);
   // "Vas aquí": el primer módulo no omitido que todavía tiene pendientes.
   const actual = ruta.find((m) => !m.skipped && m.done < m.total)?.id;

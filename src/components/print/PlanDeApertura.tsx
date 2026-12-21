@@ -51,7 +51,7 @@ export function PlanDeApertura({
         .filter((f) => f.texto),
     }))
     .filter((g) => g.filas.length);
-  const modulosCerrados = ROUTE_MODULES.filter((m) => cerrado(m.id)).length;
+  const modulosCerrados = ROUTE_MODULES.filter((m) => !m.giro && cerrado(m.id)).length;
   const invest = investment({
     concepts: state.budget,
     subconcepts: state.budgetSub,

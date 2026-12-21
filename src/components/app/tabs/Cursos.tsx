@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Lock, X } from 'lucide-react';
+import { ArrowLeft, Check, Lock, X } from 'lucide-react';
 import { ROUTE_MODULES } from '@/content/route';
 import { projectProgress, type ModuleProgress } from '@/domain/progress';
 import { alcanceDeModulo, type AccessLevel } from '@/domain/access';
@@ -85,7 +85,7 @@ export function Cursos({
     formato: state.settings.formato,
     extraTasks: state.extraTasks,
   });
-  const cursos = progress.modules.filter((m) => m.course);
+  const cursos = progress.modules.filter((m) => m.course && !m.giro);
   const certificados = state.certificados ?? {};
   const nCert = cursos.filter((m) => certificados[m.id]).length;
   const pts = puntosDe(progress.cursos.done, nCert);
@@ -104,14 +104,56 @@ export function Cursos({
 
   const estadoDe = (m: ModuleProgress): Estado =>
     certificados[m.id] ? 'certificado' : alcanceDeModulo(level, m.id) === 'cerrado' ? 'cerrado' : m.done > 0 ? 'curso' : 'nuevo';
-  // El que conviene seguir: el que va a medias; si no hay, el primero sin certificar.
-  // Primero lo que ya empezó; luego lo que puede abrir (en la prueba, la certificación de muestra).
-  const abre = (m: (typeof cursos)[number]) => alcanceDeModulo(level, m.id) !== 'cerrado';
-  const siguiente =
-    cursos.find((m) => m.done > 0 && !certificados[m.id]) ??
-    cursos.find((m) => !certificados[m.id] && abre(m)) ??
-    cursos.find((m) => !certificados[m.id]);
   const elegido = cursos.find((m) => m.id === abierto);
+  // Las certificaciones por tipo de restaurante: su propio catálogo, detrás del botón de abajo.
+  const giros = progress.modules.filter((m) => m.giro);
+  const [catalogo, setCatalogo] = useState(false);
+
+  if (catalogo) {
+    return (
+      <div className="mrl-measure lg" style={{ padding: '8px 16px 12px' }}>
+        <Chrome
+          initial={(state.profile.name || 'T').trim().slice(0, 1).toUpperCase()}
+          hasAlerts={hasAlerts}
+          onOpenAlerts={onOpenAlerts}
+          onOpenProfile={onOpenProfile}
+        />
+        <button type="button" className="lg-volver" onClick={() => setCatalogo(false)}>
+          <ArrowLeft size={18} strokeWidth={2.8} aria-hidden /> Certificaciones
+        </button>
+        <header className="lg-cab lg-cat-cab">
+          <h1>¿Qué negocio quieres abrir?</h1>
+          <p>Certifícate como dueño del negocio que sueñas: lo que solo se aprende en ese tipo de restaurante.</p>
+        </header>
+        <div className="lg-giros">
+          {giros.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className="lg-giro"
+              onClick={() => onSelect(m.id)}
+              aria-label={`${m.name}: en construcción, ${m.done} de ${m.total} lecciones`}
+            >
+              {alcanceDeModulo(level, m.id) === 'cerrado' ? (
+                <span className="lg-reto-ok lg-reto-lock" aria-hidden>
+                  <Lock size={11} strokeWidth={3} />
+                </span>
+              ) : null}
+              <span className="lg-giro-ico" aria-hidden>
+                {m.emoji}
+              </span>
+              <span className="lg-reto-txt">
+                <b>{m.name}</b>
+                <small>
+                  En construcción · {m.done}/{m.total}
+                </small>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mrl-measure lg" style={{ padding: '8px 16px 12px' }}>
@@ -239,11 +281,9 @@ export function Cursos({
         })}
       </div>
 
-      {siguiente ? (
-        <button type="button" className="lg-continuar" onClick={() => setAbierto(siguiente.id)}>
-          Continuar con {RETOS[siguiente.id]?.corto || siguiente.name}
-        </button>
-      ) : null}
+      <button type="button" className="lg-continuar lg-por-giro" onClick={() => setCatalogo(true)}>
+        <span aria-hidden>⭐</span> Certifícate por tipo de restaurante
+      </button>
 
       {elegido ? (
         <TarjetaEmergente

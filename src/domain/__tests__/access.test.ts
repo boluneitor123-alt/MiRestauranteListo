@@ -25,7 +25,7 @@ import type { License } from '../license';
 const DEFINE = ETAPAS[0].mods;
 const CONSTRUYE = ETAPAS[1].mods;
 const ABRE = ETAPAS[2].mods;
-const CURSOS = ROUTE_MODULES.filter((m) => esMiniCurso(m.id)).map((m) => m.id);
+const CURSOS = ROUTE_MODULES.filter((m) => esMiniCurso(m.id) && !m.giro).map((m) => m.id);
 
 describe('la etapa de cada módulo sale de ETAPAS, no de una lista aparte', () => {
   it('los módulos de ruta caen en su etapa y los cursos en ninguna', () => {

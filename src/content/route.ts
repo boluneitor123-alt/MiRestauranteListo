@@ -2,6 +2,8 @@
 // Desde la estructura aprobada el 17 dic 2026 este archivo ya es la fuente: se edita a mano.
 // Si cambias el orden o quitas tareas, agrega la migración de llaves en MIGRACION_DE_LLAVES.
 
+import { GIRO_CATS } from './certificacionesGiro';
+
 export type RouteTask = {
   /** Título exacto de la tarea. Es la llave de LESSONS y de las ilustraciones. */
   t: string;
@@ -27,6 +29,10 @@ export type RouteModule = {
   desc: string;
   /** true en los cuatro mini cursos con estrella. */
   course?: boolean;
+  /** Certificación por tipo de restaurante (`certificacionesGiro.ts`): su propio catálogo, fuera de los conteos. */
+  giro?: boolean;
+  /** Ícono del giro en su catálogo. */
+  emoji?: string;
   tasks: RouteTask[];
 };
 
@@ -1549,15 +1555,20 @@ export interface SeedModule {
   desc: string;
   col: string;
   course: boolean;
+  /** Certificación por tipo de restaurante: va en su catálogo, no en «Tus retos» ni en los conteos. */
+  giro?: boolean;
+  emoji?: string;
   tasks: SeedTask[];
 }
 
-export const ROUTE_MODULES: readonly SeedModule[] = CATS.map((c) => ({
+/** Ruta, certificaciones y, al final, las certificaciones por tipo de restaurante. */
+export const ROUTE_MODULES: readonly SeedModule[] = [...CATS, ...GIRO_CATS].map((c) => ({
   id: c.id,
   name: c.name,
   desc: c.desc,
   col: c.col,
   course: !!c.course,
+  ...(c.giro ? { giro: true, emoji: c.emoji } : {}),
   tasks: c.tasks.map((t) => ({
     title: t.t,
     hint: t.h,

@@ -13,7 +13,7 @@ import { Button, H, Muted } from '@/components/ui';
 /** Lo que trae la ruta, contado del contenido (nada escrito a mano). */
 const RUTA = ROUTE_MODULES.filter((m) => !m.course);
 const LECCIONES = RUTA.reduce((n, m) => n + m.tasks.length, 0);
-const CERTIFICACIONES = ROUTE_MODULES.filter((m) => m.course).length;
+const CERTIFICACIONES = ROUTE_MODULES.filter((m) => m.course && !m.giro).length;
 
 const BENEFITS: ReadonlyArray<[string, string]> = [
   [`Tu ruta completa`, `${LECCIONES} lecciones en ${RUTA.length} módulos, con video, de la idea a tu primer mes.`],

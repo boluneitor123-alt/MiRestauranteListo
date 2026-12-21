@@ -10,6 +10,7 @@
  */
 
 import { CATS, taskKey } from '@/content/route';
+import { GIRO_CATS } from '@/content/certificacionesGiro';
 import { EVENTOS } from '@/content/medicion';
 import { getPrisma } from '../licensing/prismaStore';
 
@@ -23,7 +24,7 @@ export interface PasoHistorial {
 
 const LECCION = new Map<string, { titulo: string; modulo: string }>();
 const MODULO = new Map<string, string>();
-for (const c of CATS) {
+for (const c of [...CATS, ...GIRO_CATS]) {
   MODULO.set(c.id, c.name);
   c.tasks.forEach((t, i) => LECCION.set(taskKey(c.id, i), { titulo: t.t, modulo: c.name }));
 }
