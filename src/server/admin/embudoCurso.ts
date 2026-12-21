@@ -262,3 +262,76 @@ export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
     };
   });
 }
+
+/* ── Sumatoria por periodo (pestaña En vivo) ────────────────────────────── */
+
+export interface FilaResumen {
+  id: string;
+  label: string;
+  /** Personas distintas (su cuenta si la tiene; si no, su equipo). */
+  personas: number;
+  /** Cuántas veces pasó en total. */
+  veces: number;
+}
+
+export interface Resumen {
+  desde: string;
+  hasta: string;
+  filas: FilaResumen[];
+}
+
+/**
+ * Cada actividad sumada en el periodo, en el orden del embudo: visitas, registro, app, lecciones,
+ * videos, certificaciones, pago. Sale de la bitácora tal cual; las compras, de las licencias.
+ */
+export async function leerResumen(desdeMs: number, hastaMs: number): Promise<Resumen> {
+  const prisma = getPrisma();
+  const desde = new Date(desdeInicio(desdeMs));
+  const hasta = new Date(Math.max(hastaMs, desde.getTime()));
+  const ev = await prisma.appEvent.findMany({
+    where: { createdAt: { gte: desde, lt: hasta } },
+    select: { name: true, deviceId: true, userId: true, path: true, props: true },
+  });
+  type E = (typeof ev)[number];
+  const fila = (id: string, label: string, filtro: (e: E) => boolean): FilaResumen => {
+    const de = ev.filter(filtro);
+    return { id, label, veces: de.length, personas: new Set(de.map((e) => e.userId || e.deviceId).filter(Boolean)).size };
+  };
+  const es = (nombre: string) => (e: E) => e.name === nombre;
+  const fuera = (e: E) => !e.path?.startsWith('/app') && !e.path?.startsWith('/admin');
+  const hechas = (e: E) => Number((e.props as Record<string, unknown> | null)?.hechas ?? 0);
+
+  const filas: FilaResumen[] = [
+    fila('visitas', 'Visitas al sitio', (e) => e.name === EVENTOS.pageView && fuera(e)),
+    fila('empieza', 'Llegaron a la página de registro (/empieza)', (e) => e.name === EVENTOS.pageView && !!e.path?.startsWith('/empieza')),
+    fila('sonido', 'Activaron el sonido del video', (e) => e.name === EVENTOS.videoReproducido && !!e.path?.startsWith('/empieza')),
+    fila('registroIniciado', 'Empezaron a registrarse', es(EVENTOS.registroIniciado)),
+    fila('registro', 'Crearon su cuenta', es(EVENTOS.completeRegistration)),
+    fila('whatsapp', 'Entraron con el botón de WhatsApp', es(EVENTOS.entroPorWhatsapp)),
+    fila('app', 'Entraron a la app', es(EVENTOS.appAbierta)),
+    fila('recorrido', 'Terminaron el recorrido', es(EVENTOS.recorridoTerminado)),
+    fila('leccionAbierta', 'Abrieron una lección', es(EVENTOS.leccionAbierta)),
+    fila('primera', 'Terminaron su primera lección', (e) => e.name === EVENTOS.leccionTerminada && hechas(e) === 1),
+    fila('leccion', 'Lecciones terminadas', es(EVENTOS.leccionTerminada)),
+    fila('cinco', 'Llegaron a 5 lecciones', (e) => e.name === EVENTOS.leccionTerminada && hechas(e) >= 5),
+    fila('video', 'Reprodujeron un video de lección', (e) => e.name === EVENTOS.videoReproducido && !e.path?.startsWith('/empieza')),
+    fila('videoFin', 'Vieron un video completo', es(EVENTOS.videoTerminado)),
+    fila('calculo', 'Hicieron su primera cuenta', es(EVENTOS.primerCalculoPropio)),
+    fila('certAbierta', 'Abrieron una certificación', es(EVENTOS.certificacionAbierta)),
+    fila('certificado', 'Obtuvieron un certificado', es(EVENTOS.certificadoObtenido)),
+    fila('instalada', 'Instalaron la app', es(EVENTOS.appInstalada)),
+    fila('cierre', 'Vieron el cierre de su prueba', es(EVENTOS.cierreDePruebaVisto)),
+    fila('pagoVisto', 'Vieron el pago único', es(EVENTOS.pagoUnicoVisto)),
+    fila('checkout', 'Abrieron la página de pago', es(EVENTOS.initiateCheckout)),
+    fila('metodo', 'Eligieron método de pago', es(EVENTOS.metodoDePagoElegido)),
+    fila('oxxo', 'Generaron ficha OXXO', es(EVENTOS.fichaOxxoGenerada)),
+  ];
+
+  const compras = await prisma.license.findMany({
+    where: { createdAt: { gte: desde, lt: hasta }, status: { notIn: ['reembolsada', 'revocada'] }, amount: { gt: 0 } },
+    select: { userId: true },
+  });
+  filas.push({ id: 'compra', label: 'Compraron', veces: compras.length, personas: new Set(compras.map((c) => c.userId).filter(Boolean)).size });
+
+  return { desde: desde.toISOString(), hasta: hasta.toISOString(), filas };
+}

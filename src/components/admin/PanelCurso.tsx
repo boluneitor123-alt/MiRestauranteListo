@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock, MessageCircle, Users } from 'lucide-react';
-import type { Embudo, FilaActivacion, FilaActividad } from '@/server/admin/embudoCurso';
+import type { Embudo, FilaActivacion, FilaActividad, Resumen } from '@/server/admin/embudoCurso';
 import type { VentasWhatsapp } from '@/server/admin/ventasWhatsapp';
 import { Camino, Dias, Embudo as Barras, PageHeader, Section, Stat } from './mesa';
 
@@ -282,6 +282,115 @@ export function EmbudoCurso({ llamar, titulo, subtitulo }: Encabezado) {
 }
 
 /* ── En vivo ─────────────────────────────────────────────────────────── */
+
+/** México no cambia de horario desde 2022: UTC-6 todo el año. */
+const MX = 6 * 3_600_000;
+const DIA_MS = 86_400_000;
+/** Medianoche en México del día que contiene `t`. */
+const medianocheMx = (t: number) => Math.floor((t - MX) / DIA_MS) * DIA_MS + MX;
+/** `aaaa-mm-dd` del día en México. */
+const diaMx = (t: number) => new Date(t - MX).toISOString().slice(0, 10);
+const desdeDiaMx = (d: string) => Date.parse(`${d}T00:00:00Z`) + MX;
+
+type Periodo = 'hoy' | 'semana' | 'mes' | 'personalizado';
+const PERIODOS: Array<[Periodo, string]> = [
+  ['hoy', 'Hoy'],
+  ['semana', 'Esta semana'],
+  ['mes', 'Este mes'],
+  ['personalizado', 'Personalizado'],
+];
+
+function rango(p: Periodo, de: string, a: string): [number, number] {
+  const ahora = Date.now();
+  const hoy = medianocheMx(ahora);
+  if (p === 'hoy') return [hoy, ahora + 60_000];
+  if (p === 'semana') {
+    const dow = new Date(hoy - MX).getUTCDay(); // 0 domingo
+    return [hoy - ((dow + 6) % 7) * DIA_MS, ahora + 60_000];
+  }
+  if (p === 'mes') {
+    const d = new Date(hoy - MX);
+    return [Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) + MX, ahora + 60_000];
+  }
+  const ini = desdeDiaMx(de || diaMx(ahora));
+  const fin = desdeDiaMx(a || diaMx(ahora)) + DIA_MS;
+  return [Math.min(ini, fin - DIA_MS), fin];
+}
+
+function Sumatoria({ llamar }: { llamar: Llamar }) {
+  const [periodo, setPeriodo] = useState<Periodo>('hoy');
+  const hoyTxt = diaMx(Date.now());
+  const [de, setDe] = useState(hoyTxt);
+  const [a, setA] = useState(hoyTxt);
+  const [datos, setDatos] = useState<Resumen | null>(null);
+  const [error, setError] = useState('');
+  const cargar = useCallback(async () => {
+    const [ini, fin] = rango(periodo, de, a);
+    try {
+      const r = await llamar(`/api/admin/curso?vista=resumen&desde=${new Date(ini).toISOString()}&hasta=${new Date(fin).toISOString()}`);
+      if (r.ok) {
+        setDatos(r.resumen as Resumen);
+        setError('');
+      } else setError('No se pudo leer la sumatoria.');
+    } catch {
+      setError('No se pudo leer la sumatoria.');
+    }
+  }, [llamar, periodo, de, a]);
+  useVivo(cargar, 15_000);
+
+  return (
+    <Section
+      title="Sumatoria del periodo"
+      subtitle="Personas distintas y cuántas veces pasó. Se actualiza cada 15 segundos."
+    >
+      <div className="pills" style={{ marginBottom: 12 }}>
+        {PERIODOS.map(([id, label]) => (
+          <button key={id} type="button" className={`pill ${periodo === id ? 'pill-on' : ''}`} onClick={() => setPeriodo(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {periodo === 'personalizado' ? (
+        <div className="pills" style={{ marginBottom: 12, alignItems: 'center' }}>
+          <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 14 }}>
+            Del <input type="date" value={de} max={a} onChange={(e) => setDe(e.target.value)} style={{ minHeight: 44 }} />
+          </label>
+          <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 14 }}>
+            al <input type="date" value={a} min={de} max={hoyTxt} onChange={(e) => setA(e.target.value)} style={{ minHeight: 44 }} />
+          </label>
+        </div>
+      ) : null}
+      {error ? <div className="alerta" style={{ color: '#9a2706', fontWeight: 600 }}>{error}</div> : null}
+      {!datos ? <Cargando /> : null}
+      {datos ? (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+            <thead>
+              <tr style={{ textAlign: 'left' }}>
+                <th style={{ padding: '8px 6px' }}>Actividad</th>
+                <th style={{ padding: '8px 6px', textAlign: 'right' }}>Personas</th>
+                <th style={{ padding: '8px 6px', textAlign: 'right' }}>Veces</th>
+              </tr>
+            </thead>
+            <tbody>
+              {datos.filas.map((f) => (
+                <tr key={f.id} style={{ borderTop: '1px solid #eee', opacity: f.veces ? 1 : 0.55 }}>
+                  <td style={{ padding: '8px 6px' }}>{f.label}</td>
+                  <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: 800 }}>{f.personas}</td>
+                  <td style={{ padding: '8px 6px', textAlign: 'right' }}>{f.veces}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="muted" style={{ margin: '8px 0 0', fontSize: 12.5 }}>
+            Del {fecha(datos.desde)} al {fecha(datos.hasta)} (hora de México). Los datos cuentan desde el lanzamiento.
+          </p>
+        </div>
+      ) : null}
+    </Section>
+  );
+}
+
 export function ActividadCurso({ llamar, titulo, subtitulo }: Encabezado) {
   const [filas, setFilas] = useState<FilaActividad[] | null>(null);
   const cargar = useCallback(async () => {
@@ -292,6 +401,7 @@ export function ActividadCurso({ llamar, titulo, subtitulo }: Encabezado) {
   return (
     <>
       <PageHeader title={titulo} subtitle={`${subtitulo} Se actualiza cada 15 segundos.`} />
+      <Sumatoria llamar={llamar} />
       <Section title="Lo último que hicieron">
         {!filas ? <Cargando /> : null}
         {filas && !filas.length ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>Todavía no hay movimientos.</p> : null}

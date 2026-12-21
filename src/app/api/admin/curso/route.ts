@@ -1,12 +1,12 @@
 import { isAdmin, json, unauthorized } from '@/server/http';
 import { getLicenseService } from '@/server/licensing';
-import { leerActividad, leerActivacion, leerEmbudo } from '@/server/admin/embudoCurso';
+import { leerActividad, leerActivacion, leerEmbudo, leerResumen } from '@/server/admin/embudoCurso';
 import { leerVentasWhatsapp } from '@/server/admin/ventasWhatsapp';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** `GET /api/admin/curso?vista=embudo|activacion|actividad|whatsapp&dias=7` — lo que hace la gente en el curso. */
+/** `GET /api/admin/curso?vista=embudo|activacion|actividad|resumen|whatsapp&dias=7` — lo que hace la gente en el curso. */
 export async function GET(request: Request) {
   if (!(await isAdmin(request))) return unauthorized();
   const url = new URL(request.url);
@@ -17,6 +17,12 @@ export async function GET(request: Request) {
     if (vista === 'activacion') {
       const settings = await (await getLicenseService()).settings();
       return json({ ok: true, filas: await leerActivacion(settings.trialDays) });
+    }
+    if (vista === 'resumen') {
+      const desde = Date.parse(url.searchParams.get('desde') ?? '');
+      const hasta = Date.parse(url.searchParams.get('hasta') ?? '');
+      if (!Number.isFinite(desde) || !Number.isFinite(hasta) || hasta <= desde) return json({ ok: false, error: 'periodo' }, 400);
+      return json({ ok: true, resumen: await leerResumen(desde, hasta) });
     }
     if (vista === 'actividad') return json({ ok: true, filas: await leerActividad() });
     if (vista === 'whatsapp') return json({ ok: true, ventas: await leerVentasWhatsapp(dias) });
