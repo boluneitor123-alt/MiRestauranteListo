@@ -228,10 +228,12 @@ export function Cursos({
                   ev.currentTarget.src = `/ruta/curso-${m.id}.webp`;
                 }}
               />
-              <b>{r.corto || m.name}</b>
-              <small>
-                {m.done}/{m.total}
-              </small>
+              <span className="lg-reto-txt">
+                <b>{m.name}</b>
+                <small>
+                  {m.done}/{m.total}
+                </small>
+              </span>
             </button>
           );
         })}

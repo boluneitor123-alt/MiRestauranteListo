@@ -1241,11 +1241,13 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .lg-panel-abajo small { font-size: 11px; font-weight: 700; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lg-panel-abajo i { width: 1.5px; align-self: stretch; background: rgba(255,255,255,.3); }
 .lg-retos-t { margin: 0; font-family: var(--font-heading); font-size: clamp(19px, 2.9vh, 24px); font-weight: 900; letter-spacing: -.01em; line-height: 1.1; }
-.lg-retos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.lg-reto { position: relative; min-height: clamp(60px, 9.6vh, 96px); border: none; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: clamp(4px, .9vh, 8px) 4px; cursor: pointer; font-family: inherit; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
+.lg-retos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 900px) { .lg-retos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.lg-reto-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+.lg-reto { position: relative; min-height: clamp(60px, 9.6vh, 96px); border: none; border-radius: 16px; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; text-align: left; padding: 8px 10px; cursor: pointer; font-family: inherit; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
 .lg-reto:active { translate: 0 3px; box-shadow: none; }
-.lg-reto img { width: clamp(28px, 4.8vh, 44px); height: clamp(28px, 4.8vh, 44px); object-fit: contain; }
-.lg-reto b { font-size: 12.5px; font-weight: 900; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.lg-reto img { flex: none; width: clamp(28px, 4.8vh, 44px); height: clamp(28px, 4.8vh, 44px); object-fit: contain; }
+.lg-reto b { font-size: 12.5px; font-weight: 900; line-height: 1.15; text-align: left; overflow-wrap: break-word; hyphens: auto; }
 .lg-reto small { font-size: 12.5px; font-weight: 800; }
 .lg-reto[data-estado='cerrado'] img { filter: grayscale(.5); opacity: .8; }
 .lg-reto-ok { position: absolute; top: -5px; right: -5px; width: 24px; height: 24px; border-radius: 50%; background: #3CC46B; color: #fff; display: grid; place-items: center; border: 2.5px solid #fff; }
