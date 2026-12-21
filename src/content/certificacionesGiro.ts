@@ -1,12 +1,24 @@
 // Certificaciones por tipo de restaurante («Certifícate como Dueño de…»), 20 dic 2026.
 // Son certificaciones como las otras 8, pero viven en su propio catálogo (el botón
-// de abajo de Certificaciones) y no en «Tus retos». Arrancan con 5 lecciones cada
-// una, sin video ni examen: se marcan «En construcción» hasta tener contenido completo.
+// de abajo de Certificaciones) y no en «Tus retos». Arrancan con 50 lecciones cada
+// una (las 5 primeras aquí, las otras 45 en `giros/`), sin video ni examen: se marcan
+// «En construcción» hasta tener contenido completo.
 // No suman a los conteos que se venden (lecciones de la ruta, número de certificaciones).
 //
 // Las llaves de tarea son id + posición, como en `route.ts`: no reordenes sin migración.
 
 import type { RouteModule } from './route';
+import { CAFETERIA } from './giros/cafeteria';
+import { TAQUERIA } from './giros/taqueria';
+import { HAMBURGUESERIA } from './giros/hamburgueseria';
+import { PIZZERIA } from './giros/pizzeria';
+import { ANTOJITOS } from './giros/antojitos';
+import { FONDA } from './giros/fonda';
+import { SUSHI } from './giros/sushi';
+import { POLLOS } from './giros/pollos';
+import { TORTERIA } from './giros/torteria';
+import { MARISCOS } from './giros/mariscos';
+
 
 export const GIRO_CATS: RouteModule[] = [
   {
@@ -48,6 +60,7 @@ export const GIRO_CATS: RouteModule[] = [
         why: 'Con pura bebida, cada cliente gasta poco. Algo de comer hace que la visita valga más y que regresen a otras horas del día.',
         n: 'Elige dos cosas de comer que acompañen tus bebidas y que puedas preparar sin cocina grande.',
       },
+      ...CAFETERIA,
     ],
   },
   {
@@ -90,6 +103,7 @@ export const GIRO_CATS: RouteModule[] = [
         n: 'Calcula tu punto de equilibrio en Mis números y divídelo entre los días que abres al mes.',
         tool: 'equilibrio',
       },
+      ...TAQUERIA,
     ],
   },
   {
@@ -131,6 +145,7 @@ export const GIRO_CATS: RouteModule[] = [
         why: 'Una hamburguesa que llega aguada o fría trae malas reseñas, y la comisión de la app se lleva parte de tu ganancia.',
         n: 'Prueba tu empaque: deja una hamburguesa 20 minutos y revisa cómo llega.',
       },
+      ...HAMBURGUESERIA,
     ],
   },
   {
@@ -172,6 +187,7 @@ export const GIRO_CATS: RouteModule[] = [
         why: 'Una pizza que tarda demasiado llega fría, y repartir lejos te cuesta más de lo que cobras.',
         n: 'Marca en un mapa la zona a la que llegas en 20 minutos y decide tu radio de entrega.',
       },
+      ...PIZZERIA,
     ],
   },
   {
@@ -213,6 +229,7 @@ export const GIRO_CATS: RouteModule[] = [
         why: 'Lo que sobra y se tira es dinero que ya gastaste. Ajustar la producción es la ganancia más fácil.',
         n: 'Anota durante una semana cuánto preparas y cuánto sobra cada día.',
       },
+      ...ANTOJITOS,
     ],
   },
   {
@@ -254,6 +271,7 @@ export const GIRO_CATS: RouteModule[] = [
         why: 'Los clientes que comen contigo toda la semana te dan ventas seguras y te ayudan a planear.',
         n: 'Haz una lista de cinco negocios u oficinas cerca y ofréceles tu menú de la semana.',
       },
+      ...FONDA,
     ],
   },
   {
@@ -295,6 +313,7 @@ export const GIRO_CATS: RouteModule[] = [
         why: 'Con ingredientes caros, una promoción mal pensada puede venderse mucho y dejarte sin ganancia.',
         n: 'Calcula lo que te queda vendiendo dos rollos al precio de la promoción.',
       },
+      ...SUSHI,
     ],
   },
   {
@@ -336,6 +355,7 @@ export const GIRO_CATS: RouteModule[] = [
         why: 'El paquete sube lo que gasta cada cliente y facilita la decisión de compra.',
         n: 'Costea en Mis números un paquete y compara su precio con vender cada cosa por separado.',
       },
+      ...POLLOS,
     ],
   },
   {
@@ -377,6 +397,7 @@ export const GIRO_CATS: RouteModule[] = [
         why: 'Saber tu horario fuerte te dice cuándo abrir, cuánto preparar y cuándo necesitas ayuda.',
         n: 'Observa una tortería cerca de tu zona y anota sus horas con más clientes.',
       },
+      ...TORTERIA,
     ],
   },
   {
@@ -418,6 +439,7 @@ export const GIRO_CATS: RouteModule[] = [
         why: 'En temporada alta vendes más, pero también se te puede acabar el producto o el espacio para guardarlo.',
         n: 'Anota qué días o temporadas esperas vender más y cuánto producto y espacio necesitarías.',
       },
+      ...MARISCOS,
     ],
   },
 ];

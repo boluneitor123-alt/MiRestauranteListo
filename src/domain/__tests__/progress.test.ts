@@ -42,11 +42,11 @@ const BASE = ROUTE_MODULES.filter((m) => !m.giro);
 
 describe('certificaciones por tipo de restaurante', () => {
   const giros = ROUTE_MODULES.filter((m) => m.giro);
-  it('son 10, de 5 lecciones cada una, y van al final del catálogo', () => {
+  it('son 10, de 50 lecciones cada una, y van al final del catálogo', () => {
     expect(giros).toHaveLength(10);
     for (const m of giros) {
       expect(m.course).toBe(true);
-      expect(m.tasks).toHaveLength(5);
+      expect(m.tasks).toHaveLength(50);
       expect(m.emoji).toBeTruthy();
     }
     expect(ROUTE_MODULES.slice(-10)).toEqual(giros);
