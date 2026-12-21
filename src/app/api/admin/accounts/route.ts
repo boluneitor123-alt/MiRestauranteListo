@@ -1,3 +1,4 @@
+import { INICIO_DATOS } from '@/domain/inicioDatos';
 import { getLicenseService } from '@/server/licensing';
 import { readAccounts } from '@/server/admin/accountsReader';
 import { filterAccounts, type EstadoCuenta } from '@/server/admin/accounts';
@@ -17,7 +18,10 @@ export async function GET(request: Request) {
   const service = await getLicenseService();
   const settings = await service.settings();
 
-  const todas = await readAccounts({ now: Date.now(), trialDays: settings.trialDays });
+  // Desde el lanzamiento; quien pagó o tiene cortesía sigue a la vista aunque sea de antes, para poder atenderlo.
+  const todas = (await readAccounts({ now: Date.now(), trialDays: settings.trialDays })).filter(
+    (a) => a.createdAt >= INICIO_DATOS || a.acceso === 'pagado' || a.acceso === 'cortesia',
+  );
   const accounts = filterAccounts(todas, {
     query: url.searchParams.get('q') ?? undefined,
     estado: pedido && ESTADOS.includes(pedido) ? pedido : undefined,

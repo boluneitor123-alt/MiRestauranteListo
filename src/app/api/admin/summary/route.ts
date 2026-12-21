@@ -1,3 +1,4 @@
+import { INICIO_DATOS, desdeInicio } from '@/domain/inicioDatos';
 import { getLicenseService, getLicenseStore } from '@/server/licensing';
 import { buildSummary } from '@/server/admin/metrics';
 import { resolvePeriod, type PeriodId, PERIODS } from '@/domain/period';
@@ -19,12 +20,15 @@ export async function GET(request: Request) {
   const now = Date.now();
 
   const summary = buildSummary({
-    licenses: await store.listLicenses(),
-    trials: await store.listTrials(),
-    period: resolvePeriod(periodId, now, {
-      from: url.searchParams.get('from') ?? undefined,
-      to: url.searchParams.get('to') ?? undefined,
-    }),
+    licenses: (await store.listLicenses()).filter((l) => l.createdAt >= INICIO_DATOS),
+    trials: (await store.listTrials()).filter((t) => t.startedAt >= INICIO_DATOS),
+    period: (() => {
+      const p = resolvePeriod(periodId, now, {
+        from: url.searchParams.get('from') ?? undefined,
+        to: url.searchParams.get('to') ?? undefined,
+      });
+      return { ...p, from: desdeInicio(p.from) };
+    })(),
     settings: await service.settings(),
     now,
   });

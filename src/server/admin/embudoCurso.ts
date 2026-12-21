@@ -1,3 +1,4 @@
+import { INICIO_DATOS, desdeInicio } from '@/domain/inicioDatos';
 import { getPrisma } from '@/server/licensing/prismaStore';
 import { EVENTOS } from '@/content/medicion';
 import { ROUTE_MODULES } from '@/content/route';
@@ -31,7 +32,7 @@ const distintos = (filas: Array<{ deviceId: string | null; userId: string | null
 
 export async function leerEmbudo(dias: number): Promise<Embudo> {
   const prisma = getPrisma();
-  const desde = new Date(Date.now() - dias * DIA);
+  const desde = new Date(desdeInicio(Date.now() - dias * DIA));
   const ev = await prisma.appEvent.findMany({
     where: { createdAt: { gte: desde } },
     select: { name: true, deviceId: true, userId: true, path: true, source: true, props: true },
@@ -113,7 +114,7 @@ export interface FilaActivacion {
 export async function leerActivacion(trialDays: number): Promise<FilaActivacion[]> {
   const prisma = getPrisma();
   const usuarios = await prisma.user.findMany({
-    where: { role: 'owner' },
+    where: { role: 'owner', createdAt: { gte: new Date(INICIO_DATOS) } },
     orderBy: { createdAt: 'desc' },
     take: 200,
     select: {
@@ -236,7 +237,7 @@ const NOMBRES: Record<string, string> = {
 export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
   const prisma = getPrisma();
   const ev = await prisma.appEvent.findMany({
-    where: { name: { not: EVENTOS.pageView } },
+    where: { name: { not: EVENTOS.pageView }, createdAt: { gte: new Date(INICIO_DATOS) } },
     orderBy: { createdAt: 'desc' },
     take: limite,
   });

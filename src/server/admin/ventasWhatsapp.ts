@@ -1,3 +1,4 @@
+import { INICIO_DATOS } from '@/domain/inicioDatos';
 import { createHmac } from 'node:crypto';
 import { getPrisma } from '@/server/licensing/prismaStore';
 import { EVENTOS } from '@/content/medicion';
@@ -83,7 +84,8 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
     const body = (await r.json().catch(() => ({}))) as { ok?: boolean; platicas?: PlaticaClub[] };
     if (r.status === 401) return vacio('El Club no aceptó la firma: revisa que CURSO_ENLACE_SECRETO sea igual en los dos proyectos.');
     if (!body.ok) return vacio('No se pudieron leer las pláticas del Club.');
-    club = body.platicas ?? [];
+    // Solo pláticas desde el lanzamiento: las pruebas anteriores no cuentan.
+    club = (body.platicas ?? []).filter((p) => p.started >= INICIO_DATOS);
   } catch {
     return vacio('No se pudo conectar con el Club para leer las pláticas.');
   }

@@ -1,3 +1,4 @@
+import { INICIO_DATOS } from '@/domain/inicioDatos';
 import { getLicenseStore } from '@/server/licensing';
 import { isAdmin, json, unauthorized } from '@/server/http';
 
@@ -10,7 +11,8 @@ export async function GET(request: Request) {
 
   const limit = Number(new URL(request.url).searchParams.get('limit')) || 100;
   const store = await getLicenseStore();
-  return json({ ok: true, events: await store.listEvents(limit) });
+  const events = (await store.listEvents(limit)).filter((e) => e.createdAt >= INICIO_DATOS);
+  return json({ ok: true, events });
 }
 
 /** `DELETE /api/admin/events` — zona de riesgo: borra la bitácora. */

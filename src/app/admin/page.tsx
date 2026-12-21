@@ -349,13 +349,18 @@ function Resumen({
   onRange: (r: { from: string; to: string }) => void;
   onGo: (p: Page) => void;
 }) {
-  const cuenta = (a: AccesoCuenta) => accounts.filter((f) => f.acceso === a).length;
-  const conAcceso = cuenta('pagado') + cuenta('cortesia');
+  // Lo que depende del periodo elegido (Hoy, Ayer, Esta semana…): solo cuentas y compras dentro de él.
+  const enPeriodo = (t?: number) => !!summary && t !== undefined && t >= summary.period.from && t < summary.period.to;
+  const delPeriodo = accounts.filter((f) => enPeriodo(f.createdAt));
+  const cuenta = (a: AccesoCuenta) => delPeriodo.filter((f) => f.acceso === a).length;
+  const pagaronEnPeriodo = accounts.filter((f) => f.acceso === 'pagado' && enPeriodo(f.compra?.createdAt)).length;
+  const cortesiaEnPeriodo = accounts.filter((f) => f.acceso === 'cortesia' && enPeriodo(f.compra?.createdAt)).length;
+  const conAcceso = pagaronEnPeriodo + cortesiaEnPeriodo;
   const porVencer = accounts
     .filter((f) => f.acceso === 'en-prueba' && f.diasDePrueba !== undefined && f.diasDePrueba <= 3)
     .sort((a, b) => (a.diasDePrueba ?? 0) - (b.diasDePrueba ?? 0));
   const vencidas = cuenta('prueba-vencida');
-  const conversion = accounts.length ? Math.round((cuenta('pagado') / accounts.length) * 100) : 0;
+  const conversion = delPeriodo.length ? Math.round((cuenta('pagado') / delPeriodo.length) * 100) : 0;
   // Altas por semana (últimas 12), como la gráfica del Club.
   const SEM = 7 * 86_400_000;
   const ahora = Date.now();
@@ -383,8 +388,8 @@ function Resumen({
 
       <div className="grid-kpis">
         <Stat tone="ink" icon={Wallet} label="Cobrado neto" value={summary ? money(summary.net) : '—'} sub={summary ? `${summary.period.description} · reembolsado ${money(summary.refunded)}` : 'Cargando…'} />
-        <Stat icon={Users} label="Alumnos con acceso" value={conAcceso} sub={`${cuenta('pagado')} pagaron · ${cuenta('cortesia')} de cortesía`} />
-        <Stat tone="accent" icon={TrendingUp} label="Registrados" value={accounts.length} sub={`${conversion}% de todos ya pagó · ${cuenta('en-prueba')} en prueba`} />
+        <Stat icon={Users} label="Alumnos nuevos con acceso" value={conAcceso} sub={`${pagaronEnPeriodo} pagaron · ${cortesiaEnPeriodo} de cortesía`} />
+        <Stat tone="accent" icon={TrendingUp} label="Registrados" value={delPeriodo.length} sub={`${conversion}% ya pagó · ${cuenta('en-prueba')} en prueba`} />
         <Stat icon={CreditCard} label="Reembolsos" value={summary ? `${summary.refundRatePct}%` : '—'} sub={summary ? `${summary.refundedOrdersPct}% de las compras del periodo` : ''} />
         <Stat icon={Tags} label="Pago único" value={settings ? money(settings.price) : '—'} sub={settings ? `${settings.trialDays} días de prueba · ${settings.warrantyDays} de garantía` : ''} />
       </div>

@@ -31,36 +31,42 @@ export interface PeriodRange {
 
 const DAY = 86_400_000;
 
+/**
+ * Los días del negocio son de México (UTC-6, sin horario de verano desde 2022),
+ * no los del servidor (UTC). Sin esto «Hoy» empezaba a las 6 de la tarde.
+ */
+const MX = -6 * 3_600_000;
+const mx = (time: number) => new Date(time + MX);
+
 function startOfDay(time: number): number {
-  const d = new Date(time);
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
+  const d = mx(time);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - MX;
 }
 
 function startOfWeek(time: number): number {
-  const d = new Date(startOfDay(time));
-  // getDay(): 0 = domingo. La semana del negocio empieza el lunes.
-  const offset = (d.getDay() + 6) % 7;
-  return d.getTime() - offset * DAY;
+  const start = startOfDay(time);
+  // getUTCDay() del día en México: 0 = domingo. La semana del negocio empieza el lunes.
+  const offset = (mx(start).getUTCDay() + 6) % 7;
+  return start - offset * DAY;
 }
 
 function startOfMonth(time: number, monthOffset = 0): number {
-  const d = new Date(time);
-  return new Date(d.getFullYear(), d.getMonth() + monthOffset, 1).getTime();
+  const d = mx(time);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + monthOffset, 1) - MX;
 }
 
-/** Parsea un `<input type="date">` (`YYYY-MM-DD`) como fecha local. */
+/** Parsea un `<input type="date">` (`YYYY-MM-DD`) como el inicio de ese día en México. */
 export function parseDateInput(value: string | undefined | null): number | undefined {
   if (!value) return undefined;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
   if (!match) return undefined;
   const [, y, m, d] = match;
-  const time = new Date(Number(y), Number(m) - 1, Number(d)).getTime();
+  const time = Date.UTC(Number(y), Number(m) - 1, Number(d)) - MX;
   return Number.isNaN(time) ? undefined : time;
 }
 
 export function formatDate(time: number): string {
-  return new Date(time).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+  return new Date(time).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'America/Mexico_City' });
 }
 
 export function resolvePeriod(
