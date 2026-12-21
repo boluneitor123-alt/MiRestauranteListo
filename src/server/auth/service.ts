@@ -154,6 +154,11 @@ export class AuthService {
     return { ...r, created };
   }
 
+  /** ¿Ya hay cuenta con este correo? Lo usa el registro por WhatsApp para no abrir la de otro. */
+  async tieneCuenta(email: string): Promise<boolean> {
+    return !!(await this.store.findUserByEmail(normalizeEmail(email)));
+  }
+
   async logout(token: string): Promise<void> {
     if (token) await this.store.deleteSession(token);
   }
