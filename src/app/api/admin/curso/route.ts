@@ -1,7 +1,7 @@
 import { isAdmin, json, unauthorized } from '@/server/http';
 import { getLicenseService } from '@/server/licensing';
 import { leerActividad, leerActivacion, leerEmbudo, leerResumen } from '@/server/admin/embudoCurso';
-import { leerVentasWhatsapp } from '@/server/admin/ventasWhatsapp';
+import { leerMonitorWhatsapp, leerVentasWhatsapp } from '@/server/admin/ventasWhatsapp';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,6 +25,10 @@ export async function GET(request: Request) {
       return json({ ok: true, resumen: await leerResumen(desde, hasta) });
     }
     if (vista === 'actividad') return json({ ok: true, filas: await leerActividad() });
+    if (vista === 'monitor') {
+      const horas = [24, 48, 168].includes(Number(url.searchParams.get('horas'))) ? Number(url.searchParams.get('horas')) : 48;
+      return json({ ok: true, monitor: await leerMonitorWhatsapp(horas) });
+    }
     if (vista === 'whatsapp') return json({ ok: true, ventas: await leerVentasWhatsapp(dias) });
     return json({ ok: false, error: 'vista-desconocida' }, 400);
   } catch (error) {

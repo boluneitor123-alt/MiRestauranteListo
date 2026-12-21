@@ -168,3 +168,27 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
   });
   return { conectado: true, embudo, platicas, fuentes };
 }
+
+/* ── Monitor del WhatsApp (solo lectura) ─────────────────────────────── */
+
+export interface ConversacionMonitor {
+  phone: string;
+  who: string;
+  vendedor: 'curso' | 'club';
+  ultimo: string;
+  mensajes: { role: 'in' | 'out' | 'sistema'; text: string; at: string }[];
+}
+
+export async function leerMonitorWhatsapp(horas: number): Promise<{ conectado: boolean; conversaciones: ConversacionMonitor[] }> {
+  const secreto = process.env.CURSO_ENLACE_SECRETO;
+  if (!secreto || secreto.length < 16) return { conectado: false, conversaciones: [] };
+  const m = Math.floor(Date.now() / 60_000);
+  const f = createHmac('sha256', secreto).update(`panel:${m}`).digest('hex');
+  try {
+    const r = await fetch(`${clubUrl()}/api/ventas/curso/monitor?horas=${horas}&m=${m}&f=${f}`, { cache: 'no-store' });
+    const b = (await r.json().catch(() => ({}))) as { ok?: boolean; conversaciones?: ConversacionMonitor[] };
+    return { conectado: !!b.ok, conversaciones: b.conversaciones ?? [] };
+  } catch {
+    return { conectado: false, conversaciones: [] };
+  }
+}

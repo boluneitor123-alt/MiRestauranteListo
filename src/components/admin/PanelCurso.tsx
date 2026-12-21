@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock, MessageCircle, Users } from 'lucide-react';
 import type { Embudo, FilaActivacion, FilaActividad, Resumen } from '@/server/admin/embudoCurso';
-import type { VentasWhatsapp } from '@/server/admin/ventasWhatsapp';
+import type { ConversacionMonitor, VentasWhatsapp } from '@/server/admin/ventasWhatsapp';
 import { Camino, Dias, Embudo as Barras, PageHeader, Section, Stat } from './mesa';
 
 /**
@@ -43,6 +43,111 @@ function useVivo(cargar: () => Promise<void>, cada: number) {
 
 const Cargando = () => <p className="muted" style={{ margin: 0, fontSize: 14 }}>Cargando…</p>;
 
+/* ── Monitor del WhatsApp (solo lectura) ─────────────────────────────── */
+const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' });
+
+function MonitorWhatsapp({ llamar }: { llamar: Llamar }) {
+  const [horas, setHoras] = useState(48);
+  const [convs, setConvs] = useState<ConversacionMonitor[] | null>(null);
+  const [conectado, setConectado] = useState(true);
+  const [abierta, setAbierta] = useState('');
+  const [actualizado, setActualizado] = useState('');
+  const fin = useRef<HTMLDivElement>(null);
+  const cargar = useCallback(async () => {
+    const r = await llamar(`/api/admin/curso?vista=monitor&horas=${horas}`).catch(() => null);
+    if (r?.ok) {
+      const m = r.monitor as { conectado: boolean; conversaciones: ConversacionMonitor[] };
+      setConectado(m.conectado);
+      setConvs(m.conversaciones);
+      setActualizado(new Date().toISOString());
+    }
+  }, [llamar, horas]);
+  useVivo(cargar, 8_000);
+
+  const llave = (c: ConversacionMonitor) => `${c.vendedor}:${c.phone}`;
+  const actual = convs?.find((c) => llave(c) === abierta) ?? null;
+  const nMsgs = actual?.mensajes.length ?? 0;
+  useEffect(() => {
+    fin.current?.scrollIntoView({ block: 'nearest' });
+  }, [abierta, nMsgs]);
+
+  return (
+    <Section
+      title="Monitor del WhatsApp"
+      subtitle={`Solo lectura: aquí no se manda nada. Pláticas de los vendedores del curso y del Club, en vivo cada 8 segundos${actualizado ? ` · ${hora(actualizado)}` : ''}.`}
+    >
+      <div className="pills" style={{ marginBottom: 12 }}>
+        {[
+          [24, 'Últimas 24 h'],
+          [48, '48 h'],
+          [168, '7 días'],
+        ].map(([h, label]) => (
+          <button key={h} type="button" className={`pill ${horas === h ? 'pill-on' : ''}`} onClick={() => setHoras(h as number)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {!conectado ? <div className="alerta">No se pudo leer el WhatsApp del Club. Revisa CURSO_ENLACE_SECRETO en los dos proyectos.</div> : null}
+      {!convs ? <Cargando /> : null}
+      {convs && !convs.length ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>Nadie ha escrito en este periodo.</p> : null}
+      {convs?.length ? (
+        <div className="mon">
+          <ul className="mon-lista" data-abierta={actual ? 'si' : undefined}>
+            {convs.map((c) => {
+              const u = c.mensajes.at(-1);
+              return (
+                <li key={llave(c)}>
+                  <button type="button" className={`mon-item ${llave(c) === abierta ? 'mon-on' : ''}`} onClick={() => setAbierta(llave(c))}>
+                    <span className="mon-fila">
+                      <b className="trunc">{c.who || c.phone}</b>
+                      <span className="muted" style={{ fontSize: 12, flex: 'none' }}>{hace(c.ultimo)}</span>
+                    </span>
+                    <span className="mon-fila">
+                      <span className="trunc muted" style={{ fontSize: 13 }}>
+                        {u?.role === 'out' ? 'Bot: ' : ''}
+                        {u?.text}
+                      </span>
+                      <span className={`tag tag-soft mon-tag-${c.vendedor}`}>{c.vendedor === 'curso' ? 'Curso' : 'Club'}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mon-chat" data-abierta={actual ? 'si' : undefined}>
+            {actual ? (
+              <>
+                <div className="mon-cab">
+                  <button type="button" className="btn btn-ghost mon-volver" onClick={() => setAbierta('')}>
+                    ← Pláticas
+                  </button>
+                  <div style={{ minWidth: 0 }}>
+                    <b className="trunc" style={{ display: 'block' }}>{actual.who || 'Sin nombre'}</b>
+                    <span className="muted" style={{ fontSize: 12.5 }}>
+                      {actual.phone} · vendedor del {actual.vendedor === 'curso' ? 'curso' : 'Club'}
+                    </span>
+                  </div>
+                </div>
+                <div className="wa-chat mon-msgs">
+                  {actual.mensajes.map((m, i) => (
+                    <div key={i} className={m.role === 'in' ? 'wa-in' : m.role === 'sistema' ? 'wa-sis' : 'wa-out'}>
+                      {m.text}
+                      <span className="mon-hora">{hora(m.at)}</span>
+                    </div>
+                  ))}
+                  <div ref={fin} />
+                </div>
+              </>
+            ) : (
+              <p className="muted mon-vacio">Elige una plática para verla aquí.</p>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </Section>
+  );
+}
+
 /* ── Ventas por WhatsApp (src/app/admin/ventas del Club) ─────────────── */
 export function VentasWhatsappCurso({ llamar, titulo, subtitulo }: Encabezado) {
   const [dias, setDias] = useState(7);
@@ -78,6 +183,8 @@ export function VentasWhatsappCurso({ llamar, titulo, subtitulo }: Encabezado) {
         <Stat label="Entraron a la app" value={n('Entró a la app')} tone="accent" />
         <Stat label="Compraron" value={n('Compró')} icon={CheckCircle2} />
       </div>
+
+      <MonitorWhatsapp llamar={llamar} />
 
       <Section title="Hasta dónde llegan" subtitle="Cada paso cuenta a quien llegó a él o más lejos.">
         {datos ? <Barras pasos={datos.embudo} /> : <Cargando />}
