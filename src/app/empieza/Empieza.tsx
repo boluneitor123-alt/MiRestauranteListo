@@ -6,8 +6,8 @@ import { EVENTOS, medir } from '@/content/medicion';
 import { agruparTelefono, telefonoMx } from '@/domain/telefono';
 import { getDeviceId } from '@/lib/device';
 
-const VIDEO = '/video/whatsapp/tu-curso-por-dentro-v3.mp4';
-const POSTER = '/video/whatsapp/tu-curso-por-dentro-v3.jpg';
+const VIDEO = '/video/whatsapp/tu-curso-por-dentro-cuadrado.mp4';
+const POSTER = '/video/whatsapp/tu-curso-por-dentro-cuadrado.jpg';
 
 type Estado = { tipo: 'listo' } | { tipo: 'enviando' } | { tipo: 'error'; texto: string } | { tipo: 'existe' };
 
@@ -72,11 +72,11 @@ export function Empieza({ trialDays }: { trialDays: number }) {
         </b>
       </header>
 
+      <span className="em-tag">{T.etiquetaVideo}</span>
       <div className="em-video">
         <video ref={video} src={VIDEO} poster={POSTER} autoPlay muted loop playsInline preload="metadata" aria-label={T.etiquetaVideo} />
-        <span className="em-tag">{T.etiquetaVideo}</span>
-        <button type="button" className="em-sonido" onClick={sonido} aria-pressed={!mudo}>
-          {mudo ? '🔊' : '🔇'} {mudo ? T.sonido : T.sinSonido}
+        <button type="button" className="em-sonido" onClick={sonido} aria-pressed={!mudo} aria-label={mudo ? T.sonido : T.sinSonido} title={mudo ? T.sonido : T.sinSonido}>
+          <span aria-hidden>{mudo ? '🔇' : '🔊'}</span>
         </button>
       </div>
 
