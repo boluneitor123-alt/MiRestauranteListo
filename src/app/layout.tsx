@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
+import { SeguimientoUso } from '@/components/medicion/SeguimientoUso';
 import { PixelBase, PixelPageView } from '@/components/medicion/Pixel';
 import { SonidosDeLaApp } from '@/components/sonido/SonidosDeLaApp';
 import './globals.css';
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SonidosDeLaApp />
         {children}
         <PixelBase />
+        <SeguimientoUso />
         {/*
           `useSearchParams` fuerza renderizado dinámico: sin este Suspense se
           rompe el prerenderizado estático de todas las páginas públicas.

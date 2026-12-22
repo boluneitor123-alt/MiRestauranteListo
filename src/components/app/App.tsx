@@ -1,5 +1,6 @@
 'use client';
 
+import { fijarPantalla } from '@/components/medicion/SeguimientoUso';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ROUTE_MODULES } from '@/content/route';
 import { ONBOARDING_QUESTIONS, TOUR_STEPS } from '@/content/onboarding';
@@ -208,11 +209,20 @@ export function App() {
 
   /* Qué pestaña abre: sólo a la bitácora del panel, no al píxel (sería ruido para Meta). */
   useEffect(() => {
-    if (!user || !accessReady) return;
+    // Con una lección abierta no: la lección ya deja su propio evento. Al cerrarla sí, porque vuelve a la pestaña.
+    if (!user || !accessReady || openTaskKey) return;
     const pantalla = screen === 'app' ? tab : screen === 'dish' || screen === 'subedit' ? 'platillo' : null;
     if (pantalla) espejo(EVENTOS.pantallaAbierta, { pantalla });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, screen, user?.id, accessReady]);
+  }, [tab, screen, user?.id, accessReady, !openTaskKey]);
+
+  /* En qué pantalla está, para medir cuánto se queda en cada una. */
+  const viendo = !user
+    ? ''
+    : screen !== 'app'
+      ? screen === 'dish' || screen === 'subedit' ? 'platillo' : screen
+      : bienvenidaWa ? 'bienvenida' : recorrido ? 'recorrido' : openTaskKey ? `leccion:${openTaskKey}` : tab;
+  useEffect(() => fijarPantalla(viendo), [viendo]);
 
   useEffect(() => {
     if (screen === 'paywall') medir(EVENTOS.pagoUnicoVisto, { nivel: entitlement?.level ?? '' });

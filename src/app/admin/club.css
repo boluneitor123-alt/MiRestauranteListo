@@ -156,6 +156,8 @@
 .mesa .hist-dia { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--n-600); font-weight: 600; margin: 14px 0 6px; }
 .mesa .hist-paso { display: flex; gap: 12px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--n-100); font-size: 14px; }
 .mesa .hist-hora { flex: 0 0 auto; width: 64px; color: var(--n-600); font-variant-numeric: tabular-nums; font-size: 13px; padding-top: 1px; }
+.mesa .hist-paso .tag { flex: none; align-self: center; }
+.mesa .hist-paso[data-clic='si'] { color: var(--n-700); font-size: 13px; padding: 5px 0; }
 .mesa .hist-det { display: block; color: var(--n-700); font-size: 13px; overflow-wrap: anywhere; }
 @media (min-width: 640px) { .mesa .dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mesa .hide-sm { display: block; } }
 @media (min-width: 1180px) { .mesa .dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

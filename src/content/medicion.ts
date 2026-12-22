@@ -73,6 +73,9 @@ export const EVENTOS = {
   registroEnviado: 'RegistroEnviado',
   /* Sólo para el panel (no va al píxel): qué pestaña abrió dentro de la app. */
   pantallaAbierta: 'PantallaAbierta',
+  /* Sólo para el panel: cada toque y cuánto se quedó en cada pantalla (`SeguimientoUso`). */
+  clic: 'Clic',
+  tiempoEnPantalla: 'TiempoEnPantalla',
 } as const;
 
 export type EventoMedicion = (typeof EVENTOS)[keyof typeof EVENTOS];

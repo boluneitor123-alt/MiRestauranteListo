@@ -1,3 +1,4 @@
+import { NOMBRE_GENERICO } from '@/server/admin/nombresAlumno';
 import { getAuthService, SESSION_COOKIE } from '@/server/auth';
 import { sessionCookie } from '@/server/auth/cookie';
 import { correoDeWhatsapp } from '@/server/auth/whatsapp';
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
   const existente = await service.idDeCuenta(correo);
   if (existente) return yaExistia(existente);
 
-  const r = await service.loginExternal({ email: correo, name: 'Futuro restaurantero', deviceId });
+  const r = await service.loginExternal({ email: correo, name: NOMBRE_GENERICO, deviceId });
   if (!r.ok) return json({ ok: false, error: 'no-se-pudo' }, 500);
   if (!r.created) {
     // Otra petición creó la cuenta un instante antes: aquí no se abre la sesión.

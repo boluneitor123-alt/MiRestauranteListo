@@ -12,7 +12,9 @@
 import { CATS, taskKey } from '@/content/route';
 import { GIRO_CATS } from '@/content/certificacionesGiro';
 import { EVENTOS } from '@/content/medicion';
+import { telefonoDeCorreo } from '../auth/whatsapp';
 import { getPrisma } from '../licensing/prismaStore';
+import { nombresDeAlumnos } from './nombresAlumno';
 
 export interface PasoHistorial {
   cuando: number;
@@ -20,6 +22,26 @@ export interface PasoHistorial {
   detalle?: string;
   /** Las visitas seguidas a la misma página se juntan: cuántas fueron. */
   veces?: number;
+  /** Cuánto se quedó ahí. */
+  segundos?: number;
+  /** El tiempo no se midió: sale de la hora del siguiente movimiento. */
+  aprox?: boolean;
+  /** Es un toque, no una pantalla ni un paso. */
+  clic?: boolean;
+  /** Nombre de la pantalla, para sumar su tiempo. */
+  pantalla?: string;
+}
+
+export interface PerfilAlumno {
+  nombre: string;
+  email: string;
+  whatsapp: string | null;
+  ultima: number | null;
+  segundos: number;
+  visitas: number;
+  clics: number;
+  pantallas: Array<{ pantalla: string; segundos: number; aprox: boolean }>;
+  historial: PasoHistorial[];
 }
 
 const LECCION = new Map<string, { titulo: string; modulo: string }>();
@@ -47,6 +69,7 @@ const CALCULOS: Record<string, string> = {
 
 const PAGINAS: Array<[RegExp, string]> = [
   [/^\/$/, 'la página principal'],
+  [/^\/empieza/, 'la página del anuncio (/empieza)'],
   [/^\/cuenta/, 'la página de registro'],
   [/^\/pago/, 'la página de pago'],
   [/^\/app/, 'la app del curso'],
@@ -67,10 +90,22 @@ export function describir(name: string, props: Record<string, unknown>, path?: s
       const pagina = PAGINAS.find(([re]) => re.test(path ?? ''))?.[1] ?? path ?? 'una página';
       return { que: `Visitó ${pagina}` };
     }
+    case EVENTOS.clic:
+      return { que: props.boton ? `Tocó «${String(props.boton)}»` : 'Tocó donde no hay botón', clic: true };
+    case EVENTOS.tiempoEnPantalla:
+      return null; // No es un paso: se le suma a su pantalla.
+    case EVENTOS.registroEnviado:
+      return { que: 'Tocó el botón de registro' };
+    case EVENTOS.marketingAutorizado:
+      return { que: 'Autorizó promociones por WhatsApp' };
+    case EVENTOS.permisoMarcado:
+      return { que: 'Marcó la casilla de promociones' };
+    case EVENTOS.primeraLeccionTerminada:
+      return null; // Ya sale como «Terminó una lección».
     case EVENTOS.pantallaAbierta:
       return { que: `Abrió ${PANTALLAS[String(props.pantalla)] ?? String(props.pantalla ?? 'una pantalla')}` };
     case EVENTOS.registroIniciado:
-      return { que: 'Abrió el registro' };
+      return { que: path?.startsWith('/empieza') ? 'Empezó a llenar el registro' : 'Abrió el registro' };
     case EVENTOS.completeRegistration:
       return { que: 'Creó su cuenta' };
     case EVENTOS.entroPorWhatsapp:
@@ -127,6 +162,79 @@ export interface EventoCrudo {
   createdAt: number;
 }
 
+const HUECO_MS = 30 * 60_000;
+const propsDe = (e: EventoCrudo) => (e.props ?? {}) as Record<string, unknown>;
+
+/** Qué pantalla abre un evento: `llave` como la mide `SeguimientoUso`, y su nombre. */
+function pantallaDe(e: EventoCrudo): { llave: string; nombre: string } | null {
+  const p = propsDe(e);
+  if (e.name === EVENTOS.pantallaAbierta) return { llave: String(p.pantalla), nombre: PANTALLAS[String(p.pantalla)] ?? String(p.pantalla) };
+  if (e.name === EVENTOS.leccionAbierta) return { llave: `leccion:${String(p.leccion)}`, nombre: `Lección: ${LECCION.get(String(p.leccion))?.titulo ?? 'otra'}` };
+  if (e.name === EVENTOS.pagoUnicoVisto) return { llave: 'paywall', nombre: 'Precio del curso' };
+  if (e.name === EVENTOS.pageView && e.path && !/^\/(app|admin|entrar)/.test(e.path)) {
+    const n = PAGINAS.find(([re]) => re.test(e.path ?? ''))?.[1] ?? e.path;
+    return { llave: e.path, nombre: n.charAt(0).toUpperCase() + n.slice(1) };
+  }
+  return null;
+}
+
+/**
+ * Cuánto se quedó en cada pantalla que abrió. Si hay tiempo medido en ese rato,
+ * es la suma de sus tramos (salirse a otra app no cuenta). Si no lo hay (lo de
+ * antes del 21 dic 2026 en la noche, o si sigue ahí), se calcula hasta el
+ * siguiente movimiento, sin pasar de un hueco de 30 minutos.
+ */
+export function tiemposPorEvento(eventos: EventoCrudo[]): Map<EventoCrudo, Pick<PasoHistorial, 'segundos' | 'aprox' | 'pantalla'>> {
+  const orden = [...eventos].sort((a, b) => a.createdAt - b.createdAt);
+  const tramos = orden
+    .filter((e) => e.name === EVENTOS.tiempoEnPantalla)
+    .map((e) => ({ llave: String(propsDe(e).pantalla), segundos: Number(propsDe(e).segundos) || 0, fin: e.createdAt }))
+    .map((t) => ({ ...t, inicio: t.fin - t.segundos * 1000 }));
+  const abre = orden.map((e, i) => ({ e, i, p: pantallaDe(e) })).filter((x) => x.p);
+  const out = new Map<EventoCrudo, Pick<PasoHistorial, 'segundos' | 'aprox' | 'pantalla'>>();
+
+  abre.forEach(({ e, i, p }, k) => {
+    const sig = abre[k + 1];
+    // Margen de 3 s: el tramo se cierra en el navegador y llega a la base un poco después.
+    const medido = tramos
+      .filter((t) => t.llave === p!.llave && t.inicio >= e.createdAt - 3000 && t.inicio < (sig?.e.createdAt ?? Infinity))
+      .reduce((s, t) => s + t.segundos, 0);
+    if (medido) return void out.set(e, { segundos: medido, aprox: false, pantalla: p!.nombre });
+    let fin = e.createdAt;
+    for (let j = i + 1; j < orden.length && j <= (sig?.i ?? Infinity); j++) {
+      if (orden[j].createdAt - fin > HUECO_MS) break;
+      fin = orden[j].createdAt;
+    }
+    const segundos = Math.round((fin - e.createdAt) / 1000);
+    if (segundos >= 1) out.set(e, { segundos, aprox: true, pantalla: p!.nombre });
+  });
+
+  // El recorrido de bienvenida se anota al salir: su tiempo es el tramo que acaba de cerrarse.
+  for (const e of orden) {
+    if (e.name !== EVENTOS.recorridoTerminado) continue;
+    const s = tramos.filter((t) => t.llave === 'recorrido' && t.fin <= e.createdAt + 5000 && t.fin > e.createdAt - HUECO_MS).reduce((n, t) => n + t.segundos, 0);
+    if (s) out.set(e, { segundos: s, aprox: false, pantalla: 'Recorrido de bienvenida' });
+  }
+  return out;
+}
+
+/** Las sumas de arriba del perfil. */
+export function resumirPerfil(eventos: EventoCrudo[]): Pick<PerfilAlumno, 'segundos' | 'visitas' | 'clics' | 'pantallas'> {
+  const por = new Map<string, { segundos: number; aprox: boolean }>();
+  for (const t of tiemposPorEvento(eventos).values()) {
+    const g = por.get(t.pantalla!) ?? { segundos: 0, aprox: false };
+    por.set(t.pantalla!, { segundos: g.segundos + (t.segundos ?? 0), aprox: g.aprox || !!t.aprox });
+  }
+  const horas = eventos.map((e) => e.createdAt).sort((a, b) => a - b);
+  const pantallas = [...por].map(([pantalla, g]) => ({ pantalla, ...g })).sort((a, b) => b.segundos - a.segundos);
+  return {
+    segundos: pantallas.reduce((s, p) => s + p.segundos, 0),
+    visitas: horas.filter((h, i) => i === 0 || h - horas[i - 1] > HUECO_MS).length,
+    clics: eventos.filter((e) => e.name === EVENTOS.clic).length,
+    pantallas,
+  };
+}
+
 /** Del más reciente al más viejo, con las visitas repetidas juntas. */
 export function armarHistorial(opts: {
   eventos: EventoCrudo[];
@@ -134,9 +242,10 @@ export function armarHistorial(opts: {
   compra?: { createdAt: number; amount?: number; cortesia: boolean };
 }): PasoHistorial[] {
   const pasos: PasoHistorial[] = [];
+  const tiempos = tiemposPorEvento(opts.eventos);
   for (const e of opts.eventos) {
     const d = describir(e.name, (e.props ?? {}) as Record<string, unknown>, e.path);
-    if (d) pasos.push({ cuando: e.createdAt, ...d });
+    if (d) pasos.push({ cuando: e.createdAt, ...d, ...tiempos.get(e) });
   }
   // Terminar una lección ya deja su evento; la marca guardada sólo se añade si no lo hay (las de antes de medir).
   const conEvento = new Set(
@@ -163,6 +272,10 @@ export function armarHistorial(opts: {
     const prev = juntos[juntos.length - 1];
     if (prev && prev.que === p.que && prev.detalle === p.detalle) {
       prev.veces = (prev.veces ?? 1) + 1;
+      if (p.segundos) {
+        prev.segundos = (prev.segundos ?? 0) + p.segundos;
+        prev.aprox = prev.aprox || p.aprox;
+      }
       continue;
     }
     juntos.push({ ...p });
@@ -173,12 +286,12 @@ export function armarHistorial(opts: {
 /* ─────────────────────────────  Lectura  ───────────────────────────── */
 
 
-const LIMITE = 600;
+const LIMITE = 4000;
 
-export async function leerHistorialAlumno(userId: string): Promise<PasoHistorial[]> {
+export async function leerPerfilAlumno(userId: string): Promise<PerfilAlumno | null> {
   const db = getPrisma();
-  const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, email: true } });
-  if (!user) return [];
+  const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, email: true, name: true } });
+  if (!user) return null;
 
   const propios = await db.appEvent.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: LIMITE });
   // Lo que hizo el mismo equipo antes de entrar con su cuenta.
@@ -200,8 +313,9 @@ export async function leerHistorialAlumno(userId: string): Promise<PasoHistorial
     }),
   ]);
 
-  return armarHistorial({
-    eventos: [...propios, ...previos].map((e) => ({ name: e.name, path: e.path, props: e.props, createdAt: e.createdAt.getTime() })),
+  const eventos: EventoCrudo[] = [...propios, ...previos].map((e) => ({ name: e.name, path: e.path, props: e.props, createdAt: e.createdAt.getTime() }));
+  const historial = armarHistorial({
+    eventos,
     hechas: (proyecto?.completedTasks ?? []).map((t) => ({ taskKey: t.taskKey, doneAt: t.doneAt.getTime() })),
     compra: licencia
       ? {
@@ -211,6 +325,14 @@ export async function leerHistorialAlumno(userId: string): Promise<PasoHistorial
         }
       : undefined,
   });
+  return {
+    nombre: (await nombresDeAlumnos())(user),
+    email: user.email,
+    whatsapp: telefonoDeCorreo(user.email),
+    ultima: historial[0]?.cuando ?? null,
+    ...resumirPerfil(eventos),
+    historial,
+  };
 }
 
 /** La última vez que se le vio hacer algo, por persona (evento, lección marcada o inicio de sesión). */

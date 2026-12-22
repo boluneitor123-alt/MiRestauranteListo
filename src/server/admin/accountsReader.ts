@@ -7,6 +7,7 @@
  */
 
 import { getPrisma } from '../licensing/prismaStore';
+import { nombresDeAlumnos } from './nombresAlumno';
 import { leerUltimaActividad } from './historialAlumno';
 import { buildAccounts, type AccountInput, type AccountRow, type CompraDeCuenta } from './accounts';
 
@@ -75,6 +76,7 @@ export async function readAccounts(opts: { now: number; trialDays: number }): Pr
     if (l.email) guardar(porCorreo, l.email.trim().toLowerCase(), c);
   }
 
+  const nombre = await nombresDeAlumnos();
   const entradas: AccountInput[] = users.map((u) => {
     const proyecto = porUsuario.get(u.id);
     const prueba = inicioPrueba.get(u.id) ?? proyecto?.trialStartedAt.getTime();
@@ -94,7 +96,7 @@ export async function readAccounts(opts: { now: number; trialDays: number }): Pr
     return {
       userId: u.id,
       email: u.email,
-      name: u.name,
+      name: nombre(u),
       createdAt: u.createdAt.getTime(),
       lastLoginAt: u.lastLoginAt ? u.lastLoginAt.getTime() : undefined,
       ultimaActividad: ultima.get(u.id),

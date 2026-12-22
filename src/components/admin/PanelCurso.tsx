@@ -238,6 +238,11 @@ export function VentasWhatsappCurso({ llamar, titulo, subtitulo }: Encabezado) {
                   </div>
                 </details>
                 <div className="pills">
+                  {p.userId ? (
+                    <a href={`#alumno/${p.userId}`} className="btn btn-primary">
+                      Ver su perfil en vivo
+                    </a>
+                  ) : null}
                   <a href={wa(p.telefono)} target="_blank" rel="noreferrer" className="btn btn-ghost">
                     <MessageCircle size={15} aria-hidden />
                     Abrir su WhatsApp
@@ -300,7 +305,7 @@ export function ActivacionCurso({ llamar, titulo, subtitulo }: Encabezado) {
             <li key={f.userId} className="persona">
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
                 <div style={{ minWidth: 0 }}>
-                  <b style={{ fontSize: 15 }}>{f.nombre || 'Sin nombre'}</b>
+                  <a href={`#alumno/${f.userId}`} style={{ fontSize: 15, fontWeight: 700, color: 'inherit' }}>{f.nombre || 'Sin nombre'}</a>
                   <p className="muted" style={{ margin: 0, fontSize: 13 }}>{f.whatsapp ? `WhatsApp +${f.whatsapp}` : f.email}</p>
                 </div>
                 <div className="pills" style={{ gap: 6 }}>
@@ -327,11 +332,14 @@ export function ActivacionCurso({ llamar, titulo, subtitulo }: Encabezado) {
                 </div>
               ) : null}
               <div className="pills">
+                <a href={`#alumno/${f.userId}`} className="btn btn-primary">
+                  Ver su perfil en vivo
+                </a>
                 <button type="button" className="btn btn-ghost" onClick={() => copiar(f)}>
                   {copiado === f.userId ? '¡Copiado!' : 'Copiar mensaje'}
                 </button>
                 {f.whatsapp ? (
-                  <a href={wa(f.whatsapp)} target="_blank" rel="noreferrer" className="btn btn-primary">
+                  <a href={wa(f.whatsapp)} target="_blank" rel="noreferrer" className="btn btn-ghost">
                     <MessageCircle size={15} aria-hidden />
                     WhatsApp
                   </a>
@@ -559,7 +567,7 @@ export function ActividadCurso({ llamar, titulo, subtitulo }: Encabezado) {
         <ul className="rows">
           {filas?.map((f, i) => (
             <li key={i} style={{ display: 'block', fontSize: 14 }}>
-              <b>{f.quien}</b> · {f.evento}
+              {f.userId ? <a href={`#alumno/${f.userId}`} style={{ fontWeight: 700, color: 'inherit' }}>{f.quien}</a> : <b>{f.quien}</b>} · {f.evento}
               {f.detalle ? <span className="muted"> · {f.detalle}</span> : null}
               <div className="muted" style={{ fontSize: 12.5 }}>
                 {f.fuente} · {fecha(f.cuando)}

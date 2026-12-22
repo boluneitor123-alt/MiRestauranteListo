@@ -1,3 +1,4 @@
+import { nombresDeAlumnos, NOMBRE_GENERICO } from './nombresAlumno';
 import { INICIO_DATOS, desdeInicio } from '@/domain/inicioDatos';
 import { getPrisma } from '@/server/licensing/prismaStore';
 import { EVENTOS } from '@/content/medicion';
@@ -154,6 +155,7 @@ export async function leerActivacion(trialDays: number): Promise<FilaActivacion[
     porUsuario.get(e.userId)!.push(e);
   }
 
+  const nombre = await nombresDeAlumnos();
   return usuarios.map((u) => {
     const mios = porUsuario.get(u.id) ?? [];
     const cuenta = (n: string) => mios.filter((e) => e.name === n).length;
@@ -164,7 +166,8 @@ export async function leerActivacion(trialDays: number): Promise<FilaActivacion[
     const videos = cuenta(EVENTOS.videoReproducido);
     const vioPago = cuenta(EVENTOS.pagoUnicoVisto) > 0;
     const ultima = mios[0]?.createdAt ?? u.lastLoginAt ?? null;
-    const primer = u.name?.split(' ')[0] || '';
+    // Sin su nombre de verdad se saluda sin nombre: «Hola Alumno» o «Hola Futuro» suena a robot.
+    const primer = u.name && u.name !== NOMBRE_GENERICO ? u.name.split(' ')[0] : '';
     const hola = `Hola${primer ? ` ${primer}` : ''}, soy Alexis de MiRestauranteListo.`;
     let atorado: string;
     let mensaje: string;
@@ -189,7 +192,7 @@ export async function leerActivacion(trialDays: number): Promise<FilaActivacion[
     }
     return {
       userId: u.id,
-      nombre: u.name,
+      nombre: nombre(u),
       email: u.email,
       creada: u.createdAt.toISOString(),
       ultimaVez: ultima ? ultima.toISOString() : null,
@@ -218,6 +221,8 @@ export async function leerActivacion(trialDays: number): Promise<FilaActivacion[
 
 export interface FilaActividad {
   cuando: string;
+  /** Para abrir su perfil; vacío si todavía no tiene cuenta. */
+  userId: string | null;
   quien: string;
   evento: string;
   detalle: string;
@@ -263,6 +268,8 @@ export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
     // Las visitas sueltas serían ruido, salvo la llegada a /empieza: es la entrada de los anuncios.
     where: {
       createdAt: { gte: new Date(INICIO_DATOS) },
+      // Los toques y tiempos van en el perfil de cada quien: aquí taparían lo demás.
+      name: { notIn: [EVENTOS.clic, EVENTOS.tiempoEnPantalla] },
       AND: [await sinAdmins()],
       OR: [{ name: { not: EVENTOS.pageView } }, { name: EVENTOS.pageView, path: { startsWith: '/empieza' } }],
     },
@@ -271,7 +278,8 @@ export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
   });
   const ids = [...new Set(ev.map((e) => e.userId).filter(Boolean))] as string[];
   const usuarios = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, email: true } });
-  const quien = new Map(usuarios.map((u) => [u.id, u.name || u.email]));
+  const nombre = await nombresDeAlumnos();
+  const quien = new Map(usuarios.map((u) => [u.id, nombre(u)]));
   return ev.map((e) => {
     const p = (e.props ?? {}) as Record<string, unknown>;
     const detalle = Object.entries(p)
@@ -279,6 +287,7 @@ export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
       .join(' · ');
     return {
       cuando: e.createdAt.toISOString(),
+      userId: e.userId && quien.has(e.userId) ? e.userId : null,
       quien: (e.userId && quien.get(e.userId)) || `Visitante ${(e.deviceId ?? '').slice(0, 6)}`,
       evento: e.name === EVENTOS.recorridoTerminado && !recorridoCompleto(e) ? 'Se saltó el recorrido' : e.name === EVENTOS.pageView && e.path?.startsWith('/empieza') ? 'Llegó a la página de registro' : NOMBRES[e.name] ?? e.name,
       detalle,

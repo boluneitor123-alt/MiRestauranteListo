@@ -1,4 +1,5 @@
 import { INICIO_DATOS } from '@/domain/inicioDatos';
+import { nombresDeAlumnos } from './nombresAlumno';
 import { recorridoCompleto } from './embudoCurso';
 import { createHmac } from 'node:crypto';
 import { getPrisma } from '@/server/licensing/prismaStore';
@@ -39,6 +40,8 @@ export interface PasoCamino {
 export interface PlaticaCurso {
   id: string;
   telefono: string;
+  /** Su cuenta del curso, si ya la tiene: abre su perfil. */
+  userId: string | null;
   nombre: string;
   fuente: string;
   empezo: string;
@@ -95,6 +98,7 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
   type Usuario = {
     id: string;
     email: string;
+    name: string;
     createdAt: Date;
     project: { _count: { completedTasks: number } } | null;
     licenses: { status: string; amount: number; createdAt: Date }[];
@@ -106,6 +110,7 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
         select: {
           id: true,
           email: true,
+          name: true,
           createdAt: true,
           project: { select: { _count: { select: { completedTasks: true } } } },
           licenses: { select: { status: true, amount: true, createdAt: true } },
@@ -128,6 +133,7 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
   const primero = (userId: string, nombre: string) => eventos.find((e) => e.userId === userId && e.name === nombre)?.createdAt;
   const enesimo = (userId: string, nombre: string, n: number) => eventos.filter((e) => e.userId === userId && e.name === nombre)[n - 1]?.createdAt;
 
+  const nombre = await nombresDeAlumnos();
   const platicas: PlaticaCurso[] = club.map((p) => {
     const u = porCorreo.get(correoDeWhatsapp(p.phone));
     const lecciones = u?.project?._count.completedTasks ?? 0;
@@ -153,7 +159,8 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
     return {
       id: p.id,
       telefono: p.phone,
-      nombre: p.who,
+      userId: u?.id ?? null,
+      nombre: p.who || (u ? nombre(u) : ''),
       fuente: p.source,
       empezo: new Date(p.started).toISOString(),
       estado,
@@ -190,7 +197,15 @@ export async function leerMonitorWhatsapp(horas: number): Promise<{ conectado: b
   try {
     const r = await fetch(`${clubUrl()}/api/ventas/curso/monitor?horas=${horas}&m=${m}&f=${f}`, { cache: 'no-store' });
     const b = (await r.json().catch(() => ({}))) as { ok?: boolean; conversaciones?: ConversacionMonitor[] };
-    return { conectado: !!b.ok, conversaciones: (b.conversaciones ?? []).filter((c) => Date.parse(c.ultimo) >= INICIO_DATOS) };
+    const lista = (b.conversaciones ?? []).filter((c) => Date.parse(c.ultimo) >= INICIO_DATOS);
+    const sinNombre = lista.filter((c) => !c.who);
+    if (sinNombre.length) {
+      const cuentas = await getPrisma().user.findMany({ where: { email: { in: sinNombre.map((c) => correoDeWhatsapp(c.phone)) } }, select: { id: true, name: true, email: true } });
+      const nombre = await nombresDeAlumnos();
+      const por = new Map<string, string>(cuentas.map((u: { id: string; name: string; email: string }): [string, string] => [u.email, nombre(u)]));
+      for (const c of sinNombre) c.who = por.get(correoDeWhatsapp(c.phone)) ?? '';
+    }
+    return { conectado: !!b.ok, conversaciones: lista };
   } catch {
     return { conectado: false, conversaciones: [] };
   }

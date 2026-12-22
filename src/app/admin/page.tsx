@@ -38,6 +38,7 @@ import { ACCESO_LABELS, type AccesoCuenta, type AccountRow } from '@/server/admi
 import type { AdminEvent, AdminSettings } from '@/server/licensing/store';
 import { ActivacionCurso, ActividadCurso, EmbudoCurso, VentasWhatsappCurso } from '@/components/admin/PanelCurso';
 import { PageHeader, Section, Stat } from '@/components/admin/mesa';
+import { PerfilAlumno } from '@/components/admin/PerfilAlumno';
 import './club.css';
 
 type Page = 'resumen' | 'clientes' | 'pagos' | 'precio' | 'activacion' | 'embudo' | 'whatsapp' | 'actividad' | 'bitacora';
@@ -95,13 +96,17 @@ export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(true);
   const [page, setPageState] = useState<Page>('resumen');
+  const [alumno, setAlumno] = useState<string | null>(null);
   /*
     La sección vive en la dirección (`/admin#embudo`): al refrescar se queda ahí,
     se puede guardar el enlace y el botón de atrás regresa a la sección anterior.
   */
   useEffect(() => {
     const leer = () => {
-      const id = window.location.hash.slice(1).split('/')[0];
+      const [id, sub] = window.location.hash.slice(1).split('/');
+      // `#alumno/<cuenta>`: su perfil, encima de la sección de donde se abrió.
+      setAlumno(id === 'alumno' && sub ? sub : null);
+      if (id === 'alumno') return setPageState((p) => (p === 'resumen' ? 'activacion' : p));
       setPageState(NAV.find((n) => n.id === id)?.id ?? 'resumen');
     };
     leer();
@@ -109,6 +114,7 @@ export default function AdminPage() {
     return () => window.removeEventListener('hashchange', leer);
   }, []);
   const setPage = useCallback((id: Page) => {
+    setAlumno(null);
     setPageState(id);
     if (window.location.hash.slice(1).split('/')[0] !== id) window.location.hash = id;
   }, []);
@@ -278,7 +284,7 @@ export default function AdminPage() {
 
   const actual = NAV.find((n) => n.id === page)!;
   // Las pestañas que se arman solas (PanelCurso) traen su propio encabezado con acciones, como en el Club.
-  const conEncabezado = !['whatsapp', 'embudo', 'activacion', 'actividad'].includes(page);
+  const conEncabezado = !alumno && !['whatsapp', 'embudo', 'activacion', 'actividad'].includes(page);
 
   return (
     <div className="mesa">
@@ -319,7 +325,8 @@ export default function AdminPage() {
             </div>
           ) : null}
 
-          {page === 'resumen' ? (
+          {alumno ? <PerfilAlumno key={alumno} userId={alumno} llamar={call} volverA={page} /> : null}
+          {!alumno && page === 'resumen' ? (
             <Resumen
               summary={summary}
               accounts={accounts}
@@ -332,13 +339,13 @@ export default function AdminPage() {
               onGo={setPage}
             />
           ) : null}
-          {page === 'whatsapp' ? <VentasWhatsappCurso llamar={call} titulo={actual.label} subtitulo={actual.subtitle} /> : null}
-          {page === 'embudo' ? <EmbudoCurso llamar={call} titulo={actual.label} subtitulo={actual.subtitle} /> : null}
-          {page === 'activacion' ? <ActivacionCurso llamar={call} titulo={actual.label} subtitulo={actual.subtitle} /> : null}
-          {page === 'actividad' ? <ActividadCurso llamar={call} titulo={actual.label} subtitulo={actual.subtitle} /> : null}
-          {page === 'clientes' ? <Clientes accounts={accounts} acciones={acciones} call={call} /> : null}
-          {page === 'pagos' ? <Pagos licenses={licenses} accounts={accounts} /> : null}
-          {page === 'precio' && settings ? (
+          {!alumno && page === 'whatsapp' ? <VentasWhatsappCurso llamar={call} titulo={actual.label} subtitulo={actual.subtitle} /> : null}
+          {!alumno && page === 'embudo' ? <EmbudoCurso llamar={call} titulo={actual.label} subtitulo={actual.subtitle} /> : null}
+          {!alumno && page === 'activacion' ? <ActivacionCurso llamar={call} titulo={actual.label} subtitulo={actual.subtitle} /> : null}
+          {!alumno && page === 'actividad' ? <ActividadCurso llamar={call} titulo={actual.label} subtitulo={actual.subtitle} /> : null}
+          {!alumno && page === 'clientes' ? <Clientes accounts={accounts} acciones={acciones} /> : null}
+          {!alumno && page === 'pagos' ? <Pagos licenses={licenses} accounts={accounts} /> : null}
+          {!alumno && page === 'precio' && settings ? (
             <Precio
               settings={settings}
               onSave={async (patch) => {
@@ -350,7 +357,7 @@ export default function AdminPage() {
               onConnectStripe={async () => call('/api/admin/stripe-webhook', { method: 'POST' })}
             />
           ) : null}
-          {page === 'bitacora' ? <Bitacora events={events} /> : null}
+          {!alumno && page === 'bitacora' ? <Bitacora events={events} /> : null}
         </main>
       </div>
     </div>
@@ -520,7 +527,7 @@ type Acciones = Record<'darAcceso' | 'quitarAcceso' | 'devolverAcceso' | 'reembo
 
 type Call = (path: string, init?: RequestInit) => Promise<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-function Clientes({ accounts, acciones, call }: { accounts: AccountRow[]; acciones: Acciones; call: Call }) {
+function Clientes({ accounts, acciones }: { accounts: AccountRow[]; acciones: Acciones }) {
   const [filtro, setFiltro] = useState<AccesoCuenta | 'todos'>('todos');
   const [q, setQ] = useState('');
   const [abierto, setAbierto] = useState<string | null>(null);
@@ -569,7 +576,7 @@ function Clientes({ accounts, acciones, call }: { accounts: AccountRow[]; accion
                 </span>
                 <AccesoTag fila={f} />
               </button>
-              {open ? <Detalle fila={f} acciones={acciones} call={call} /> : null}
+              {open ? <Detalle fila={f} acciones={acciones} /> : null}
             </div>
           );
         })}
@@ -578,7 +585,7 @@ function Clientes({ accounts, acciones, call }: { accounts: AccountRow[]; accion
   );
 }
 
-function Detalle({ fila, acciones, call }: { fila: AccountRow; acciones: Acciones; call: Call }) {
+function Detalle({ fila, acciones }: { fila: AccountRow; acciones: Acciones }) {
   const c = fila.compra;
   const datos: Array<[string, ReactNode]> = [
     ['Registro', fecha(fila.createdAt)],
@@ -629,78 +636,14 @@ function Detalle({ fila, acciones, call }: { fila: AccountRow; acciones: Accione
             Quitar acceso
           </button>
         ) : null}
+        <a href={`#alumno/${fila.userId}`} className="btn btn-primary">
+          Ver todo lo que hizo
+        </a>
         <a href={`mailto:${fila.email}`} className="btn btn-ghost">
           <Mail size={15} aria-hidden /> Escribirle
         </a>
       </div>
-      <Historial userId={fila.userId} call={call} />
     </div>
-  );
-}
-
-interface PasoHistorial {
-  cuando: number;
-  que: string;
-  detalle?: string;
-  veces?: number;
-}
-
-const POR_PAGINA = 40;
-
-/** Todo lo que hizo, del más reciente al más viejo, agrupado por día. */
-function Historial({ userId, call }: { userId: string; call: Call }) {
-  const [pasos, setPasos] = useState<PasoHistorial[] | null>(null);
-  const [error, setError] = useState(false);
-  const [ver, setVer] = useState(POR_PAGINA);
-
-  useEffect(() => {
-    let vivo = true;
-    call(`/api/admin/accounts/${encodeURIComponent(userId)}`)
-      .then((r) => vivo && setPasos(r.historial ?? []))
-      .catch(() => vivo && setError(true));
-    return () => {
-      vivo = false;
-    };
-  }, [userId, call]);
-
-  if (error) return <p className="muted" style={{ marginTop: 16 }}>No se pudo cargar lo que hizo. Recarga la página.</p>;
-  if (!pasos) return <p className="muted" style={{ marginTop: 16 }}>Cargando lo que hizo…</p>;
-  if (pasos.length === 0) return <p className="muted" style={{ marginTop: 16 }}>Todavía no hay nada registrado de esta persona.</p>;
-
-  const dia = (ms: number) => new Date(ms).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Mexico_City' });
-  const hora = (ms: number) => new Date(ms).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' });
-  const visibles = pasos.slice(0, ver);
-  let diaPrevio = '';
-
-  return (
-    <section className="hist" aria-label="Qué hizo">
-      <h3 className="hist-tit">Qué hizo</h3>
-      <ol className="hist-lista">
-        {visibles.map((p, i) => {
-          const d = dia(p.cuando);
-          const cabeza = d !== diaPrevio ? d : null;
-          diaPrevio = d;
-          return (
-            <li key={`${p.cuando}-${i}`}>
-              {cabeza ? <div className="hist-dia">{cabeza}</div> : null}
-              <div className="hist-paso">
-                <span className="hist-hora">{hora(p.cuando)}</span>
-                <span className="grow">
-                  <b>{p.que}</b>
-                  {p.veces && p.veces > 1 ? <span className="muted"> · {p.veces} veces</span> : null}
-                  {p.detalle ? <span className="hist-det">{p.detalle}</span> : null}
-                </span>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      {pasos.length > ver ? (
-        <button type="button" className="btn btn-ghost" onClick={() => setVer((v) => v + POR_PAGINA * 2)}>
-          Ver más ({pasos.length - ver})
-        </button>
-      ) : null}
-    </section>
   );
 }
 
