@@ -136,7 +136,7 @@ export function Empieza({ trialDays }: { trialDays: number }) {
           <h1>
             Abre tu negocio de comida <em>sin gastar de más.</em>
           </h1>
-          <p id="sub">Calcula cuánto necesitas para abrir, cuánto cobrar y cuánto vender al día para cubrir tus gastos.</p>
+          <p id="sub">Curso en tu celular, paso a paso: cuánto necesitas, cuánto cobrar y cuánto vender al día.</p>
           <div className="art">
             <div />
             <img src={`${A}/47.webp`} alt="Arnold con su celular" />
@@ -165,7 +165,7 @@ export function Empieza({ trialDays }: { trialDays: number }) {
             </>
           ) : (
             <>
-              <label htmlFor="tel">¿A qué WhatsApp te enviamos tu acceso?</label>
+              <label htmlFor="tel">¿A qué WhatsApp te mandamos el curso?</label>
               <div className="number">
                 <b>
                   <i /> +52
@@ -199,13 +199,13 @@ export function Empieza({ trialDays }: { trialDays: number }) {
                 />
                 <span>
                   <strong>Quiero recibir consejos gratis</strong>
-                  Acepto recibir por WhatsApp consejos, recordatorios de mi prueba y promociones de MiRestauranteListo.
+                  Acepto consejos, recordatorios y promociones de MiRestauranteListo por WhatsApp.
                   <small>Opcional · Cancela escribiendo BAJA.</small>
                 </span>
               </label>
               <button className="cta" disabled={estado === 'enviando'}>
                 <IconoWhatsapp />
-                {estado === 'enviando' ? T.enviando : 'Recibir mi acceso gratis'}
+                {estado === 'enviando' ? T.enviando : `Empezar mis ${trialDays} días gratis`}
               </button>
             </>
           )}
