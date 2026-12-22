@@ -7,6 +7,7 @@ import {
   mercadoPagoConfigurado,
   refMP,
 } from '@/server/payments/mercadopago';
+import { mandarCompra } from '@/server/medicion/compra';
 import { json, readJson } from '@/server/http';
 
 export const runtime = 'nodejs';
@@ -73,7 +74,23 @@ export async function POST(request: Request) {
   let activated = false;
   if (ref?.deviceId && !alreadyIssued) activated = (await service.activate({ code, deviceId: ref.deviceId })).ok;
 
-  return json({ ok: true, code, alreadyIssued, activated });
+  // Igual que con Stripe: al final, una vez por pago, y sin poder tumbar el webhook.
+  const m = pago.metadata ?? {};
+  const medicion = await mandarCompra({
+    reserva: paymentRef,
+    pagoId: paymentRef,
+    cuando: Date.parse(pago.date_approved ?? '') || Date.now(),
+    monto: pago.transaction_amount,
+    moneda: 'MXN',
+    email,
+    nombre,
+    atribucion: {
+      fbp: m.fbp, fbc: m.fbc, ip: m.client_ip, userAgent: m.client_ua,
+      urlDeOrigen: m.event_source_url, userId: ref?.userId, prueba: m.prueba_meta,
+    },
+  });
+
+  return json({ ok: true, code, alreadyIssued, activated, medicion });
 }
 
 export async function GET() {

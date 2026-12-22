@@ -3,6 +3,7 @@ import { currentUser } from '@/server/auth';
 import { createPaymentIntent, setIntentEmail, stripeConfigured } from '@/server/payments/stripe';
 import { badRequest, json, readJson, str } from '@/server/http';
 import { correoValido } from '@/domain/pago';
+import { codigoDePrueba } from '@/server/medicion/registro';
 import { correoReal } from '@/server/auth/whatsapp';
 
 export const runtime = 'nodejs';
@@ -67,6 +68,7 @@ export async function POST(request: Request) {
       eventSourceUrl: str(body.eventSourceUrl),
       clientIp: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? undefined,
       clientUa: request.headers.get('user-agent') ?? undefined,
+      pruebaMeta: codigoDePrueba(request.headers.get('cookie')),
     });
 
     return json({

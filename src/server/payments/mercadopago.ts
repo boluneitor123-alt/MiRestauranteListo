@@ -61,6 +61,8 @@ export interface PreferenciaInput {
   deviceId: string;
   userId?: string;
   origen: string;
+  /** Atribución de Meta: regresa intacta en el pago. */
+  metadata?: Record<string, string>;
 }
 
 /** Abre el cobro en Mercado Pago y devuelve la liga a su página de pago. */
@@ -76,6 +78,7 @@ export async function crearPreferencia(input: PreferenciaInput): Promise<{ id: s
         pending: `${input.origen}/pago?mp=pendiente`,
         failure: `${input.origen}/pago?mp=fallo`,
       },
+      metadata: input.metadata,
       auto_return: 'approved',
       notification_url: `${input.origen}/api/webhooks/mercadopago`,
       statement_descriptor: 'MIRESTAURANTELISTO',
@@ -91,6 +94,8 @@ export interface PagoMP {
   transaction_amount: number;
   payment_type_id?: string;
   external_reference?: string | null;
+  date_approved?: string | null;
+  metadata?: Record<string, string | undefined> | null;
   payer?: { email?: string | null; first_name?: string | null; last_name?: string | null };
 }
 

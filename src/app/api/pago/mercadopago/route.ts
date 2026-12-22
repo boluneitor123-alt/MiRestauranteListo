@@ -3,6 +3,7 @@ import { currentUser } from '@/server/auth';
 import { crearPreferencia, mercadoPagoConfigurado } from '@/server/payments/mercadopago';
 import { badRequest, json, readJson, str } from '@/server/http';
 import { correoValido } from '@/domain/pago';
+import { codigoDePrueba, personaDePeticion } from '@/server/medicion/registro';
 import { correoReal } from '@/server/auth/whatsapp';
 
 export const runtime = 'nodejs';
@@ -25,6 +26,18 @@ export async function POST(request: Request) {
   const email = correoReal(user?.email) ?? str(body.email);
   const origen = process.env.APP_URL?.replace(/\/$/, '') || new URL(request.url).origin;
 
+  const p = personaDePeticion(request, { userId: user?.id ?? '', fbc: str(body.fbc) });
+  const metadata = Object.fromEntries(
+    Object.entries({
+      fbp: p.fbp,
+      fbc: p.fbc,
+      client_ip: p.ip,
+      client_ua: p.userAgent?.slice(0, 500),
+      event_source_url: `${origen}/pago`,
+      prueba_meta: codigoDePrueba(request.headers.get('cookie')),
+    }).filter((e): e is [string, string] => !!e[1]),
+  );
+
   try {
     const pref = await crearPreferencia({
       price: settings.price,
@@ -33,6 +46,7 @@ export async function POST(request: Request) {
       deviceId,
       userId: user?.id,
       origen,
+      metadata,
     });
     return json({ ok: true, url: pref.url, price: settings.price });
   } catch (error) {

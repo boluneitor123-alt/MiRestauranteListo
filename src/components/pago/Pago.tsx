@@ -124,7 +124,7 @@ export function Pago() {
       const r = await fetch('/api/pago/mercadopago', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ deviceId: getDeviceId() }),
+        body: JSON.stringify({ deviceId: getDeviceId(), fbc: datosDeAtribucion().fbc }),
       }).then((x) => x.json());
       if (r.ok && r.url) {
         window.location.href = r.url;

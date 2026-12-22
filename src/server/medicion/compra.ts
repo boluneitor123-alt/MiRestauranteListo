@@ -30,8 +30,11 @@ function atribucion(intent: Stripe.PaymentIntent) {
     userAgent: m.client_ua || undefined,
     urlDeOrigen: m.event_source_url || undefined,
     userId: m.userId || undefined,
+    prueba: m.prueba_meta || undefined,
   };
 }
+
+export type AtribucionDeCompra = Partial<ReturnType<typeof atribucion>>;
 
 export interface ResumenDeCompra {
   enviado: boolean;
@@ -56,6 +59,33 @@ export async function mandarCompraAMeta(input: {
   email?: string;
   nombre?: string;
 }): Promise<ResumenDeCompra> {
+  const { intent } = input;
+  return mandarCompra({
+    reserva: input.eventId,
+    // El id del cobro es único y estable entre reintentos. Un UUID nuevo en
+    // cada llamada es justo lo que rompe la deduplicación de Meta.
+    pagoId: intent.id,
+    cuando: (intent.created ?? Math.floor(Date.now() / 1000)) * 1000,
+    monto: (intent.amount_received || intent.amount) / 100,
+    moneda: intent.currency,
+    email: input.email,
+    nombre: input.nombre,
+    atribucion: atribucion(intent),
+  });
+}
+
+/** Lo mismo, sin importar la pasarela (Stripe o Mercado Pago). */
+export async function mandarCompra(input: {
+  /** Llave en `meta_events`: si ya está, no se manda otra vez. */
+  reserva: string;
+  pagoId: string;
+  cuando: number;
+  monto: number;
+  moneda: string;
+  email?: string;
+  nombre?: string;
+  atribucion: AtribucionDeCompra;
+}): Promise<ResumenDeCompra> {
   if (!capiConfigurada()) return { enviado: false, motivo: 'sin-token' };
 
   try {
@@ -71,7 +101,7 @@ export async function mandarCompraAMeta(input: {
       equivocado mientras Meta no recibe una sola compra.
     */
     const reserva = await db.metaEvent
-      .create({ data: { id: input.eventId, eventName: 'Purchase' } })
+      .create({ data: { id: input.reserva, eventName: 'Purchase' } })
       .then(() => 'reservado' as const)
       .catch((error: unknown) => (esLlaveRepetida(error) ? ('repetido' as const) : ('sin-registro' as const)));
 
@@ -89,15 +119,13 @@ export async function mandarCompraAMeta(input: {
       );
     }
 
-    const a = atribucion(input.intent);
-    const monto = (input.intent.amount_received || input.intent.amount) / 100;
+    const a = input.atribucion;
 
     const resultado = await enviarACapi({
       nombre: 'Purchase',
-      // El id del cobro es único y estable entre reintentos. Un UUID nuevo en
-      // cada llamada es justo lo que rompe la deduplicación de Meta.
-      eventId: input.intent.id,
-      cuando: (input.intent.created ?? Math.floor(Date.now() / 1000)) * 1000,
+      eventId: input.pagoId,
+      cuando: input.cuando,
+      codigoDePrueba: a.prueba,
       urlDeOrigen: a.urlDeOrigen,
       persona: {
         email: input.email,
@@ -109,10 +137,10 @@ export async function mandarCompraAMeta(input: {
         userAgent: a.userAgent,
       },
       datos: {
-        value: monto,
+        value: input.monto,
         // Stripe devuelve "mxn"; Meta espera "MXN".
-        currency: input.intent.currency.toUpperCase(),
-        order_id: input.intent.id,
+        currency: input.moneda.toUpperCase(),
+        order_id: input.pagoId,
         content_name: 'MiRestauranteListo · Acceso de por vida',
         content_type: 'product',
         content_ids: ['mrl-lifetime'],
@@ -123,7 +151,7 @@ export async function mandarCompraAMeta(input: {
       // Queda el rastro para poder reintentar a mano desde el panel de Meta.
       if (reserva === 'reservado') {
         await db.metaEvent
-          .update({ where: { id: input.eventId }, data: { ok: false, detail: resultado.detalle ?? resultado.motivo } })
+          .update({ where: { id: input.reserva }, data: { ok: false, detail: resultado.detalle ?? resultado.motivo } })
           .catch(() => undefined);
       }
       console.warn('[medicion] Purchase no llegó a Meta:', resultado.motivo, resultado.detalle);

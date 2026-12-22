@@ -66,6 +66,8 @@ export interface IntentInput {
   clientIp?: string;
   clientUa?: string;
   eventSourceUrl?: string;
+  /** Código de «Probar eventos» de Meta, si quien paga está probando. */
+  pruebaMeta?: string;
 }
 
 export interface IntentResult {
@@ -128,6 +130,7 @@ export async function createPaymentIntent(input: IntentInput): Promise<IntentRes
         client_ip: input.clientIp,
         client_ua: input.clientUa?.slice(0, 500),
         event_source_url: input.eventSourceUrl?.slice(0, 500),
+        prueba_meta: input.pruebaMeta,
       }),
     },
   });

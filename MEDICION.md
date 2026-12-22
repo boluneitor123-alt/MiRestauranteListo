@@ -9,7 +9,7 @@
 > | Cuenta nueva en la base | `CompleteRegistration` | Servidor + navegador, mismo id |
 > | Autorizó marketing | `MarketingAutorizado` | Servidor + navegador, mismo id |
 > | Primera lección de la cuenta | `PrimeraLeccionTerminada` | Sólo servidor |
-> | Compra | `Purchase` | Sólo servidor (webhook de Stripe) |
+> | Compra | `Purchase` | Sólo servidor (webhook de Stripe o Mercado Pago) |
 >
 > Los de cuenta salen de `src/server/medicion/registro.ts`, una vez en la vida de
 > la cuenta (se reservan en `meta_events`). `/api/capi/registration` ya no existe.
