@@ -1,4 +1,5 @@
 import { INICIO_DATOS } from '@/domain/inicioDatos';
+import { recorridoCompleto } from './embudoCurso';
 import { createHmac } from 'node:crypto';
 import { getPrisma } from '@/server/licensing/prismaStore';
 import { EVENTOS } from '@/content/medicion';
@@ -112,16 +113,18 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
       })
     : [];
   const porCorreo = new Map<string, Usuario>(usuarios.map((u) => [u.email, u]));
-  const eventos: { userId: string | null; name: string; createdAt: Date }[] = usuarios.length
+  const leidos: { userId: string | null; name: string; createdAt: Date; props: unknown }[] = usuarios.length
     ? await prisma.appEvent.findMany({
         where: {
           userId: { in: usuarios.map((u) => u.id) },
           name: { in: [EVENTOS.entroPorWhatsapp, EVENTOS.appAbierta, EVENTOS.recorridoTerminado, EVENTOS.primerCalculoPropio, EVENTOS.leccionTerminada, EVENTOS.pagoUnicoVisto] },
         },
-        select: { userId: true, name: true, createdAt: true },
+        select: { userId: true, name: true, createdAt: true, props: true },
         orderBy: { createdAt: 'asc' },
       })
     : [];
+  // Un recorrido saltado no es un recorrido terminado.
+  const eventos = leidos.filter((e) => e.name !== EVENTOS.recorridoTerminado || recorridoCompleto(e));
   const primero = (userId: string, nombre: string) => eventos.find((e) => e.userId === userId && e.name === nombre)?.createdAt;
   const enesimo = (userId: string, nombre: string, n: number) => eventos.filter((e) => e.userId === userId && e.name === nombre)[n - 1]?.createdAt;
 

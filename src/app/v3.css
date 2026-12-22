@@ -1395,6 +1395,12 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .v3-formato-ok { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: #F5A623; color: #fff; display: grid; place-items: center; box-shadow: 0 2px 0 #C97F0A; }
 .v3-tarea { background: #FFF4D6; border: 2px solid #F7DF9C; border-radius: 20px; box-shadow: 0 3px 0 #F1D486; color: #1a1815; }
 .v3-porque .v3-sep, .v3-tarea .v3-sep { background: #E9B93A; opacity: .55; }
+/* Al acabar el video se le guía aquí: aviso y un halo que late unas veces. */
+.v3-tarea-guia { margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: #1a1815; color: #fff; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.v3-tarea-guardar { width: 100%; margin-top: 12px; }
+.v3-tarea[data-guiado='si'] { border-color: #F5A623; animation: v3TareaGuia 1.1s ease-in-out 4; }
+@keyframes v3TareaGuia { 50% { box-shadow: 0 0 0 7px rgba(245, 166, 35, .4); } }
+@media (prefers-reduced-motion: reduce) { .v3-tarea[data-guiado='si'] { animation: none; } }
 .v3-tarea-cab { display: flex; align-items: center; gap: 12px; }
 .v3-tarea-ico { flex: none; width: 52px; height: 52px; object-fit: contain; }
 .v3-tarea textarea { border: 2px solid #F0DDA8 !important; }

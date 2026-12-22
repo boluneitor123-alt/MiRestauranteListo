@@ -35,6 +35,10 @@ async function sinAdmins() {
   return { OR: [{ userId: null }, { userId: { notIn: admins.map((a: { id: string }) => a.id) } }] };
 }
 
+/** «Saltar» también cierra el recorrido (`empezo: false`), pero eso no es terminarlo. */
+export const recorridoCompleto = (e: { name: string; props?: unknown }): boolean =>
+  e.name === EVENTOS.recorridoTerminado && (e.props as { empezo?: unknown } | null | undefined)?.empezo !== false;
+
 const distintos = (filas: Array<{ deviceId: string | null; userId: string | null }>, por: 'equipo' | 'cuenta') =>
   new Set(filas.map((f) => (por === 'cuenta' ? f.userId : f.deviceId)).filter(Boolean)).size;
 
@@ -65,8 +69,9 @@ export async function leerEmbudo(desdeMs: number, hastaMs: number): Promise<Embu
     { id: 'registro', label: 'Abrieron el registro', n: distintos(de(EVENTOS.registroIniciado), 'equipo') },
     { id: 'cuenta', label: 'Crearon su cuenta', n: distintos(de(EVENTOS.completeRegistration), 'cuenta') },
     { id: 'app', label: 'Entraron a la app', n: distintos(de(EVENTOS.appAbierta), 'cuenta') },
-    { id: 'recorrido', label: 'Terminaron el recorrido', n: distintos(de(EVENTOS.recorridoTerminado), 'cuenta') },
-    { id: 'video', label: 'Vieron un video', n: distintos(de(EVENTOS.videoReproducido), 'cuenta') },
+    { id: 'recorrido', label: 'Terminaron el recorrido', n: distintos(de(EVENTOS.recorridoTerminado, recorridoCompleto), 'cuenta') },
+    { id: 'video', label: 'Empezaron un video', n: distintos(de(EVENTOS.videoReproducido), 'cuenta') },
+    { id: 'videoFin', label: 'Vieron un video completo', n: distintos(de(EVENTOS.videoTerminado), 'cuenta') },
     { id: 'leccion', label: 'Terminaron su 1.ª lección', n: distintos(de(EVENTOS.leccionTerminada), 'cuenta') },
     { id: 'cinco', label: 'Llegaron a 5 lecciones', n: cinco.size },
     { id: 'pagovisto', label: 'Vieron el pago único', n: distintos(de(EVENTOS.pagoUnicoVisto), 'cuenta') },
@@ -139,7 +144,7 @@ export async function leerActivacion(trialDays: number): Promise<FilaActivacion[
   const ids = usuarios.map((u) => u.id);
   const ev = await prisma.appEvent.findMany({
     where: { userId: { in: ids } },
-    select: { userId: true, name: true, createdAt: true },
+    select: { userId: true, name: true, createdAt: true, props: true },
     orderBy: { createdAt: 'desc' },
   });
   const porUsuario = new Map<string, typeof ev>();
@@ -198,8 +203,9 @@ export async function leerActivacion(trialDays: number): Promise<FilaActivacion[
       mensaje,
       camino: [
         { label: 'Entró a la app', hecho: mios.some((e) => e.name === EVENTOS.appAbierta) },
-        { label: 'Terminó el recorrido', hecho: mios.some((e) => e.name === EVENTOS.recorridoTerminado) },
-        { label: 'Vio un video', hecho: videos > 0 },
+        { label: 'Terminó el recorrido', hecho: mios.some(recorridoCompleto) },
+        { label: 'Empezó un video', hecho: videos > 0 },
+        { label: 'Vio un video completo', hecho: mios.some((e) => e.name === EVENTOS.videoTerminado) },
         { label: '1.ª lección', hecho: lecciones >= 1 },
         { label: '5 lecciones', hecho: lecciones >= 5 },
         { label: 'Vio el pago único', hecho: vioPago },
@@ -234,7 +240,7 @@ const NOMBRES: Record<string, string> = {
   [EVENTOS.recorridoTerminado]: 'Terminó el recorrido',
   [EVENTOS.leccionAbierta]: 'Abrió una lección',
   [EVENTOS.leccionTerminada]: 'Terminó una lección',
-  [EVENTOS.videoReproducido]: 'Reprodujo un video',
+  [EVENTOS.videoReproducido]: 'Empezó un video',
   [EVENTOS.videoTerminado]: 'Vio un video completo',
   [EVENTOS.certificacionAbierta]: 'Abrió una certificación',
   [EVENTOS.certificadoObtenido]: 'Obtuvo un certificado',
@@ -274,7 +280,7 @@ export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
     return {
       cuando: e.createdAt.toISOString(),
       quien: (e.userId && quien.get(e.userId)) || `Visitante ${(e.deviceId ?? '').slice(0, 6)}`,
-      evento: e.name === EVENTOS.pageView && e.path?.startsWith('/empieza') ? 'Llegó a la página de registro' : NOMBRES[e.name] ?? e.name,
+      evento: e.name === EVENTOS.recorridoTerminado && !recorridoCompleto(e) ? 'Se saltó el recorrido' : e.name === EVENTOS.pageView && e.path?.startsWith('/empieza') ? 'Llegó a la página de registro' : NOMBRES[e.name] ?? e.name,
       detalle,
       fuente: e.source || 'directo',
     };
@@ -332,12 +338,13 @@ export async function leerResumen(desdeMs: number, hastaMs: number): Promise<Res
     fila('yaTenia', 'Ya tenían cuenta y tocaron «Abrir WhatsApp»', (e) => e.name === EVENTOS.contactoWhatsApp && !!e.path?.startsWith('/empieza')),
     fila('whatsapp', 'Entraron con el botón de WhatsApp', es(EVENTOS.entroPorWhatsapp)),
     fila('app', 'Entraron a la app', es(EVENTOS.appAbierta)),
-    fila('recorrido', 'Terminaron el recorrido', es(EVENTOS.recorridoTerminado)),
+    fila('recorrido', 'Terminaron el recorrido', recorridoCompleto),
+    fila('recorridoSaltado', 'Se saltaron el recorrido', (e) => e.name === EVENTOS.recorridoTerminado && !recorridoCompleto(e)),
     fila('leccionAbierta', 'Abrieron una lección', es(EVENTOS.leccionAbierta)),
     fila('primera', 'Terminaron su primera lección', (e) => e.name === EVENTOS.leccionTerminada && hechas(e) === 1),
     fila('leccion', 'Lecciones terminadas', es(EVENTOS.leccionTerminada)),
     fila('cinco', 'Llegaron a 5 lecciones', (e) => e.name === EVENTOS.leccionTerminada && hechas(e) >= 5),
-    fila('video', 'Reprodujeron un video de lección', (e) => e.name === EVENTOS.videoReproducido && !e.path?.startsWith('/empieza')),
+    fila('video', 'Empezaron un video de lección', (e) => e.name === EVENTOS.videoReproducido && !e.path?.startsWith('/empieza')),
     fila('videoFin', 'Vieron un video completo', es(EVENTOS.videoTerminado)),
     fila('calculo', 'Hicieron su primera cuenta', es(EVENTOS.primerCalculoPropio)),
     fila('certAbierta', 'Abrieron una certificación', es(EVENTOS.certificacionAbierta)),

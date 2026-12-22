@@ -80,7 +80,7 @@ export function describir(name: string, props: Record<string, unknown>, path?: s
       return { que: 'Entró a la app', detalle: Number.isFinite(n) ? `Llevaba ${n} lecciones hechas` : undefined };
     }
     case EVENTOS.recorridoTerminado:
-      return { que: 'Terminó el recorrido de bienvenida' };
+      return { que: props.empezo === false ? 'Se saltó el recorrido de bienvenida' : 'Terminó el recorrido de bienvenida' };
     case EVENTOS.diagnosticoCompletado:
       return { que: 'Contestó el diagnóstico' };
     case EVENTOS.leccionAbierta:
@@ -88,7 +88,7 @@ export function describir(name: string, props: Record<string, unknown>, path?: s
     case EVENTOS.leccionTerminada:
       return { que: 'Terminó una lección', detalle: leccion(props.leccion) };
     case EVENTOS.videoReproducido:
-      return { que: 'Le dio play a un video', detalle: leccion(props.leccion) };
+      return { que: 'Empezó un video', detalle: leccion(props.leccion) };
     case EVENTOS.videoTerminado:
       return { que: 'Vio un video completo', detalle: leccion(props.leccion) };
     case EVENTOS.certificacionAbierta:

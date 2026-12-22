@@ -301,6 +301,27 @@ export function Lesson({
   };
 
   /*
+    Se acabó el video y no ha terminado la lección: se le lleva a «Tu tarea de
+    hoy», donde escribe y toca «Guardar y terminar». Sin esto el video acaba y no
+    pasa nada: el botón queda muy abajo y mucha gente no lo encuentra.
+  */
+  const refTarea = useRef<HTMLElement | null>(null);
+  const [guiado, setGuiado] = useState(false);
+  const alAcabarVideo = () => {
+    if (done || alcance !== 'abierto') return;
+    const v = refVideo.current as (HTMLVideoElement & { webkitExitFullscreen?: () => void; webkitDisplayingFullscreen?: boolean }) | null;
+    // En pantalla completa no se vería el recuadro.
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    else if (v?.webkitDisplayingFullscreen) v.webkitExitFullscreen?.();
+    setGuiado(true);
+    // Un respiro para que salga de pantalla completa y aparezca el aviso antes de medir.
+    setTimeout(() => {
+      const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      refTarea.current?.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
+    }, 350);
+  };
+
+  /*
     Cerrada: no se abre el contenido. Se ve el título y el resumen en la lista,
     que es lo que deja entender el alcance de lo que se compra sin regalarlo.
   */
@@ -425,6 +446,7 @@ export function Lesson({
           controls
           playsInline
           preload="metadata"
+          onEnded={alAcabarVideo}
           aria-label={`Video de la lección: ${title}`}
           className="v3-lec-video"
         />
@@ -619,7 +641,12 @@ export function Lesson({
         </button>
       ) : null}
 
-      <section className="v3-tarea">
+      <section className="v3-tarea" ref={refTarea} data-guiado={guiado && !done ? 'si' : undefined}>
+        {guiado && !done ? (
+          <p className="v3-tarea-guia" role="status">
+            ¡Muy bien! Último paso: escribe tu respuesta y toca «Guardar y terminar».
+          </p>
+        ) : null}
         <div className="v3-tarea-cab">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/ruta/lec-lapiz.webp" alt="" aria-hidden className="v3-tarea-ico" />
@@ -664,24 +691,32 @@ export function Lesson({
             />
           </label>
         ) : null}
+        {alcance === 'abierto' && !done ? (
+          <button
+            type="button"
+            className="v3-btn v3-btn-listo v3-tarea-guardar"
+            // Al terminar suena el festejo (logro); el «pop» de botón se lo quitamos para no encimarlos.
+            data-sin-sonido=""
+            onClick={() => {
+              guardarYa();
+              onToggle();
+            }}
+          >
+            <Check size={22} strokeWidth={3.6} aria-hidden /> {onRespuesta && !esPropia ? 'Guardar y terminar' : 'Ya la terminé'}
+          </button>
+        ) : null}
       </section>
 
-      {alcance === 'abierto' ? (
+      {alcance === 'abierto' && done ? (
         <button
           type="button"
-          className={done ? 'v3-btn v3-btn-ghost' : 'v3-btn v3-btn-listo'}
-          // Al terminar suena el festejo (logro); el «pop» de botón se lo quitamos para no encimarlos.
-          data-sin-sonido={done ? undefined : ''}
+          className="v3-btn v3-btn-ghost"
           onClick={() => {
             guardarYa();
             onToggle();
           }}
         >
-          {done ? 'Marcar como pendiente' : (
-            <>
-              <Check size={22} strokeWidth={3.6} aria-hidden /> Ya la terminé
-            </>
-          )}
+          Marcar como pendiente
         </button>
       ) : null}
       {alcance === 'abierto' && !done && onDejarPendiente ? (
