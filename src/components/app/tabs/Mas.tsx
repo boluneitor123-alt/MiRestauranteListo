@@ -438,7 +438,8 @@ function SubScreenView(props: {
               label="Presupuesto tope"
               prefix="$"
               inputMode="decimal"
-              value={state.project.budgetCap}
+              value={state.project.budgetCap || ''}
+              placeholder="Falta información"
               onChange={(v) => onPatch({ project: { ...state.project, budgetCap: Number(v.replace(/[^0-9.]/g, '')) || 0 } })}
             />
             <Field label="Fecha objetivo de apertura" value={state.project.openDate} onChange={(v) => onPatch({ project: { ...state.project, openDate: v } })} />

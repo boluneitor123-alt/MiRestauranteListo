@@ -17,6 +17,7 @@ import {
   Megaphone,
   Monitor,
   Package,
+  Pencil,
   PiggyBank,
   Plus,
   Refrigerator,
@@ -41,6 +42,7 @@ import { Chrome } from '../inicio/Chrome';
 import { Cabecera, CampoGuiado, Pesos, InterruptorGuiado, ListaDeCampos, Pasos, Portada, Sticker, Tarjeta, Tip, Volver } from '../herramientas/Piezas';
 import { ColinasPie } from '../ruta/Escena';
 import { InvitacionCurso } from '../numeros/InvitacionCurso';
+import { PreguntaInversion } from '../PreguntaInversion';
 
 /**
  * El presupuesto que se enseña durante la prueba: los 13 conceptos de una
@@ -112,6 +114,28 @@ export function Numeros({
       </div>
     ) : null;
 
+  /*
+    Lo que tiene para invertir se le pregunta al entrar, una sola vez: si cierra
+    con la tacha no vuelve a salir sola, y en Presupuesto queda «Falta información».
+  */
+  const puedePreguntar = can.alcances['numeros:presupuesto'] === 'abierto';
+  const [preguntando, setPreguntando] = useState(
+    () => puedePreguntar && state.project.budgetCap <= 0 && !state.settings.preguntaInversionCerrada,
+  );
+  const pregunta = preguntando ? (
+    <PreguntaInversion
+      onGuardar={(monto) => {
+        onPatch({ project: { ...state.project, budgetCap: monto } });
+        setPreguntando(false);
+        onFlash('Guardado');
+      }}
+      onCerrar={() => {
+        setPreguntando(false);
+        if (!state.settings.preguntaInversionCerrada) onPatch({ settings: { ...state.settings, preguntaInversionCerrada: true } });
+      }}
+    />
+  ) : null;
+
   if (view === 'presupuesto') {
     // Durante la prueba el presupuesto NO lleva candado: se ve completo, con
     // los 13 conceptos de un caso real, y sólo no se puede editar. Es el
@@ -129,7 +153,9 @@ export function Numeros({
         onPatch={onPatch}
         onFlash={onFlash}
         onOpenPaywall={onOpenPaywall}
+        onDecirInversion={() => setPreguntando(true)}
       />
+      {pregunta}
       {can.alcances['numeros:presupuesto'] === 'abierto' &&
       investment({ concepts: state.budget, subconcepts: state.budgetSub, budgetCap: state.project.budgetCap }).total > 0
         ? invitar()
@@ -202,6 +228,8 @@ export function Numeros({
   });
 
   return (
+    <>
+    {pregunta}
     <div className="mrl-measure hz-pagina mn-pagina">
       <Chrome
         initial={(state.profile.name || 'T').trim().slice(0, 1).toUpperCase()}
@@ -220,6 +248,7 @@ export function Numeros({
         onResumen={() => (alcanceDe(level, 'numeros:resumen') === 'abierto' ? onPrint() : onOpenPaywall())}
       />
     </div>
+    </>
   );
 }
 
@@ -264,6 +293,7 @@ function Budget({
   onFlash,
   readOnly = false,
   onOpenPaywall,
+  onDecirInversion,
 }: {
   state: ProjectState;
   formOpen: boolean;
@@ -273,6 +303,8 @@ function Budget({
   /** En prueba: se ve el ejemplo completo pero no se puede capturar. */
   readOnly?: boolean;
   onOpenPaywall?: () => void;
+  /** Abre la pregunta de cuánto tiene para invertir. */
+  onDecirInversion: () => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(formOpen);
@@ -308,37 +340,37 @@ function Budget({
         </div>
       </div>
 
-      {/* Sin un solo gasto escrito no hay nada que comparar: decir «te sobran $250,000» sería inventarle un dato. */}
-      {result.total <= 0 ? (
-        <div className="hz-meta">
-          <div className="hz-aviso" data-tono="falta">
-            Toca un concepto y escribe cuánto te cuesta. Tu total se suma solo.
-          </div>
-        </div>
-      ) : (
       <div className="hz-meta">
         <div className="hz-meta-fila">
           <span>Lo que tienes para invertir</span>
-          <b>{money(result.budgetCap)}</b>
+          {readOnly ? (
+            <b>{money(result.budgetCap)}</b>
+          ) : (
+            <button type="button" className="hz-inversion" data-falta={result.budgetCap <= 0 ? 'si' : undefined} onClick={onDecirInversion}>
+              {result.budgetCap > 0 ? money(result.budgetCap) : 'Falta información'}
+              <Pencil size={15} strokeWidth={2.6} aria-hidden />
+            </button>
+          )}
         </div>
-        <div className="hz-barra" aria-hidden>
-          <span style={{ width: `${cubierto}%` }} />
-        </div>
-        {result.budgetCap <= 0 ? (
-          <div className="hz-aviso" data-tono="falta">
-            Anota en los datos de tu negocio cuánto tienes para invertir y aquí verás cuánto te falta.
-          </div>
-        ) : result.exceeded ? (
-          <div className="hz-aviso" data-tono="falta">
-            <Check size={16} strokeWidth={3} aria-hidden /> Te falta {money(Math.abs(result.difference))} para completar.
-          </div>
+        {/* Sólo se compara cuando están los dos datos: lo que cuesta y lo que tiene. */}
+        {result.total > 0 && result.budgetCap > 0 ? (
+          <>
+            <div className="hz-barra" aria-hidden>
+              <span style={{ width: `${cubierto}%` }} />
+            </div>
+            <div className="hz-aviso" data-tono={result.exceeded ? 'falta' : undefined}>
+              <Check size={16} strokeWidth={3} aria-hidden />{' '}
+              {result.exceeded ? `Te falta ${money(Math.abs(result.difference))} para completar.` : `Te alcanza y te sobran ${money(result.difference)}.`}
+            </div>
+          </>
         ) : (
-          <div className="hz-aviso">
-            <Check size={16} strokeWidth={3} aria-hidden /> Te alcanza y te sobran {money(result.difference)}.
+          <div className="hz-aviso" data-tono="falta">
+            {result.total <= 0
+              ? 'Toca un concepto y escribe cuánto te cuesta. Tu total se suma solo.'
+              : 'Dinos cuánto tienes para invertir y aquí verás si te alcanza.'}
           </div>
         )}
       </div>
-      )}
 
       {readOnly ? (
         <div className="hz-tip" style={{ display: 'block' }}>

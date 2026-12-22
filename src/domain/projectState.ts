@@ -63,6 +63,7 @@ export interface ProjectData {
   name: string;
   giro: string;
   /** Presupuesto tope para abrir. */
+  /** Lo que tiene para invertir. 0 = todavía no lo dice: se enseña «Falta información». */
   budgetCap: number;
   openDate: string;
   people: string;
@@ -134,6 +135,8 @@ export interface AppSettings {
   diagnosticoMedido: boolean;
   /** Lecciones de la ruta que la persona dejó pendientes a propósito (círculo naranja). */
   pendientes: string[];
+  /** Cerró con la tacha la pregunta de cuánto tiene para invertir: no se le vuelve a abrir sola. */
+  preguntaInversionCerrada: boolean;
   /** Días (AAAA-MM-DD) en que terminó al menos una lección: de aquí sale la racha. */
   actividad: string[];
 }
@@ -288,6 +291,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   exampleHidden: false,
   formato: '',
   diagnosticoMedido: false,
+  preguntaInversionCerrada: false,
   pendientes: [],
   actividad: [],
 };
@@ -296,7 +300,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 export function emptyProjectState(overrides: Partial<ProjectState> = {}): ProjectState {
   return {
     profile: { name: '', email: '', phone: '', city: '' },
-    project: { name: 'Mi negocio', giro: 'Otro', budgetCap: 250000, openDate: '', people: '' },
+    project: { name: 'Mi negocio', giro: 'Otro', budgetCap: 0, openDate: '', people: '' },
     answers: {},
     done: {},
     estructura: VERSION_DE_ESTRUCTURA,
@@ -641,6 +645,7 @@ export function importBackup(input: unknown): ProjectState {
       // Si este renglón falta, la bandera se descarta al cargar y el evento
       // vuelve a dispararse en cada recarga, sin que nada falle.
       diagnosticoMedido: asBoolean(settings.diagnosticoMedido, DEFAULT_SETTINGS.diagnosticoMedido),
+      preguntaInversionCerrada: asBoolean(settings.preguntaInversionCerrada, DEFAULT_SETTINGS.preguntaInversionCerrada),
       formato: ['puesto', 'llevar', 'mesas', 'domicilio'].includes(settings.formato as string) ? (settings.formato as string) : '',
       pendientes: Array.isArray(settings.pendientes)
         ? [...new Set((settings.pendientes as unknown[]).filter((x): x is string => typeof x === 'string'))]

@@ -48,7 +48,7 @@ export function ResumenFinanciero({ state, date }: { state: ProjectState; date: 
         </div>
         <div className="kpi">
           <span>Presupuesto tope</span>
-          <strong>{money(invest.budgetCap)}</strong>
+          <strong>{invest.budgetCap > 0 ? money(invest.budgetCap) : 'Falta información'}</strong>
         </div>
         <div className="kpi">
           <span>Gastos fijos al mes</span>
@@ -98,7 +98,9 @@ export function ResumenFinanciero({ state, date }: { state: ProjectState; date: 
         </tbody>
       </table>
       <p className="note">
-        {invest.exceeded
+        {invest.budgetCap <= 0
+          ? `Falta información: anota cuánto tienes para invertir y aquí verás si te alcanza. Deja al menos ${money(invest.suggestedEmergencyFund)} como fondo de emergencia.`
+          : invest.exceeded
           ? `Tu inversión estimada supera tu presupuesto por ${money(Math.abs(invest.difference))}. Recorta conceptos o consigue más capital antes de firmar.`
           : `Te quedan ${money(invest.difference)} de margen contra tu presupuesto. Deja al menos ${money(invest.suggestedEmergencyFund)} como fondo de emergencia.`}
       </p>

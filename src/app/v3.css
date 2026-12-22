@@ -1689,3 +1689,17 @@ button.v3-chip { cursor: pointer; min-height: 44px; font-family: var(--font-body
 .lg-giro-ico { flex: none; font-size: 30px; line-height: 1; }
 .lg-giro b { font-size: 12.5px; font-weight: 900; line-height: 1.15; color: #1A1815; }
 .lg-giro small { font-size: 12px; font-weight: 800; }
+
+/* Mis números: la pregunta de cuánto tiene para invertir y «Falta información». */
+.pin-fondo { position: fixed; z-index: 70; }
+.pin-tarjeta { position: relative; }
+.pin-tacha { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #1a1815; cursor: pointer; }
+.pin-dibujo { object-fit: contain; }
+.pin-campo { width: 100%; min-height: 56px; margin-top: 6px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 2px solid #ece5d9; border-radius: 16px; background: #fff; font-family: var(--font-heading); font-size: 22px; font-weight: 800; }
+.pin-campo:focus-within { border-color: #F5A623; }
+.pin-campo input { flex: 1; min-width: 0; min-height: 52px; border: 0; outline: 0; background: none; color: #1a1815; font: inherit; }
+.pin-campo input::placeholder { color: #857c6e; font-size: 16px; font-weight: 600; font-family: var(--font-body); }
+.pin-guardar { width: 100%; }
+.pin-guardar:disabled { opacity: .5; cursor: default; }
+.hz-inversion { flex: none; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; gap: 7px; padding: 0 2px; border: 0; background: none; color: inherit; font-family: var(--font-heading); font-weight: 800; font-size: 19px; cursor: pointer; }
+.hz-inversion[data-falta] { padding: 0 14px; border-radius: 99px; background: #FDEBC8; color: #7a4f00; font-family: var(--font-body); font-size: 14px; }

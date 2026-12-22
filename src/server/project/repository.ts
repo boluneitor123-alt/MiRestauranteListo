@@ -229,7 +229,7 @@ export class PrismaProjectRepository implements ProjectRepository {
       });
       const presupuesto = Math.round(state.project.budgetCap);
       const anterior = previo?.budgetCap ?? DEFAULT_BUDGET_CAP;
-      const loFijo = previo?.budgetCapSetAt ?? (presupuesto !== anterior ? new Date() : null);
+      const loFijo = previo?.budgetCapSetAt ?? (presupuesto > 0 && presupuesto !== anterior ? new Date() : null);
 
       const project = await tx.project.upsert({
         where: { userId },
