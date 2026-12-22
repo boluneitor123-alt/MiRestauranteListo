@@ -126,6 +126,10 @@ export function describir(name: string, props: Record<string, unknown>, path?: s
       return { que: 'Empezó un video', detalle: leccion(props.leccion) };
     case EVENTOS.videoTerminado:
       return { que: 'Vio un video completo', detalle: leccion(props.leccion) };
+    case EVENTOS.videoAvance: {
+      const s = Math.max(0, Math.round(Number(props.segundo) || 0));
+      return { que: `Pausó el video en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, detalle: leccion(props.leccion) };
+    }
     case EVENTOS.certificacionAbierta:
       return { que: 'Abrió una certificación', detalle: MODULO.get(String(props.curso)) };
     case EVENTOS.certificadoObtenido:

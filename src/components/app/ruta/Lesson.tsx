@@ -179,6 +179,7 @@ export function Lesson({
   onAtras,
   enCurso = false,
   autoplay = false,
+  reanudar = null,
   moduleName = '',
   title,
   why,
@@ -211,6 +212,8 @@ export function Lesson({
   enCurso?: boolean;
   /** El video arranca solo (la primera lección, al terminar el recorrido). */
   autoplay?: boolean;
+  /** Volvió a esta lección: el video sigue en ese segundo o, si ya lo vio, se le lleva a su tarea. */
+  reanudar?: { segundo: number; visto: boolean } | null;
   moduleName?: string;
   title: string;
   /** Por qué importa: vive en la tarea (CATS), no en la lección. */
@@ -275,11 +278,20 @@ export function Lesson({
     const v = refVideo.current;
     if (!autoplay || !v) return;
     v.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // Unos segundos antes de donde lo dejó, para retomar el hilo.
+    if (reanudar && reanudar.segundo > 5) {
+      const ir = () => {
+        if (reanudar.segundo < v.duration - 5) v.currentTime = reanudar.segundo - 3;
+      };
+      if (v.readyState >= 1) ir();
+      else v.addEventListener('loadedmetadata', ir, { once: true });
+    }
     v.play().catch(() => {
       v.muted = true;
       setSilenciado(true);
       v.play().catch(() => setSilenciado(false));
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoplay, video?.src]);
 
   // La respuesta se escribe en local y se guarda sola al dejar de teclear o al salir del campo.
@@ -307,19 +319,44 @@ export function Lesson({
   */
   const refTarea = useRef<HTMLElement | null>(null);
   const [guiado, setGuiado] = useState(false);
+  /* La lección 1 se responde con un toque: elegir su formato ya es su respuesta. */
+  const refFormatos = useRef<HTMLElement | null>(null);
+  const conFormatos = title === 'Define el tipo de negocio' && !!onFormato;
+  const llevarASuTarea = () => {
+    setGuiado(true);
+    // Un respiro para que salga de pantalla completa y aparezca el aviso antes de medir.
+    setTimeout(() => {
+      const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      (refFormatos.current ?? refTarea.current)?.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
+    }, 350);
+  };
+  const terminando = useRef(false);
+  const elegirFormato = (id: string) => {
+    onFormato?.(id);
+    // Sólo cuando ya vio el video: antes, elegir no debe saltarle la lección.
+    if (!guiado || done || terminando.current) return;
+    terminando.current = true;
+    // Se alcanza a ver su palomita antes del festejo.
+    setTimeout(() => {
+      guardarYa();
+      onToggle();
+    }, 500);
+  };
+  // Volvió después de ver el video completo: directo a su tarea.
+  const listo = contenido.estado === 'lista';
+  useEffect(() => {
+    if (reanudar?.visto && listo && !done && alcance === 'abierto') llevarASuTarea();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listo]);
   const alAcabarVideo = () => {
     if (done || alcance !== 'abierto') return;
     const v = refVideo.current as (HTMLVideoElement & { webkitExitFullscreen?: () => void; webkitDisplayingFullscreen?: boolean }) | null;
     // En pantalla completa no se vería el recuadro.
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     else if (v?.webkitDisplayingFullscreen) v.webkitExitFullscreen?.();
-    setGuiado(true);
-    // Un respiro para que salga de pantalla completa y aparezca el aviso antes de medir.
-    setTimeout(() => {
-      const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      refTarea.current?.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
-    }, 350);
+    llevarASuTarea();
   };
+  const saludo = reanudar?.visto ? 'Ya viste el video. Solo te falta esto:' : '¡Muy bien! Último paso:';
 
   /*
     Cerrada: no se abre el contenido. Se ve el título y el resumen en la lista,
@@ -603,8 +640,13 @@ export function Lesson({
         </section>
       ) : null}
 
-      {title === 'Define el tipo de negocio' && onFormato ? (
-        <section className="v3-formatos">
+      {conFormatos ? (
+        <section className="v3-formatos" ref={refFormatos} data-guiado={guiado && !done ? 'si' : undefined}>
+          {guiado && !done ? (
+            <p className="v3-tarea-guia" role="status">
+              {saludo} toca el negocio que quieres abrir y terminas la lección.
+            </p>
+          ) : null}
           <h2 className="v3-lec-h2">¿Qué formato vas a abrir?</h2>
           <div className="v3-formatos-grid">
             {FORMATOS.map(([id, label]) => (
@@ -613,7 +655,7 @@ export function Lesson({
                 type="button"
                 className="v3-formato"
                 disabled={alcance !== 'abierto'}
-                onClick={() => onFormato(id)}
+                onClick={() => elegirFormato(id)}
                 aria-pressed={formato === id}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -641,10 +683,11 @@ export function Lesson({
         </button>
       ) : null}
 
-      <section className="v3-tarea" ref={refTarea} data-guiado={guiado && !done ? 'si' : undefined}>
-        {guiado && !done ? (
+      <section className="v3-tarea" ref={refTarea} data-guiado={guiado && !done && !conFormatos ? 'si' : undefined}>
+        {guiado && !done && !conFormatos ? (
           <p className="v3-tarea-guia" role="status">
-            ¡Muy bien! Último paso: escribe tu respuesta y toca «Guardar y terminar».
+            {saludo} escribe tu respuesta y toca «Guardar y terminar».
+          
           </p>
         ) : null}
         <div className="v3-tarea-cab">
@@ -665,7 +708,7 @@ export function Lesson({
         {onRespuesta && !esPropia ? (
           <label style={{ display: 'block', marginTop: 12 }}>
             <span style={{ display: 'block', fontSize: 12, fontWeight: 700, color: text(60), marginBottom: 6 }}>
-              Escribe aquí tu respuesta. Se guarda en tu Resumen de mi avance.
+              {conFormatos ? 'Si quieres, escribe más detalles.' : 'Escribe aquí tu respuesta.'} Se guarda en tu Resumen de mi avance.
             </span>
             <textarea
               value={borrador}

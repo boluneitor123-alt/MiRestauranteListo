@@ -308,6 +308,14 @@ function Budget({
         </div>
       </div>
 
+      {/* Sin un solo gasto escrito no hay nada que comparar: decir «te sobran $250,000» sería inventarle un dato. */}
+      {result.total <= 0 ? (
+        <div className="hz-meta">
+          <div className="hz-aviso" data-tono="falta">
+            Toca un concepto y escribe cuánto te cuesta. Tu total se suma solo.
+          </div>
+        </div>
+      ) : (
       <div className="hz-meta">
         <div className="hz-meta-fila">
           <span>Lo que tienes para invertir</span>
@@ -330,6 +338,7 @@ function Budget({
           </div>
         )}
       </div>
+      )}
 
       {readOnly ? (
         <div className="hz-tip" style={{ display: 'block' }}>

@@ -75,6 +75,7 @@ export function Ruta({
   onRecorrido,
   enfocar,
   reproducir,
+  reanudar,
   onDejarPendiente,
 }: {
   state: ProjectState;
@@ -116,6 +117,8 @@ export function Ruta({
   enfocar?: string;
   /** Lección cuyo video arranca solo al abrirla (al terminar el recorrido). */
   reproducir?: string | null;
+  /** Lección donde sigue al volver, con el punto en que dejó el video. */
+  reanudar?: { key: string; segundo: number; visto: boolean } | null;
   /** Deja una lección de la ruta pendiente a propósito. */
   onDejarPendiente: (key: string) => void;
 }) {
@@ -239,6 +242,7 @@ export function Ruta({
           key={leccion.key}
           pantalla
           autoplay={reproducir === leccion.key}
+          reanudar={reanudar?.key === leccion.key ? reanudar : null}
           atras={current.course ? 'Volver' : 'Mi ruta'}
           enCurso={!!current.course}
           onAtras={() => {

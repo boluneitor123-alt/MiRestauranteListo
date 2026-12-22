@@ -76,6 +76,8 @@ export const EVENTOS = {
   /* Sólo para el panel: cada toque y cuánto se quedó en cada pantalla (`SeguimientoUso`). */
   clic: 'Clic',
   tiempoEnPantalla: 'TiempoEnPantalla',
+  /* En qué segundo dejó un video, para seguir ahí cuando vuelva. */
+  videoAvance: 'VideoAvance',
 } as const;
 
 export type EventoMedicion = (typeof EVENTOS)[keyof typeof EVENTOS];

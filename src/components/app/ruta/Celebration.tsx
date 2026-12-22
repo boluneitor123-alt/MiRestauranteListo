@@ -43,6 +43,8 @@ export interface CelebrationState {
   moduleId: string;
   /** La lección es de una certificación: se sigue y se vuelve dentro de ella. */
   curso?: boolean;
+  /** Terminó la primera y no ha sacado su número: lo que sigue es calcular cuánto necesita. */
+  calcular?: boolean;
   /** La siguiente lección pendiente (de la ruta, o del mismo curso), si queda alguna. */
   siguiente?: { key: string; moduleId: string; title: string };
 }
@@ -54,10 +56,12 @@ export interface CelebrationState {
 export function Celebration({
   state,
   onSiguiente,
+  onCalcular,
   onMapa,
 }: {
   state: CelebrationState;
   onSiguiente: () => void;
+  onCalcular: () => void;
   onMapa: () => void;
 }) {
   return (
@@ -70,7 +74,7 @@ export function Celebration({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="v3-festejo-escena" src="/ruta/festejo.webp" alt="" width={330} height={250} />
       <h1>{state.moduleDone ? (state.curso ? '¡Terminaste las lecciones!' : '¡Módulo completo!') : '¡Lección completada!'}</h1>
-      <p>{state.curso ? 'Vas avanzando en tu certificación.' : 'Vas avanzando en el mapa de tu negocio.'}</p>
+      <p>{state.calcular ? 'Ahora saca tu número: cuánto necesitas para abrir.' : state.curso ? 'Vas avanzando en tu certificación.' : 'Vas avanzando en el mapa de tu negocio.'}</p>
       <div className="v3-festejo-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/ruta/mod-${state.moduleId}.webp`} alt="" onError={(e) => { e.currentTarget.src = `/ruta/curso-${state.moduleId}.webp`; }} />
@@ -88,14 +92,21 @@ export function Celebration({
         </span>
       </div>
       <div className="v3-acciones">
+        {state.calcular ? (
+          <button type="button" className="v3-btn" onClick={onCalcular}>
+            Calcular cuánto necesito <Icono n="flecha" size={18} />
+          </button>
+        ) : null}
         {state.siguiente ? (
-          <button type="button" className="v3-btn" onClick={onSiguiente}>
+          <button type="button" className={state.calcular ? 'v3-btn v3-btn-ghost' : 'v3-btn'} onClick={onSiguiente}>
             {state.curso ? 'Siguiente lección' : 'Siguiente parada'} <Icono n="flecha" size={18} />
           </button>
         ) : null}
-        <button type="button" className={state.siguiente ? 'v3-btn v3-btn-ghost' : 'v3-btn'} onClick={onMapa}>
-          {state.curso ? 'Volver a la certificación' : 'Ver mi mapa'}
-        </button>
+        {state.calcular && state.siguiente ? null : (
+          <button type="button" className={state.siguiente || state.calcular ? 'v3-btn v3-btn-ghost' : 'v3-btn'} onClick={onMapa}>
+            {state.curso ? 'Volver a la certificación' : 'Ver mi mapa'}
+          </button>
+        )}
       </div>
     </div>
   );

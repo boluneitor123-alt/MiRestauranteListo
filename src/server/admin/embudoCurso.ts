@@ -246,6 +246,7 @@ const NOMBRES: Record<string, string> = {
   [EVENTOS.leccionAbierta]: 'Abrió una lección',
   [EVENTOS.leccionTerminada]: 'Terminó una lección',
   [EVENTOS.videoReproducido]: 'Empezó un video',
+  [EVENTOS.videoAvance]: 'Pausó un video',
   [EVENTOS.videoTerminado]: 'Vio un video completo',
   [EVENTOS.certificacionAbierta]: 'Abrió una certificación',
   [EVENTOS.certificadoObtenido]: 'Obtuvo un certificado',

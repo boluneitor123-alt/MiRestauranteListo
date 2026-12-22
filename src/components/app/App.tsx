@@ -1,5 +1,6 @@
 'use client';
 
+import { type Retomar } from '@/domain/retomar';
 import { fijarPantalla } from '@/components/medicion/SeguimientoUso';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ROUTE_MODULES } from '@/content/route';
@@ -125,6 +126,28 @@ export function App() {
     const q = params.toString();
     window.history.replaceState(null, '', `${window.location.pathname}${q ? `?${q}` : ''}${window.location.hash}`);
   }, []);
+  /** Dónde se quedó, según el servidor. `undefined` mientras contesta; `null` si es nuevo. */
+  const [retomar, setRetomar] = useState<Retomar | null | undefined>(undefined);
+  useEffect(() => {
+    if (!user) return;
+    let vivo = true;
+    // Con red lenta no se le deja esperando: a los 4 s sigue como si fuera nuevo.
+    const tope = window.setTimeout(() => vivo && setRetomar((r) => (r === undefined ? null : r)), 4000);
+    fetch('/api/retomar')
+      .then((r) => r.json())
+      .then((b: { retomar?: Retomar | null }) => vivo && setRetomar((r) => (r === undefined ? b.retomar ?? null : r)))
+      .catch(() => vivo && setRetomar((r) => (r === undefined ? null : r)));
+    return () => {
+      vivo = false;
+      window.clearTimeout(tope);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+  /** La lección donde sigue al volver, con el punto del video. */
+  const [reanudar, setReanudar] = useState<{ key: string; segundo: number; visto: boolean } | null>(null);
+  useEffect(() => {
+    if (reanudar && openTaskKey !== reanudar.key) setReanudar(null);
+  }, [openTaskKey, reanudar]);
   /** La lección cuyo video arranca solo al terminar el recorrido. */
   const [reproducir, setReproducir] = useState<string | null>(null);
   // Sólo la primera vez que se abre: al salir de esa lección ya no arranca sola.
@@ -247,11 +270,27 @@ export function App() {
       vistos.add(`f:${k}`);
       medir(EVENTOS.videoTerminado, { leccion: k });
     };
+    // En qué segundo lo dejó: si vuelve (aunque sea en otro navegador), sigue ahí.
+    const anotarAvance = (v: HTMLVideoElement) => {
+      if (v.ended || v.currentTime < 3 || !leccionRef.current) return;
+      espejo(EVENTOS.videoAvance, { leccion: leccionRef.current, segundo: Math.round(v.currentTime) });
+    };
+    const alPausar = (e: Event) => {
+      if (e.target instanceof HTMLVideoElement && !e.target.seeking) anotarAvance(e.target);
+    };
+    const alSalir = () => {
+      const v = document.querySelector<HTMLVideoElement>('video.v3-lec-video');
+      if (document.visibilityState === 'hidden' && v && !v.paused) anotarAvance(v);
+    };
+    document.addEventListener('pause', alPausar, true);
+    document.addEventListener('visibilitychange', alSalir);
     const alInstalar = () => medir(EVENTOS.appInstalada, {}, { unaVez: true });
     document.addEventListener('play', alPlay, true);
     document.addEventListener('ended', alFin, true);
     window.addEventListener('appinstalled', alInstalar);
     return () => {
+      document.removeEventListener('pause', alPausar, true);
+      document.removeEventListener('visibilitychange', alSalir);
       document.removeEventListener('play', alPlay, true);
       document.removeEventListener('ended', alFin, true);
       window.removeEventListener('appinstalled', alInstalar);
@@ -293,6 +332,8 @@ export function App() {
         ? `Terminaste el módulo ${modulo.name} completo`
         : `${modulo.done} de ${modulo.total} en ${modulo.name}`,
       moduleId: modulo.id,
+      // El anuncio promete «calcula cuánto necesitas para abrir»: al terminar la primera, se le lleva a su número.
+      calcular: key === PRIMERA_LECCION.key && !calculo,
       siguiente: sig ? { key: sig.key, moduleId: sig.moduleId, title: sig.title } : undefined,
     });
   };
@@ -446,9 +487,55 @@ export function App() {
     } catch {
       visto = true;
     }
-    if (!visto) abrirRecorrido();
+    if (visto || !authReady || retomar === undefined) return;
+    // Ya lo vio en otro navegador: no se le repite.
+    if (retomar?.recorrido) return marcarRecorridoVisto();
+    abrirRecorrido();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, accessReady, bienvenidaWa]);
+  }, [screen, authReady, accessReady, bienvenidaWa, retomar]);
+
+  const marcarRecorridoVisto = () => {
+    try {
+      window.localStorage.setItem(llaveDeRecorrido(user?.id), '1');
+    } catch {
+      /* sin almacenamiento, manda lo que diga el servidor */
+    }
+  };
+
+  /*
+    Vuelve con el botón de WhatsApp y ya había empezado: sin bienvenida ni
+    recorrido, directo a donde se quedó. Si vio el video, a su tarea; si lo dejó
+    a medias, a ese segundo; si ya terminó esa lección, a la que sigue.
+  */
+  const yaEmpezo = !!retomar?.recorrido || !!retomar?.leccion;
+  useEffect(() => {
+    if (!bienvenidaWa || !authReady || !accessReady || !user || !retomar || !yaEmpezo) return;
+    marcarRecorridoVisto();
+    setBienvenidaWa(false);
+    if (irDesdeWa) {
+      go({ tab: 'numeros', view: irDesdeWa });
+      setIrDesdeWa(null);
+      return;
+    }
+    const key = retomar.leccion;
+    const modulo = key && !state.done[key] ? ROUTE_MODULES.find((m) => m.tasks.some((_, i) => taskKey(m.id, i) === key)) : undefined;
+    if (key && modulo) {
+      setReanudar({ key, segundo: retomar.segundo, visto: retomar.videoVisto });
+      if (!retomar.videoVisto) setReproducir(key);
+      go({ tab: 'ruta', module: modulo.id, task: key });
+      flash('¡Qué bueno que volviste! Seguimos donde te quedaste.');
+      return;
+    }
+    const sig = projectProgress({
+      modules: ROUTE_MODULES,
+      done: state.done,
+      skipped: state.skipped,
+      formato: state.settings.formato,
+      extraTasks: state.extraTasks,
+    }).nextTask;
+    if (sig) go({ tab: 'ruta', module: sig.moduleId, task: sig.key });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bienvenidaWa, authReady, accessReady, user?.id, retomar]);
 
   /** «Empezar mi 1.ª lección»: si es nuevo sale el recorrido (que termina en la lección 1); si no, su siguiente lección. */
   const empezarDesdeWhatsapp = () => {
@@ -749,6 +836,7 @@ export function App() {
             formOpen={formOpen}
             enfocar={recorrido ? PRIMERA_LECCION.modulo : undefined}
             reproducir={reproducir}
+            reanudar={reanudar}
             onSelectModule={(id) => {
               setModuleId(id);
               setOpenTaskKey(null);
@@ -1155,7 +1243,7 @@ export function App() {
           onCerrar={() => setCierreAbierto(false)}
         />
       ) : null}
-      {bienvenidaWa && authReady && user ? (
+      {bienvenidaWa && authReady && user && retomar !== undefined && !yaEmpezo ? (
         <BienvenidaWhatsapp telefono={telefonoDeMarcador(user.email)} diasDePrueba={LAUNCH.trialDays} onEmpezar={empezarDesdeWhatsapp} boton={irDesdeWa ? 'Calcular mi inversión' : undefined} />
       ) : null}
 
@@ -1183,6 +1271,10 @@ export function App() {
             const sig = celebration.siguiente;
             setCelebration(null);
             if (sig) go({ tab: 'ruta', module: sig.moduleId, task: sig.key }); // go() lo pasa a Certificaciones si es curso
+          }}
+          onCalcular={() => {
+            setCelebration(null);
+            go({ tab: 'numeros', view: 'presupuesto' });
           }}
           onMapa={() => {
             const curso = celebration.curso ? celebration.moduleId : null;
