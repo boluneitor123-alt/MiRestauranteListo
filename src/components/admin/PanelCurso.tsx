@@ -350,30 +350,72 @@ export function ActivacionCurso({ llamar, titulo, subtitulo }: Encabezado) {
 }
 
 /* ── Embudo (src/app/admin/embudo del Club) ───────────────────────────── */
+type PeriodoEmbudo = 'hoy' | 'ayer' | '7' | '30' | '90';
+const PERIODOS_EMBUDO: Array<[PeriodoEmbudo, string]> = [
+  ['hoy', 'Hoy'],
+  ['ayer', 'Ayer'],
+  ['7', '7 días'],
+  ['30', '30 días'],
+  ['90', '90 días'],
+];
+const TITULO_PERIODO: Record<PeriodoEmbudo, string> = {
+  hoy: 'Hoy, de 00:00 a 24:00',
+  ayer: 'Ayer, de 00:00 a 24:00',
+  '7': 'Últimos 7 días',
+  '30': 'Últimos 30 días',
+  '90': 'Últimos 90 días',
+};
+/** `#embudo/ayer` → «ayer»; sin filtro en la dirección, hoy. */
+const periodoDeLaDireccion = (): PeriodoEmbudo => {
+  const p = typeof window === 'undefined' ? '' : window.location.hash.split('/')[1];
+  return PERIODOS_EMBUDO.find(([id]) => id === p)?.[0] ?? 'hoy';
+};
+
 export function EmbudoCurso({ llamar, titulo, subtitulo }: Encabezado) {
-  const [dias, setDias] = useState(7);
-  const [datos, setDatos] = useState<Embudo | null>(null);
+  const [periodo, setPeriodoState] = useState<PeriodoEmbudo>(periodoDeLaDireccion);
+  const [datos, setDatos] = useState<{ de: PeriodoEmbudo; embudo: Embudo } | null>(null);
   const [error, setError] = useState('');
+  // El filtro va en la dirección (`#embudo/hoy`) para que refrescar no lo pierda.
+  const setPeriodo = (p: PeriodoEmbudo) => {
+    setPeriodoState(p);
+    window.history.replaceState(null, '', `#embudo/${p}`);
+  };
   const cargar = useCallback(async () => {
     try {
-      const r = await llamar(`/api/admin/curso?vista=embudo&dias=${dias}`);
-      if (r.ok) setDatos(r.embudo as Embudo);
-      else setError('No se pudo leer el embudo.');
+      const q =
+        periodo === 'hoy' || periodo === 'ayer'
+          ? (([ini, fin]) => `desde=${new Date(ini).toISOString()}&hasta=${new Date(fin).toISOString()}`)(rango(periodo, '', ''))
+          : `dias=${periodo}`;
+      const r = await llamar(`/api/admin/curso?vista=embudo&${q}`);
+      if (r.ok) {
+        setDatos({ de: periodo, embudo: r.embudo as Embudo });
+        setError('');
+      } else setError('No se pudo leer el embudo.');
     } catch {
       setError('No se pudo leer el embudo.');
     }
-  }, [llamar, dias]);
+  }, [llamar, periodo]);
   useVivo(cargar, 60_000);
+  // Al cambiar de filtro no se enseñan los números del anterior.
+  const embudo = datos?.de === periodo ? datos.embudo : null;
 
   return (
     <>
-      <PageHeader title={titulo} subtitle={`${subtitulo} Personas distintas en cada paso, del sitio a la app y al pago.`} actions={<Dias dias={dias} onDias={setDias} opciones={[7, 30, 90]} />} />
+      <PageHeader title={titulo} subtitle={`${subtitulo} Personas distintas en cada paso, del sitio a la app y al pago.`} actions={
+        <div className="pills">
+          {PERIODOS_EMBUDO.map(([id, label]) => (
+            <button key={id} type="button" className={`pill ${periodo === id ? 'pill-on' : ''}`} onClick={() => setPeriodo(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      } />
       {error ? <div className="alerta" style={{ color: '#9a2706', fontWeight: 600 }}>{error}</div> : null}
-      <Section title={`Últimos ${dias} días`}>{datos ? <Barras pasos={datos.pasos.map((p) => ({ label: p.label, n: p.n }))} pct /> : <Cargando />}</Section>
+      <Section title={TITULO_PERIODO[periodo]}>{embudo ? <Barras pasos={embudo.pasos.map((p) => ({ label: p.label, n: p.n }))} pct /> : <Cargando />}</Section>
       <Section title="De dónde llegan" subtitle="utm_source del anuncio; «meta» si traía fbclid.">
-        {datos && !datos.fuentes.length ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>Sin datos.</p> : null}
+        {embudo && !embudo.fuentes.length ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>Sin datos.</p> : null}
         <ul className="rows">
-          {datos?.fuentes.map((f) => (
+          {embudo?.fuentes.map((f) => (
             <li key={f.fuente} style={{ justifyContent: 'space-between', fontSize: 14 }}>
               <span className="trunc">{f.fuente}</span>
               <span style={{ flex: 'none' }}>
@@ -399,9 +441,10 @@ const medianocheMx = (t: number) => Math.floor((t - MX) / DIA_MS) * DIA_MS + MX;
 const diaMx = (t: number) => new Date(t - MX).toISOString().slice(0, 10);
 const desdeDiaMx = (d: string) => Date.parse(`${d}T00:00:00Z`) + MX;
 
-type Periodo = 'hoy' | 'semana' | 'mes' | 'personalizado';
+type Periodo = 'hoy' | 'ayer' | 'semana' | 'mes' | 'personalizado';
 const PERIODOS: Array<[Periodo, string]> = [
   ['hoy', 'Hoy'],
+  ['ayer', 'Ayer'],
   ['semana', 'Esta semana'],
   ['mes', 'Este mes'],
   ['personalizado', 'Personalizado'],
@@ -411,6 +454,7 @@ function rango(p: Periodo, de: string, a: string): [number, number] {
   const ahora = Date.now();
   const hoy = medianocheMx(ahora);
   if (p === 'hoy') return [hoy, ahora + 60_000];
+  if (p === 'ayer') return [hoy - DIA_MS, hoy];
   if (p === 'semana') {
     const dow = new Date(hoy - MX).getUTCDay(); // 0 domingo
     return [hoy - ((dow + 6) % 7) * DIA_MS, ahora + 60_000];

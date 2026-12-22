@@ -94,7 +94,24 @@ export default function AdminPage() {
   const [token, setToken] = useState('');
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(true);
-  const [page, setPage] = useState<Page>('resumen');
+  const [page, setPageState] = useState<Page>('resumen');
+  /*
+    La sección vive en la dirección (`/admin#embudo`): al refrescar se queda ahí,
+    se puede guardar el enlace y el botón de atrás regresa a la sección anterior.
+  */
+  useEffect(() => {
+    const leer = () => {
+      const id = window.location.hash.slice(1).split('/')[0];
+      setPageState(NAV.find((n) => n.id === id)?.id ?? 'resumen');
+    };
+    leer();
+    window.addEventListener('hashchange', leer);
+    return () => window.removeEventListener('hashchange', leer);
+  }, []);
+  const setPage = useCallback((id: Page) => {
+    setPageState(id);
+    if (window.location.hash.slice(1).split('/')[0] !== id) window.location.hash = id;
+  }, []);
   const [period, setPeriod] = useState<PeriodId>('mes');
   const [range, setRange] = useState({ from: '', to: '' });
   const [summary, setSummary] = useState<AdminSummary | null>(null);

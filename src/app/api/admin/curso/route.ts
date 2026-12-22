@@ -13,7 +13,13 @@ export async function GET(request: Request) {
   const vista = url.searchParams.get('vista');
   const dias = [1, 7, 30, 90].includes(Number(url.searchParams.get('dias'))) ? Number(url.searchParams.get('dias')) : 7;
   try {
-    if (vista === 'embudo') return json({ ok: true, embudo: await leerEmbudo(dias) });
+    if (vista === 'embudo') {
+      const desde = Date.parse(url.searchParams.get('desde') ?? '');
+      const hasta = Date.parse(url.searchParams.get('hasta') ?? '');
+      const ahora = Date.now();
+      const conRango = Number.isFinite(desde) && Number.isFinite(hasta) && hasta > desde;
+      return json({ ok: true, embudo: await (conRango ? leerEmbudo(desde, hasta) : leerEmbudo(ahora - dias * 86_400_000, ahora + 60_000)) });
+    }
     if (vista === 'activacion') {
       const settings = await (await getLicenseService()).settings();
       return json({ ok: true, filas: await leerActivacion(settings.trialDays) });

@@ -22,7 +22,6 @@ export interface PasoEmbudo {
 }
 
 export interface Embudo {
-  dias: number;
   pasos: PasoEmbudo[];
   fuentes: Array<{ fuente: string; visitas: number; registros: number; compras: number }>;
 }
@@ -39,11 +38,12 @@ async function sinAdmins() {
 const distintos = (filas: Array<{ deviceId: string | null; userId: string | null }>, por: 'equipo' | 'cuenta') =>
   new Set(filas.map((f) => (por === 'cuenta' ? f.userId : f.deviceId)).filter(Boolean)).size;
 
-export async function leerEmbudo(dias: number): Promise<Embudo> {
+export async function leerEmbudo(desdeMs: number, hastaMs: number): Promise<Embudo> {
   const prisma = getPrisma();
-  const desde = new Date(desdeInicio(Date.now() - dias * DIA));
+  const desde = new Date(desdeInicio(desdeMs));
+  const hasta = new Date(hastaMs);
   const ev = await prisma.appEvent.findMany({
-    where: { createdAt: { gte: desde }, ...(await sinAdmins()) },
+    where: { createdAt: { gte: desde, lt: hasta }, ...(await sinAdmins()) },
     select: { name: true, deviceId: true, userId: true, path: true, source: true, props: true },
   });
   const de = (nombre: string, filtro?: (e: (typeof ev)[number]) => boolean) =>
@@ -56,7 +56,7 @@ export async function leerEmbudo(dias: number): Promise<Embudo> {
   cinco.delete(null);
 
   const compras = await prisma.license.findMany({
-    where: { createdAt: { gte: desde }, status: { notIn: ['reembolsada', 'revocada'] }, amount: { gt: 0 } },
+    where: { createdAt: { gte: desde, lt: hasta }, status: { notIn: ['reembolsada', 'revocada'] }, amount: { gt: 0 } },
     select: { userId: true, originDeviceId: true },
   });
 
@@ -96,7 +96,7 @@ export async function leerEmbudo(dias: number): Promise<Embudo> {
     .sort((a, b) => b.visitas - a.visitas)
     .slice(0, 12);
 
-  return { dias, pasos, fuentes };
+  return { pasos, fuentes };
 }
 
 export interface FilaActivacion {
