@@ -164,7 +164,7 @@ export async function leerVentasWhatsapp(dias: number): Promise<VentasWhatsapp> 
   const embudo = PASOS.map((label, i) => ({ label, n: platicas.filter((p) => p.camino[i].hecho).length }));
   const fuentes = [...new Set(platicas.map((p) => p.fuente))].map((fuente) => {
     const de = platicas.filter((p) => p.fuente === fuente);
-    return { fuente, n: de.length, entraron: de.filter((p) => p.camino[4].hecho).length, compraron: de.filter((p) => p.camino[9].hecho).length };
+    return { fuente, n: de.length, entraron: de.filter((p) => p.camino[4].hecho).length, compraron: de.filter((p) => p.camino[PASOS.indexOf('Compró')].hecho).length };
   });
   return { conectado: true, embudo, platicas, fuentes };
 }
@@ -187,7 +187,7 @@ export async function leerMonitorWhatsapp(horas: number): Promise<{ conectado: b
   try {
     const r = await fetch(`${clubUrl()}/api/ventas/curso/monitor?horas=${horas}&m=${m}&f=${f}`, { cache: 'no-store' });
     const b = (await r.json().catch(() => ({}))) as { ok?: boolean; conversaciones?: ConversacionMonitor[] };
-    return { conectado: !!b.ok, conversaciones: b.conversaciones ?? [] };
+    return { conectado: !!b.ok, conversaciones: (b.conversaciones ?? []).filter((c) => Date.parse(c.ultimo) >= INICIO_DATOS) };
   } catch {
     return { conectado: false, conversaciones: [] };
   }

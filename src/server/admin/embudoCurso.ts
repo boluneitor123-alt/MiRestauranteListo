@@ -27,6 +27,15 @@ export interface Embudo {
   fuentes: Array<{ fuente: string; visitas: number; registros: number; compras: number }>;
 }
 
+/**
+ * Lo que hace el dueño con su cuenta de administrador no es un cliente: no cuenta.
+ * Las visitas sin cuenta sí (un `notIn` solo las quitaría, por ser nulas).
+ */
+async function sinAdmins() {
+  const admins = await getPrisma().user.findMany({ where: { role: 'admin' }, select: { id: true } });
+  return { OR: [{ userId: null }, { userId: { notIn: admins.map((a: { id: string }) => a.id) } }] };
+}
+
 const distintos = (filas: Array<{ deviceId: string | null; userId: string | null }>, por: 'equipo' | 'cuenta') =>
   new Set(filas.map((f) => (por === 'cuenta' ? f.userId : f.deviceId)).filter(Boolean)).size;
 
@@ -34,7 +43,7 @@ export async function leerEmbudo(dias: number): Promise<Embudo> {
   const prisma = getPrisma();
   const desde = new Date(desdeInicio(Date.now() - dias * DIA));
   const ev = await prisma.appEvent.findMany({
-    where: { createdAt: { gte: desde } },
+    where: { createdAt: { gte: desde }, ...(await sinAdmins()) },
     select: { name: true, deviceId: true, userId: true, path: true, source: true, props: true },
   });
   const de = (nombre: string, filtro?: (e: (typeof ev)[number]) => boolean) =>
@@ -248,6 +257,7 @@ export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
     // Las visitas sueltas serían ruido, salvo la llegada a /empieza: es la entrada de los anuncios.
     where: {
       createdAt: { gte: new Date(INICIO_DATOS) },
+      AND: [await sinAdmins()],
       OR: [{ name: { not: EVENTOS.pageView } }, { name: EVENTOS.pageView, path: { startsWith: '/empieza' } }],
     },
     orderBy: { createdAt: 'desc' },
@@ -297,7 +307,7 @@ export async function leerResumen(desdeMs: number, hastaMs: number): Promise<Res
   const desde = new Date(desdeInicio(desdeMs));
   const hasta = new Date(Math.max(hastaMs, desde.getTime()));
   const ev = await prisma.appEvent.findMany({
-    where: { createdAt: { gte: desde, lt: hasta } },
+    where: { createdAt: { gte: desde, lt: hasta }, ...(await sinAdmins()) },
     select: { name: true, deviceId: true, userId: true, path: true, props: true },
   });
   type E = (typeof ev)[number];

@@ -490,7 +490,7 @@ function Sumatoria({ llamar }: { llamar: Llamar }) {
             </tbody>
           </table>
           <p className="muted" style={{ margin: '8px 0 0', fontSize: 12.5 }}>
-            Del {fecha(datos.desde)} al {fecha(datos.hasta)} (hora de México). Los datos cuentan desde el lanzamiento.
+            Del {fecha(datos.desde)} al {fecha(datos.hasta)} (hora de México). Los datos cuentan desde que se publicó el anuncio de registros.
           </p>
         </div>
       ) : null}
