@@ -64,6 +64,13 @@ export const EVENTOS = {
   /* Página /empieza (diseño B, 21 dic 2026). */
   permisoMarcado: 'PermisoMarcado',
   verApp: 'VerApp',
+  /* Embudo de anuncios, cada paso con su propio evento (21 dic 2026). */
+  visitaLanding: 'VisitaLanding',
+  marketingAutorizado: 'MarketingAutorizado',
+  /* Sólo desde el servidor, una vez por cuenta. */
+  primeraLeccionTerminada: 'PrimeraLeccionTerminada',
+  /* Sólo para el panel: tocó el botón de registro (haya salido bien o no). */
+  registroEnviado: 'RegistroEnviado',
   /* Sólo para el panel (no va al píxel): qué pestaña abrió dentro de la app. */
   pantallaAbierta: 'PantallaAbierta',
 } as const;
@@ -172,11 +179,13 @@ const yaMedidos = new Set<string>();
  *
  * `unaVez` evita repetirlo dentro de la misma carga de página. No protege entre
  * recargas: para eso está la marca en el proyecto, o el servidor.
+ *
+ * `sinEspejo`: el servidor ya lo guardó en la bitácora; aquí sólo va al píxel.
  */
 export function medir(
   nombre: EventoMedicion,
   datos: Record<string, unknown> = {},
-  opciones: { eventID?: string; unaVez?: boolean } = {},
+  opciones: { eventID?: string; unaVez?: boolean; sinEspejo?: boolean } = {},
 ): void {
   if (typeof window === 'undefined') return;
   if (opciones.unaVez) {
@@ -185,7 +194,7 @@ export function medir(
   }
 
   enviar(esEstandar(nombre) ? 'track' : 'trackCustom', nombre, datos, { eventID: opciones.eventID });
-  espejo(nombre, datos);
+  if (!opciones.sinEspejo) espejo(nombre, datos);
 
   // El dataLayer sigue para lo que se conecte después (Tag Manager, Analytics).
   try {
@@ -318,6 +327,17 @@ export function recordarFbclid(): void {
     // Sin sessionStorage —ventana privada, almacenamiento bloqueado— se pierde
     // la atribución de esa visita, no la visita.
   }
+}
+
+/**
+ * Para «Probar eventos» de Meta: abrir el sitio con `?test_event_code=TEST123`
+ * hace que lo que mande el servidor en la siguiente hora salga en esa pantalla.
+ * El evento sigue contando igual; sólo se ve además ahí.
+ */
+export function recordarPrueba(): void {
+  if (typeof window === 'undefined') return;
+  const codigo = new URLSearchParams(window.location.search).get('test_event_code');
+  if (codigo && /^TEST\d{1,10}$/.test(codigo)) document.cookie = `mrl_prueba_meta=${codigo}; path=/; max-age=3600; SameSite=Lax`;
 }
 
 /**

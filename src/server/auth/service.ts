@@ -143,8 +143,14 @@ export class AuthService {
     let user = await this.store.findUserByEmail(email);
     let created = false;
     if (!user) {
-      user = await this.store.createUser({ email, name: (input.name || email.split('@')[0]).trim(), passwordHash: '', role: roleForEmail(email) });
-      created = true;
+      try {
+        user = await this.store.createUser({ email, name: (input.name || email.split('@')[0]).trim(), passwordHash: '', role: roleForEmail(email) });
+        created = true;
+      } catch (error) {
+        // Dos toques al mismo tiempo: la otra petición ganó. Es una cuenta que ya existe, no un registro nuevo.
+        user = await this.store.findUserByEmail(email);
+        if (!user) throw error;
+      }
     }
     const role = roleSync(email, user.role);
     if (role) await this.store.updateRole(user.id, role);
@@ -156,7 +162,11 @@ export class AuthService {
 
   /** ¿Ya hay cuenta con este correo? Lo usa el registro por WhatsApp para no abrir la de otro. */
   async tieneCuenta(email: string): Promise<boolean> {
-    return !!(await this.store.findUserByEmail(normalizeEmail(email)));
+    return !!(await this.idDeCuenta(email));
+  }
+
+  async idDeCuenta(email: string): Promise<string | undefined> {
+    return (await this.store.findUserByEmail(normalizeEmail(email)))?.id;
   }
 
   async logout(token: string): Promise<void> {

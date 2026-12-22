@@ -21,6 +21,12 @@ export function telefonoMx(entrada: string): string | null {
   return `52${d}`;
 }
 
+/**
+ * 200 000 0000 a 200 000 0099: la clave 200 no existe en México, así que no es
+ * de nadie. Sirven para probar el registro sin mandarle WhatsApp a un extraño.
+ */
+export const esTelefonoDePrueba = (telefono: string): boolean => /^5220000000\d{2}$/.test(telefono);
+
 /** «442 123 4567» mientras escribe: solo agrupa, no valida. */
 export function agruparTelefono(entrada: string): string {
   const d = soloDigitos(entrada).slice(0, 10);

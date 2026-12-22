@@ -23,6 +23,8 @@ export class MemoryAuthStore implements AuthStore {
     passwordHash: string;
     role?: UserRole;
   }): Promise<AuthUser> {
+    // Igual que la base: el correo es único.
+    if ([...this.users.values()].some((u) => u.email === data.email)) throw Object.assign(new Error('correo repetido'), { code: 'P2002' });
     const user: AuthUser = { id: `u${++this.sequence}`, createdAt: Date.now(), role: 'owner', ...data };
     this.users.set(user.id, user);
     return user;

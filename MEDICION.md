@@ -1,5 +1,23 @@
 # Encargo: medición de Meta Pixel + API de Conversiones
 
+> **Vigente desde el 21 dic 2026 (manda sobre lo de abajo).** Un evento por paso:
+>
+> | Qué | Evento | Quién lo manda |
+> |---|---|---|
+> | Visita a `/empieza` | `VisitaLanding` | Navegador |
+> | Empezó a llenar el formulario | `RegistroIniciado` | Navegador |
+> | Cuenta nueva en la base | `CompleteRegistration` | Servidor + navegador, mismo id |
+> | Autorizó marketing | `MarketingAutorizado` | Servidor + navegador, mismo id |
+> | Primera lección de la cuenta | `PrimeraLeccionTerminada` | Sólo servidor |
+> | Compra | `Purchase` | Sólo servidor (webhook de Stripe) |
+>
+> Los de cuenta salen de `src/server/medicion/registro.ts`, una vez en la vida de
+> la cuenta (se reservan en `meta_events`). `/api/capi/registration` ya no existe.
+>
+> **Probar:** abrir `/empieza?test_event_code=TESTxxxxx` con el código de «Probar
+> eventos», y registrarse con 200 000 0000 a 200 000 0099 (no son de nadie: no se
+> les manda WhatsApp).
+
 > **Revisión 2.** Corregidas tres rutas de archivo que no existían en el
 > proyecto, el punto donde termina el diagnóstico, los nombres de las variables
 > de entorno y el conteo de eventos que escucha el webhook. Todo lo de esta

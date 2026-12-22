@@ -54,7 +54,7 @@ export async function leerEmbudo(dias: number): Promise<Embudo> {
   const pasos: PasoEmbudo[] = [
     { id: 'visita', label: 'Visitaron el sitio', n: distintos(de(EVENTOS.pageView, (e) => !e.path?.startsWith('/app') && !e.path?.startsWith('/admin')), 'equipo') },
     { id: 'registro', label: 'Abrieron el registro', n: distintos(de(EVENTOS.registroIniciado), 'equipo') },
-    { id: 'cuenta', label: 'Crearon su cuenta', n: distintos(de(EVENTOS.completeRegistration), 'equipo') },
+    { id: 'cuenta', label: 'Crearon su cuenta', n: distintos(de(EVENTOS.completeRegistration), 'cuenta') },
     { id: 'app', label: 'Entraron a la app', n: distintos(de(EVENTOS.appAbierta), 'cuenta') },
     { id: 'recorrido', label: 'Terminaron el recorrido', n: distintos(de(EVENTOS.recorridoTerminado), 'cuenta') },
     { id: 'video', label: 'Vieron un video', n: distintos(de(EVENTOS.videoReproducido), 'cuenta') },
@@ -72,7 +72,7 @@ export async function leerEmbudo(dias: number): Promise<Embudo> {
     if (!porFuente.has(f)) porFuente.set(f, { visitas: new Set(), registros: new Set() });
     const g = porFuente.get(f)!;
     if (e.name === EVENTOS.pageView && e.deviceId) g.visitas.add(e.deviceId);
-    if (e.name === EVENTOS.completeRegistration && e.deviceId) g.registros.add(e.deviceId);
+    if (e.name === EVENTOS.completeRegistration && (e.userId || e.deviceId)) g.registros.add((e.userId || e.deviceId)!);
   }
   // Compras por fuente: la fuente del equipo con que pagó.
   const fuenteDeEquipo = new Map<string, string>();
@@ -215,7 +215,10 @@ const NOMBRES: Record<string, string> = {
   [EVENTOS.permisoMarcado]: 'Marcó la casilla de promociones',
   [EVENTOS.verApp]: 'Tocó «Ver la app»',
   [EVENTOS.leadIntent]: 'Empezó a escribir su WhatsApp',
-  [EVENTOS.lead]: 'Se registró aceptando promociones',
+  [EVENTOS.registroEnviado]: 'Tocó el botón de registro',
+  [EVENTOS.marketingAutorizado]: 'Autorizó promociones por WhatsApp',
+  [EVENTOS.primeraLeccionTerminada]: 'Terminó su primera lección',
+  [EVENTOS.lead]: 'Tocó «Empezar» en la portada',
   [EVENTOS.contactoWhatsApp]: 'Tocó «Abrir WhatsApp»',
   [EVENTOS.completeRegistration]: 'Creó su cuenta',
   [EVENTOS.appAbierta]: 'Entró a la app',
@@ -311,11 +314,11 @@ export async function leerResumen(desdeMs: number, hastaMs: number): Promise<Res
     fila('empieza', 'Llegaron a la página de registro (/empieza)', (e) => e.name === EVENTOS.pageView && !!e.path?.startsWith('/empieza')),
     fila('verApp', 'Tocaron «Ver la app» o el botón de abajo', (e) => e.name === EVENTOS.verApp && !!e.path?.startsWith('/empieza')),
     fila('sonido', 'Activaron el sonido del video', (e) => e.name === EVENTOS.videoReproducido && !!e.path?.startsWith('/empieza')),
-    fila('escribio', 'Empezaron a escribir su WhatsApp', (e) => e.name === EVENTOS.leadIntent && !!e.path?.startsWith('/empieza')),
+    fila('escribio', 'Empezaron a llenar el formulario (/empieza)', (e) => (e.name === EVENTOS.leadIntent || e.name === EVENTOS.registroIniciado) && !!e.path?.startsWith('/empieza')),
     fila('marco', 'Marcaron la casilla de promociones', es(EVENTOS.permisoMarcado)),
-    fila('registroIniciado', 'Empezaron a registrarse', es(EVENTOS.registroIniciado)),
+    fila('registroIniciado', 'Tocaron el botón de registro (/empieza)', es(EVENTOS.registroEnviado)),
     fila('registro', 'Crearon su cuenta', es(EVENTOS.completeRegistration)),
-    fila('lead', 'Se registraron aceptando promociones', (e) => e.name === EVENTOS.lead && !!e.path?.startsWith('/empieza')),
+    fila('lead', 'Autorizaron promociones por WhatsApp', (e) => e.name === EVENTOS.marketingAutorizado || (e.name === EVENTOS.lead && !!e.path?.startsWith('/empieza'))),
     fila('yaTenia', 'Ya tenían cuenta y tocaron «Abrir WhatsApp»', (e) => e.name === EVENTOS.contactoWhatsApp && !!e.path?.startsWith('/empieza')),
     fila('whatsapp', 'Entraron con el botón de WhatsApp', es(EVENTOS.entroPorWhatsapp)),
     fila('app', 'Entraron a la app', es(EVENTOS.appAbierta)),

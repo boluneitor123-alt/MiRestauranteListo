@@ -28,6 +28,7 @@ import {
   type Entitlement,
 } from '@/domain/entitlement';
 import { emptyProjectState, importBackup, type ProjectState } from '@/domain/projectState';
+import { datosDeAtribucion, fuenteDeVisita } from '@/content/medicion';
 import { getDeviceId } from '@/lib/device';
 import { correoDeMarcador, telefonoDeMarcador } from '@/lib/cuentaWhatsapp';
 
@@ -64,6 +65,8 @@ export interface AuthOutcome {
   message?: string;
   /** El usuario ya tenía proyecto guardado: se salta el onboarding. */
   hasProject?: boolean;
+  /** Id del evento de registro, para que el píxel mande el mismo que el servidor. */
+  registro?: string | null;
   /** A dónde mandarlo. Lo decide el servidor según el role de la cuenta. */
   redirectTo?: string;
 }
@@ -366,6 +369,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           user?: SessionUser;
           message?: string;
           redirectTo?: string;
+          registro?: string | null;
         };
         if (!data.ok || !data.user) return { ok: false, message: data.message ?? 'No pudimos entrar.' };
 
@@ -390,7 +394,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         // capturando, no se manda al usuario a repetir el diagnóstico: su
         // avance local se sube en el siguiente guardado.
         const localAnswers = Object.keys(latestState.current.answers).length;
-        return { ok: true, hasProject: fromServer || localAnswers >= 12, redirectTo: data.redirectTo };
+        return { ok: true, hasProject: fromServer || localAnswers >= 12, redirectTo: data.redirectTo, registro: data.registro };
       } catch {
         setOnline(false);
         return { ok: false, message: 'Necesitas conexión para entrar a tu cuenta.' };
@@ -400,7 +404,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    (input: { name: string; email: string; password: string }) => authenticate('/api/auth/register', input),
+    (input: { name: string; email: string; password: string }) =>
+      authenticate('/api/auth/register', { ...input, fuente: fuenteDeVisita(), fbc: datosDeAtribucion().fbc }),
     [authenticate],
   );
 

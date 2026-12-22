@@ -3,6 +3,7 @@ import { getAuthService, SESSION_COOKIE } from '@/server/auth';
 import { sessionCookie } from '@/server/auth/cookie';
 import { baseUrl } from '@/server/auth/oauth';
 import { abrirEnlace, correoDeWhatsapp } from '@/server/auth/whatsapp';
+import { medirUnaVezPorCuenta } from '@/server/medicion/registro';
 import { registrarEvento } from '@/server/medicion/eventos';
 import { EVENTOS } from '@/content/medicion';
 
@@ -27,6 +28,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
 
   const fuente = new URL(request.url).searchParams.get('utm_source') ?? 'whatsapp';
   await registrarEvento({ name: EVENTOS.entroPorWhatsapp, userId: r.user.id, path: '/entrar', source: fuente, props: { nueva: !!r.created } }).catch(() => undefined);
+
+  // El botón también crea cuentas (quien llegó por el chat): es un registro nuevo sólo si la base la acaba de crear.
+  if (r.created) {
+    await medirUnaVezPorCuenta({
+      evento: EVENTOS.completeRegistration, request, userId: r.user.id, url: `${base}/entrar`, datos: { via: 'whatsapp-boton' },
+      bitacora: { path: '/entrar', source: fuente, props: { via: 'whatsapp-boton' } },
+    });
+  }
 
   // La fuente viaja a la app para que lo que haga dentro también cuente como «whatsapp» en el panel.
   const ir = new URL(request.url).searchParams.get('ir');

@@ -64,6 +64,8 @@ export interface EventoCapi {
   urlDeOrigen?: string;
   persona: DatosDePersona;
   datos?: Record<string, unknown>;
+  /** Código de «Probar eventos»: el evento aparece también en esa pantalla de Meta. */
+  codigoDePrueba?: string;
 }
 
 export type ResultadoCapi =
@@ -110,6 +112,7 @@ export async function enviarACapi(evento: EventoCapi): Promise<ResultadoCapi> {
   const token = process.env.FB_CAPI_ACCESS_TOKEN;
   if (!token || !pixelConfigurado()) return { ok: false, motivo: 'sin-token' };
 
+  const prueba = evento.codigoDePrueba || process.env.FB_CAPI_TEST_CODE;
   const cuerpo = {
     data: [
       sinVacios({
@@ -122,7 +125,7 @@ export async function enviarACapi(evento: EventoCapi): Promise<ResultadoCapi> {
         custom_data: evento.datos,
       }),
     ],
-    ...(process.env.FB_CAPI_TEST_CODE ? { test_event_code: process.env.FB_CAPI_TEST_CODE } : {}),
+    ...(prueba ? { test_event_code: prueba } : {}),
   };
 
   try {

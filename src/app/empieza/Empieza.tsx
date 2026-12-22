@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { EMPIEZA as T, enlaceWhatsapp } from '@/content/empieza';
-import { EVENTOS, medir } from '@/content/medicion';
+import { datosDeAtribucion, EVENTOS, espejo, fuenteDeVisita, medir } from '@/content/medicion';
 import { telefonoMx } from '@/domain/telefono';
 import { getDeviceId } from '@/lib/device';
 
@@ -67,6 +67,8 @@ export function Empieza({ trialDays }: { trialDays: number }) {
   const [origen, setOrigen] = useState('empieza');
 
   useEffect(() => {
+    // La visita ya queda en el panel como PageView; esto es para verla aparte en Meta.
+    medir(EVENTOS.visitaLanding, { landing: 'empieza' }, { unaVez: true, sinEspejo: true });
     const q = new URLSearchParams(window.location.search);
     const o = (q.get('utm_campaign') || q.get('o') || '').replace(/[^\w-]/g, '').slice(0, 40);
     if (o) setOrigen(o);
@@ -88,26 +90,30 @@ export function Empieza({ trialDays }: { trialDays: number }) {
       return;
     }
     setEstado('enviando');
-    medir(EVENTOS.registroIniciado, { via: 'whatsapp-web', permiso: ok }, { unaVez: true });
+    espejo(EVENTOS.registroEnviado, { via: 'whatsapp-web', permiso: ok });
     try {
       const r = await fetch('/api/registro/whatsapp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ telefono: digitos(), acepta: ok, deviceId: getDeviceId(), origen }),
+        body: JSON.stringify({ telefono: digitos(), acepta: ok, deviceId: getDeviceId(), origen, fuente: fuenteDeVisita(), fbc: datosDeAtribucion().fbc }),
       });
-      const b = (await r.json().catch(() => ({}))) as { ok?: boolean; existe?: boolean; redirectTo?: string; error?: string };
+      const b = (await r.json().catch(() => ({}))) as { ok?: boolean; existe?: boolean; redirectTo?: string; error?: string; eventos?: { registro?: string | null; marketing?: string | null } };
       if (!b.ok) {
         setEstado('listo');
         setError(b.error === 'telefono-invalido' ? T.errorNumero : T.errorGeneral);
         return;
       }
+      /*
+        El servidor ya mandó estos a Meta y los guardó en el panel, una vez por cuenta. El
+        navegador repite el mismo id y Meta cuenta uno. Sin id no hubo cuenta nueva: no se mide.
+      */
+      const { registro, marketing } = b.eventos ?? {};
+      if (registro) medir(EVENTOS.completeRegistration, { via: 'whatsapp-web', marketing: ok }, { eventID: registro, unaVez: true, sinEspejo: true });
+      if (marketing) medir(EVENTOS.marketingAutorizado, { via: 'whatsapp-web', cuenta: b.existe ? 'existente' : 'nueva' }, { eventID: marketing, unaVez: true, sinEspejo: true });
       if (b.existe) {
         setEstado('existe');
         return;
       }
-      medir(EVENTOS.completeRegistration, { via: 'whatsapp-web', permiso: ok }, { unaVez: true });
-      // Lead = contacto con permiso de promociones por WhatsApp (lo que más le sirve a Meta para optimizar).
-      if (ok) medir(EVENTOS.lead, { via: 'whatsapp-web', permiso: 'promociones' }, { unaVez: true });
       window.location.href = b.redirectTo || '/app';
     } catch {
       setEstado('listo');
@@ -182,7 +188,7 @@ export function Empieza({ trialDays }: { trialDays: number }) {
                   onChange={(ev) => {
                     setNumero(ev.target.value);
                     setError('');
-                    medir(EVENTOS.leadIntent, { donde: 'empieza' }, { unaVez: true });
+                    medir(EVENTOS.registroIniciado, { via: 'whatsapp-web' }, { unaVez: true });
                   }}
                 />
               </div>
@@ -194,7 +200,8 @@ export function Empieza({ trialDays }: { trialDays: number }) {
                   checked={ok}
                   onChange={(ev) => {
                     setOk(ev.target.checked);
-                    if (ev.target.checked) medir(EVENTOS.permisoMarcado, { donde: 'empieza' }, { unaVez: true });
+                    // Marcar no es autorizar: la autorización cuenta al registrarse. Esto es sólo para el panel.
+                    if (ev.target.checked) espejo(EVENTOS.permisoMarcado, { donde: 'empieza' });
                   }}
                 />
                 <span>

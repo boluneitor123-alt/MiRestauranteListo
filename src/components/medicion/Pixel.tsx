@@ -3,7 +3,7 @@
 import Script from 'next/script';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { EVENTOS, espejo, pixelConfigurado, pixelId, recordarFbclid } from '@/content/medicion';
+import { EVENTOS, espejo, pixelConfigurado, pixelId, recordarFbclid, recordarPrueba } from '@/content/medicion';
 
 /**
  * `PageView` en cada cambio de ruta.
@@ -27,6 +27,7 @@ export function PixelPageView() {
   */
   useEffect(() => {
     recordarFbclid();
+    recordarPrueba();
   }, [searchParams]);
 
   useEffect(() => {
@@ -70,6 +71,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window,document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+fbq.disablePushState = true;
 fbq('init', '${id}');
 fbq('track', 'PageView');`}
       </Script>

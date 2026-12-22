@@ -2,9 +2,9 @@ import { getAuthService, SESSION_COOKIE } from '@/server/auth';
 import { sessionCookie } from '@/server/auth/cookie';
 import { correoDeWhatsapp } from '@/server/auth/whatsapp';
 import { json, readJson, str } from '@/server/http';
-import { registrarEvento } from '@/server/medicion/eventos';
+import { medirUnaVezPorCuenta } from '@/server/medicion/registro';
 import { avisarAlClub } from '@/server/registroWhatsapp';
-import { telefonoMx } from '@/domain/telefono';
+import { esTelefonoDePrueba, telefonoMx } from '@/domain/telefono';
 import { EVENTOS } from '@/content/medicion';
 import { PERMISO_WEB_VERSION } from '@/content/empieza';
 
@@ -31,28 +31,47 @@ export async function POST(request: Request) {
   const service = await getAuthService();
   const correo = correoDeWhatsapp(telefono);
 
-  if (await service.tieneCuenta(correo)) {
-    const aviso = await avisarAlClub({ telefono, nueva: false, origen, soloAcceso: !conPermiso });
-    if (!aviso.ok) console.error('[empieza] el Club no mandó el acceso', aviso.motivo);
-    return json({ ok: true, existe: true });
+  const deviceId = str(body.deviceId);
+  const fuente = str(body.fuente) ?? origen;
+  const via = { via: 'whatsapp-web' };
+  const autorizo = (userId: string, cuenta: 'nueva' | 'existente') =>
+    conPermiso
+      ? medirUnaVezPorCuenta({
+          evento: EVENTOS.marketingAutorizado, request, userId, fbc: str(body.fbc), datos: { ...via, cuenta },
+          bitacora: { deviceId, path: '/empieza', source: fuente, props: { ...via, cuenta, permiso: PERMISO_WEB_VERSION } },
+        })
+      : Promise.resolve(null);
+
+  /* La cuenta ya existía: no es un registro, así que no se mide `CompleteRegistration`. */
+  const yaExistia = async (userId: string) => {
+    const marketing = await autorizo(userId, 'existente');
+    const aviso = esTelefonoDePrueba(telefono) ? { ok: true } : await avisarAlClub({ telefono, nueva: false, origen, soloAcceso: !conPermiso });
+    if (!aviso.ok) console.error('[empieza] el Club no mandó el acceso', aviso);
+    return json({ ok: true, existe: true, eventos: { marketing } });
+  };
+
+  const existente = await service.idDeCuenta(correo);
+  if (existente) return yaExistia(existente);
+
+  const r = await service.loginExternal({ email: correo, name: 'Futuro restaurantero', deviceId });
+  if (!r.ok) return json({ ok: false, error: 'no-se-pudo' }, 500);
+  if (!r.created) {
+    // Otra petición creó la cuenta un instante antes: aquí no se abre la sesión.
+    await service.logout(r.token);
+    return yaExistia(r.user.id);
   }
 
-  const r = await service.loginExternal({ email: correo, name: 'Futuro restaurantero', deviceId: str(body.deviceId) });
-  if (!r.ok) return json({ ok: false, error: 'no-se-pudo' }, 500);
-
-  await registrarEvento({
-    name: EVENTOS.completeRegistration,
-    userId: r.user.id,
-    path: '/empieza',
-    source: origen,
-    props: { via: 'whatsapp-web', permiso: conPermiso ? PERMISO_WEB_VERSION : 'sin-permiso' },
-  }).catch(() => undefined);
+  const registro = await medirUnaVezPorCuenta({
+    evento: EVENTOS.completeRegistration, request, userId: r.user.id, fbc: str(body.fbc), datos: { ...via, marketing: conPermiso },
+    bitacora: { deviceId, path: '/empieza', source: fuente, props: { ...via, permiso: conPermiso ? PERMISO_WEB_VERSION : 'sin-permiso' } },
+  });
+  const marketing = await autorizo(r.user.id, 'nueva');
 
   // Si el Club no contesta, la persona entra igual: su curso no depende del mensaje.
-  const aviso = await avisarAlClub({ telefono, nueva: true, origen, soloAcceso: !conPermiso });
-  if (!aviso.ok) console.error('[empieza] el Club no mandó el acceso', aviso.motivo);
+  const aviso = esTelefonoDePrueba(telefono) ? { ok: true } : await avisarAlClub({ telefono, nueva: true, origen, soloAcceso: !conPermiso });
+  if (!aviso.ok) console.error('[empieza] el Club no mandó el acceso', aviso);
 
-  const res = json({ ok: true, existe: false, redirectTo: `/app?wa=nueva&utm_source=${encodeURIComponent(origen)}` }, 201);
+  const res = json({ ok: true, existe: false, eventos: { registro, marketing }, redirectTo: `/app?wa=nueva&utm_source=${encodeURIComponent(origen)}` }, 201);
   res.headers.append('Set-Cookie', sessionCookie(SESSION_COOKIE, r.token, r.expiresAt));
   return res;
 }

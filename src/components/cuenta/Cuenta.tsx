@@ -5,7 +5,7 @@ import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { useStore } from '@/state/store';
 import { GUARANTEE_SHORT, LAUNCH } from '@/content/landing';
 import { Arrow } from '@/components/landing/pieces';
-import { EVENTOS, datosDeAtribucion, medir, vieneDeIntencion } from '@/content/medicion';
+import { EVENTOS, medir, vieneDeIntencion } from '@/content/medicion';
 import { Social } from './Social';
 import { EntrarWhatsapp } from './EntrarWhatsapp';
 import { Icono } from '@/components/app/Icono';
@@ -170,12 +170,6 @@ export function Cuenta({ vistaInicial }: { vistaInicial: CuentaVista }) {
       setError(r.message ?? 'No pudimos entrar. Inténtalo otra vez.');
       return;
     }
-    /*
-      Registro terminado. Va por el navegador y por el servidor con el MISMO
-      `eventId`: Meta los une y cuenta uno. Dos ids distintos serían dos
-      registros. El del servidor rescata a quien trae bloqueador, y no se
-      espera su respuesta: la persona ya se ganó su pantalla.
-    */
     if (esSignup && formato) {
       try {
         localStorage.setItem(FORMATO_INICIAL_KEY, formato);
@@ -183,19 +177,11 @@ export function Cuenta({ vistaInicial }: { vistaInicial: CuentaVista }) {
         /* sin almacenamiento, se elige en la Lección 1 */
       }
     }
-    if (esSignup) {
-      const eventId = crypto.randomUUID();
-      const atribucion = datosDeAtribucion();
-      medir(EVENTOS.completeRegistration, {}, { eventID: eventId });
-      void fetch('/api/capi/registration', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        // `keepalive` es lo que hace que sobreviva: la línea de abajo cambia de
-        // página y sin esto el navegador cancelaría la petición en vuelo.
-        keepalive: true,
-        body: JSON.stringify({ eventId, fbc: atribucion.fbc, eventSourceUrl: atribucion.eventSourceUrl }),
-      }).catch(() => undefined);
-    }
+    /*
+      Registro terminado. El servidor ya lo mandó a Meta y al panel; el navegador
+      repite el MISMO id y Meta cuenta uno.
+    */
+    if (esSignup && r.registro) medir(EVENTOS.completeRegistration, { via: 'correo' }, { eventID: r.registro, sinEspejo: true });
 
     // El servidor decide: una cuenta de administración va al panel.
     window.location.href = r.redirectTo && r.redirectTo !== '/app' ? r.redirectTo : '/app';
