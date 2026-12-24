@@ -138,6 +138,10 @@ export function describir(name: string, props: Record<string, unknown>, path?: s
       return { que: 'Hizo su primera cuenta con sus datos', detalle: CALCULOS[String(props.tipo)] };
     case EVENTOS.cierreDePruebaVisto:
       return { que: 'Vio el aviso de su último día de prueba' };
+    case EVENTOS.ofertaVista:
+      return { que: 'Vio la oferta al terminar una lección' };
+    case EVENTOS.ofertaRespuesta:
+      return { que: props.como === 'comprar' ? 'Tocó «Quiero mi curso completo» en la oferta' : props.como === 'cerrar' ? 'Cerró la oferta con la X' : 'Eligió seguir con su prueba' };
     case EVENTOS.pagoUnicoVisto:
       return { que: 'Vio el precio del curso completo' };
     case EVENTOS.initiateCheckout:

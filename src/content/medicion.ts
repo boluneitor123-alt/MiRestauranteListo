@@ -61,6 +61,9 @@ export const EVENTOS = {
   primerCalculoPropio: 'PrimerCalculoPropio',
   /* Vio la pantalla del último día de prueba. */
   cierreDePruebaVisto: 'CierreDePruebaVisto',
+  /* La oferta a pantalla completa al terminar una lección, y qué hizo con ella (comprar, seguir o cerrar). */
+  ofertaVista: 'OfertaVista',
+  ofertaRespuesta: 'OfertaRespuesta',
   /* Página /empieza (diseño B, 21 dic 2026). */
   permisoMarcado: 'PermisoMarcado',
   verApp: 'VerApp',

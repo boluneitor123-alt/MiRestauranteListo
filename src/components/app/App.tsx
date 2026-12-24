@@ -22,6 +22,8 @@ import { Tour } from './screens/Tour';
 import { RecorridoGuiado, RECORRIDO_VISTO, PRIMERA_LECCION, llaveDeRecorrido } from './RecorridoGuiado';
 import { diaLocal } from '@/domain/logros';
 import { Celebration, type CelebrationState } from './ruta/Celebration';
+import { OfertaLeccion } from './ruta/OfertaLeccion';
+import { tocaOferta } from '@/domain/ofertaLeccion';
 import { InstallSheet, shouldShowInstallSheet } from './screens/InstallSheet';
 import { BienvenidaWhatsapp } from './screens/BienvenidaWhatsapp';
 import { telefonoDeMarcador } from '@/lib/cuentaWhatsapp';
@@ -108,6 +110,8 @@ export function App() {
   const [openTaskKey, setOpenTaskKey] = useState<string | null>(null);
   const [costView, setCostView] = useState<CostView>('platillos');
   const [celebration, setCelebration] = useState<CelebrationState | null>(null);
+  /** La oferta después del festejo, con lo que iba a hacer al tocar el botón. */
+  const [ofertaAbierta, setOfertaAbierta] = useState<{ seguir: () => void } | null>(null);
   const [recorrido, setRecorrido] = useState(false);
   /** Entró con el botón de WhatsApp (`/entrar/<token>` → `/app?wa=…`): su bienvenida va antes que todo. */
   const [bienvenidaWa, setBienvenidaWa] = useState(false);
@@ -301,6 +305,32 @@ export function App() {
    * Al completar una tarea hay celebración: confeti, el salto de porcentaje y
    * el conteo del módulo. Se calcula con el avance de antes y el de después.
    */
+  /** Al salir del festejo: si hoy le toca la oferta, primero la ve y luego sigue a donde iba. */
+  const salirDelFestejo = (seguir: () => void) => {
+    setCelebration(null);
+    const llave = `mrl.oferta.${user?.id ?? ''}`;
+    try {
+      const toca = tocaOferta({
+        level,
+        trial: entitlement?.trial ?? null,
+        hayOferta: !!entitlement?.listPrice,
+        hechas: leccionesHechas,
+        vistaEl: window.localStorage.getItem(llave),
+        now: Date.now(),
+      });
+      if (toca) {
+        // Se anota antes de abrirla: sin almacenamiento no hay tope diario y mejor no sale.
+        window.localStorage.setItem(llave, diaLocal());
+        medir(EVENTOS.ofertaVista, { hechas: leccionesHechas });
+        setOfertaAbierta({ seguir });
+        return;
+      }
+    } catch {
+      /* sin almacenamiento, sigue derecho */
+    }
+    seguir();
+  };
+
   const celebrateTask = (key: string) => {
     medir(EVENTOS.leccionTerminada, { leccion: key, hechas: leccionesHechas + 1 });
     const antes = projectProgress({
@@ -1273,21 +1303,37 @@ export function App() {
           state={celebration}
           onSiguiente={() => {
             const sig = celebration.siguiente;
-            setCelebration(null);
-            if (sig) go({ tab: 'ruta', module: sig.moduleId, task: sig.key }); // go() lo pasa a Certificaciones si es curso
+            salirDelFestejo(() => {
+              if (sig) go({ tab: 'ruta', module: sig.moduleId, task: sig.key }); // go() lo pasa a Certificaciones si es curso
+            });
           }}
           onCalcular={() => {
-            setCelebration(null);
-            go({ tab: 'numeros', view: 'presupuesto' });
+            salirDelFestejo(() => go({ tab: 'numeros', view: 'presupuesto' }));
           }}
           onMapa={() => {
             const curso = celebration.curso ? celebration.moduleId : null;
-            setCelebration(null);
-            // Desde una certificación se vuelve a ella; desde la ruta, a los mundos.
-            setTab(curso ? 'cursos' : 'ruta');
-            setModuleId(curso);
-            setOpenTaskKey(null);
-            scrollTop();
+            salirDelFestejo(() => {
+              // Desde una certificación se vuelve a ella; desde la ruta, a los mundos.
+              setTab(curso ? 'cursos' : 'ruta');
+              setModuleId(curso);
+              setOpenTaskKey(null);
+              scrollTop();
+            });
+          }}
+        />
+      ) : null}
+
+      {ofertaAbierta && entitlement?.listPrice ? (
+        <OfertaLeccion
+          precio={entitlement.price}
+          precioNormal={entitlement.listPrice}
+          vence={entitlement.trial.expiresAt}
+          onSalir={(como) => {
+            medir(EVENTOS.ofertaRespuesta, { como });
+            const { seguir } = ofertaAbierta;
+            setOfertaAbierta(null);
+            if (como === 'comprar') window.location.href = '/pago';
+            else seguir();
           }}
         />
       ) : null}

@@ -259,6 +259,8 @@ const NOMBRES: Record<string, string> = {
   [EVENTOS.entroPorWhatsapp]: 'Entró con el botón de WhatsApp',
   [EVENTOS.primerCalculoPropio]: 'Hizo su primera cuenta',
   [EVENTOS.cierreDePruebaVisto]: 'Vio el cierre de su prueba',
+  [EVENTOS.ofertaVista]: 'Vio la oferta al terminar una lección',
+  [EVENTOS.ofertaRespuesta]: 'Contestó la oferta',
   [EVENTOS.calculadoraUsada]: 'Usó la calculadora',
 };
 
@@ -334,6 +336,7 @@ export async function leerResumen(desdeMs: number, hastaMs: number): Promise<Res
   const es = (nombre: string) => (e: E) => e.name === nombre;
   const fuera = (e: E) => !e.path?.startsWith('/app') && !e.path?.startsWith('/admin');
   const hechas = (e: E) => Number((e.props as Record<string, unknown> | null)?.hechas ?? 0);
+  const como = (e: E) => (e.props as Record<string, unknown> | null)?.como;
 
   const filas: FilaResumen[] = [
     fila('visitas', 'Visitas al sitio', (e) => e.name === EVENTOS.pageView && fuera(e)),
@@ -361,6 +364,9 @@ export async function leerResumen(desdeMs: number, hastaMs: number): Promise<Res
     fila('certificado', 'Obtuvieron un certificado', es(EVENTOS.certificadoObtenido)),
     fila('instalada', 'Instalaron la app', es(EVENTOS.appInstalada)),
     fila('cierre', 'Vieron el cierre de su prueba', es(EVENTOS.cierreDePruebaVisto)),
+    fila('ofertaVista', 'Vieron la oferta al terminar una lección', es(EVENTOS.ofertaVista)),
+    fila('ofertaSi', 'Tocaron «Quiero mi curso completo» en la oferta', (e) => e.name === EVENTOS.ofertaRespuesta && como(e) === 'comprar'),
+    fila('ofertaNo', 'Cerraron la oferta y siguieron', (e) => e.name === EVENTOS.ofertaRespuesta && como(e) !== 'comprar'),
     fila('pagoVisto', 'Vieron el pago único', es(EVENTOS.pagoUnicoVisto)),
     fila('checkout', 'Abrieron la página de pago', es(EVENTOS.initiateCheckout)),
     fila('metodo', 'Eligieron método de pago', es(EVENTOS.metodoDePagoElegido)),

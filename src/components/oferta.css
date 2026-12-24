@@ -9,3 +9,42 @@
 .ofp-tachado { font-weight: 700; opacity: .72; text-decoration-thickness: 2px; }
 .ini-oferta { display: block; font-size: max(13px, calc(13 * var(--t))); line-height: 1.3; font-weight: 700; white-space: nowrap; }
 .ini-oferta b { font-weight: 900; }
+
+/* La oferta al terminar una lección: cabe completa en 360×800; en pantallas más bajas cede la ilustración. */
+.ofl { position: fixed; inset: 0; z-index: 90; overflow-y: auto; background: #FFF5E9; color: #1a1815; font-family: var(--font-body); animation: v3Entra .2s ease both; }
+.ofl-col { box-sizing: border-box; display: flex; flex-direction: column; width: 100%; max-width: 440px; min-height: min(100%, 880px); margin: 0 auto; padding: 12px 18px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.ofl-top { display: flex; align-items: center; justify-content: space-between; }
+.ofl-sello { padding: 6px 14px; border-radius: 999px; background: #F5A623; font-size: 14px; font-weight: 800; }
+.ofl-x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #1a1815; box-shadow: 0 2px 0 #e4dccd; cursor: pointer; }
+.ofl h1 { position: relative; z-index: 1; max-width: 8.9em; margin: 6px 0 0; font-family: var(--font-heading); font-size: 29px; font-weight: 900; line-height: 1.06; letter-spacing: -.02em; }
+.ofl-escena { flex: 0 1 auto; min-height: 130px; width: calc(100% + 36px); max-width: none; margin: -30px -18px 0; object-fit: cover; object-position: center bottom; }
+.ofl-lista { display: grid; gap: 5px; margin: 10px 0; padding: 0; list-style: none; }
+.ofl-lista li { display: flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+.ofl-ok { display: grid; place-items: center; flex: none; width: 23px; height: 23px; border-radius: 50%; background: #1d8a3e; color: #fff; }
+.ofl-precio { display: grid; justify-items: center; margin: auto 0 10px; text-align: center; }
+.ofl-precio s { font-size: 18px; font-weight: 800; color: #5d564c; text-decoration-color: #d3261a; text-decoration-thickness: 2.5px; }
+.ofl-precio b { font-family: var(--font-heading); font-size: 45px; font-weight: 900; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.ofl-precio b small { font-size: 23px; letter-spacing: 0; }
+.ofl-precio > span { margin-top: 4px; font-size: 14px; font-weight: 600; }
+.ofl-plazo { display: grid; margin: auto 0 12px; padding: 8px 14px; border-radius: 14px; background: #E3CFFB; text-align: center; }
+.ofl-plazo b { font-size: 17px; font-weight: 900; line-height: 1.25; }
+.ofl-plazo span { font-size: 13px; font-weight: 600; line-height: 1.35; }
+.ofl-boton { flex: none; min-height: 54px; margin-top: auto; border: 0; border-radius: 16px; background: #F5A623; color: #1a1815; box-shadow: 0 4px 0 #c97f0c; font-family: var(--font-heading); font-size: 18px; font-weight: 900; cursor: pointer; }
+.ofl-boton:active { transform: translateY(3px); box-shadow: 0 1px 0 #c97f0c; }
+.ofl .cdp-secundario { flex: none; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .ofl { animation: none; } }
+/* Celulares bajitos o con la barra del navegador: todo un poco más junto, sin scroll. */
+@media (max-height: 720px) {
+  .ofl-col { padding-top: 6px; padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px)); }
+  .ofl h1 { margin-top: 2px; font-size: 26px; }
+  .ofl-escena { margin-top: -44px; }
+  .ofl-lista { gap: 2px; margin: 6px 0; }
+  .ofl-lista li { font-size: 14.5px; }
+  .ofl-ok { width: 20px; height: 20px; }
+  .ofl-precio { margin-bottom: 6px; }
+  .ofl-precio s { font-size: 16px; line-height: 1.2; }
+  .ofl-precio b { font-size: 40px; }
+  .ofl-precio > span { margin-top: 2px; }
+  .ofl-plazo { margin-bottom: 8px; padding-block: 5px; }
+  .ofl-boton { min-height: 50px; }
+}
