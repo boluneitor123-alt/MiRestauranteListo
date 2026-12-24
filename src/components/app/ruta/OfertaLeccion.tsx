@@ -31,20 +31,25 @@ export function OfertaLeccion({
   return (
     <div className="ofl" role="dialog" aria-modal="true" aria-labelledby="ofl-titulo">
       <div className="ofl-col">
-        <div className="ofl-top">
+        <div className="ofl-cab">
           <span className="ofl-sello">Oferta especial</span>
           <button type="button" className="ofl-x" onClick={() => onSalir('cerrar')} aria-label="Cerrar">
-            <X size={22} strokeWidth={3} aria-hidden />
+            <span>
+              <X strokeWidth={3.6} aria-hidden />
+            </span>
           </button>
+          <h1 id="ofl-titulo">
+            <span>Sigue hasta </span>
+            <span>abrir tu negocio</span>
+          </h1>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="ofl-escena" src="/ruta/oferta-camino.webp" alt="" width={1448} height={906} />
         </div>
-        <h1 id="ofl-titulo">Sigue hasta abrir tu negocio</h1>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="ofl-escena" src="/ruta/oferta-camino.webp" alt="" width={1448} height={906} />
         <ul className="ofl-lista">
           {INCLUYE.map((t) => (
             <li key={t}>
               <span className="ofl-ok" aria-hidden>
-                <Check size={14} strokeWidth={4} />
+                <Check strokeWidth={4.2} />
               </span>
               {t}
             </li>
@@ -67,7 +72,7 @@ export function OfertaLeccion({
         <button type="button" className="ofl-boton" onClick={() => onSalir('comprar')}>
           Quiero mi curso completo
         </button>
-        <button type="button" className="cdp-secundario" onClick={() => onSalir('seguir')}>
+        <button type="button" className="ofl-seguir" onClick={() => onSalir('seguir')}>
           Seguir con mi prueba
         </button>
       </div>
