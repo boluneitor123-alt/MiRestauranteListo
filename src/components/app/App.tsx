@@ -806,6 +806,7 @@ export function App() {
             level={level}
             cierre={cierre}
             trial={entitlement?.trial ?? null}
+            oferta={entitlement?.listPrice ? { price: entitlement.price, listPrice: entitlement.listPrice } : null}
             hasAlerts={hasAlerts}
             onGo={go}
             onOpenPlan={() => {
@@ -908,6 +909,7 @@ export function App() {
             }}
             hasAlerts={hasAlerts}
             precio={entitlement?.price ?? null}
+            precioNormal={entitlement?.listPrice ?? null}
             onOpenPaywall={() => setScreen('paywall')}
             onOpenOverview={() => {
               setTab('mas');
@@ -1029,6 +1031,7 @@ export function App() {
             hasAlerts={hasAlerts}
             onPatch={patch}
             precio={entitlement?.price ?? null}
+            precioNormal={entitlement?.listPrice ?? null}
             onOpenPaywall={() => setScreen('paywall')}
             onPrint={() => window.open('/print/resumen-financiero', '_blank', 'noopener')}
             onFlash={flash}
@@ -1225,6 +1228,7 @@ export function App() {
         <CierreDePrueba
           vence={cierre.vence}
           precio={entitlement?.price ?? null}
+          precioNormal={entitlement?.listPrice ?? null}
           conCalculo={!!calculo}
           onComprar={() => {
             setCierreAbierto(false);

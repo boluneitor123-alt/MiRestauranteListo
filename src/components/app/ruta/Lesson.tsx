@@ -202,6 +202,7 @@ export function Lesson({
   onOpenPaywall,
   onDelete,
   precio = null,
+  precioNormal = null,
 }: {
   /** Se muestra como pantalla propia (rediseño): con su encabezado y su título. */
   pantalla?: boolean;
@@ -253,6 +254,8 @@ export function Lesson({
   onDelete?: () => void;
   /** Pesos, del panel vía el entitlement. Para el botón del candado. */
   precio?: number | null;
+  /** El normal, si le toca la oferta de la prueba. */
+  precioNormal?: number | null;
 }) {
   /*
     El contenido no viaja en el paquete: se pide a `/api/lecciones`, que revisa
@@ -436,7 +439,9 @@ export function Lesson({
               <b>{why}</b> Incluye los pasos, un error común y una lista para revisar tu decisión. Toma {minutos} min.
             </p>
             <button type="button" className="hz-boton-negro cdl-boton" onClick={onOpenPaywall}>
-              {precio ? `Ver curso completo · ${money(precio)}` : 'Ver curso completo'}
+              Ver curso completo{precio ? ' · ' : null}
+              {precio && precioNormal ? <s className="ofp-tachado">{money(precioNormal)}</s> : null}
+              {precio ? ` ${money(precio)}` : null}
             </button>
             {onAtras ? (
               <button type="button" className="cdp-secundario" onClick={onAtras}>

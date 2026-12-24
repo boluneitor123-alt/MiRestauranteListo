@@ -417,6 +417,8 @@ model MetaEvent {
 model AdminSetting {
   id                  String  @id @default("default")
   price               Float   @default(2450)
+  /// Precio de quien paga durante su prueba. 0 = sin oferta.
+  trialPrice          Float   @default(1450)
   trialDays           Int     @default(7)
   maxDevices          Int     @default(3)
   referralDiscountPct Int     @default(20)

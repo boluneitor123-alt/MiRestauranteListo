@@ -717,7 +717,8 @@ function Precio({
   useEffect(() => setDraft(settings), [settings]);
 
   const campos: Array<[keyof AdminSettings, string, string]> = [
-    ['price', 'Precio del pago único', 'En pesos. Es el que ve el cliente y el que cobra Stripe.'],
+    ['price', 'Precio normal del pago único', 'En pesos. Es el que se tacha durante la prueba y el que se cobra cuando la prueba ya terminó.'],
+    ['trialPrice', 'Precio de oferta durante la prueba', 'En pesos. Se cobra solo a quien paga antes de que termine su prueba. Pon 0 para quitar la oferta.'],
     ['trialDays', 'Días de prueba', 'Sin tarjeta.'],
     ['warrantyDays', 'Días de garantía', 'Para pedir reembolso desde el pago.'],
     ['referralDiscountPct', 'Descuento por invitación (%)', 'Lo que se lleva quien entra con el código de un amigo.'],
@@ -739,7 +740,7 @@ function Precio({
               <span className="hint">{ayuda}</span>
             </label>
           ))}
-          <button type="button" className="btn btn-primary" onClick={() => onSave({ price: draft.price, trialDays: draft.trialDays, warrantyDays: draft.warrantyDays, referralDiscountPct: draft.referralDiscountPct })}>
+          <button type="button" className="btn btn-primary" onClick={() => onSave({ price: draft.price, trialPrice: draft.trialPrice, trialDays: draft.trialDays, warrantyDays: draft.warrantyDays, referralDiscountPct: draft.referralDiscountPct })}>
             Guardar
           </button>
         </div>

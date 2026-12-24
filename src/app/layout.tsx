@@ -5,6 +5,7 @@ import { PixelBase, PixelPageView } from '@/components/medicion/Pixel';
 import { SonidosDeLaApp } from '@/components/sonido/SonidosDeLaApp';
 import './globals.css';
 import './v3.css';
+import '@/components/oferta.css';
 
 export const metadata: Metadata = {
   title: 'MiRestauranteListo',

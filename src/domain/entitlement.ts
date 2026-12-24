@@ -24,6 +24,10 @@ export interface Entitlement {
   capabilities: Capabilities;
   devices?: { used: number; max: number };
   price: number;
+  /** El precio normal, si hoy le toca la oferta de la prueba. */
+  listPrice?: number;
+  /** Cuándo se le acaba esa oferta. */
+  offerEndsAt?: number;
   warrantyDays: number;
   trialDays: number;
 }
@@ -90,6 +94,8 @@ export function leerEntitlement(data: unknown): Entitlement | null {
       ? { devices: { used: data.devices.used as number, max: data.devices.max as number } }
       : {}),
     price,
+    ...(numero(data.listPrice) !== null ? { listPrice: data.listPrice as number } : {}),
+    ...(numero(data.offerEndsAt) !== null ? { offerEndsAt: data.offerEndsAt as number } : {}),
     warrantyDays,
     trialDays,
   };

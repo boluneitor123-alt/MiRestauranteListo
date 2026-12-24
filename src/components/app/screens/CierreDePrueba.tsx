@@ -3,7 +3,7 @@
 import { ArrowRight, Check } from 'lucide-react';
 import { ROUTE_MODULES } from '@/content/route';
 import { fechaDeVencimiento } from '@/domain/access';
-import { money } from '@/domain/format';
+import { OfertaPrecio } from '@/components/OfertaPrecio';
 
 /** Contado del contenido, nada escrito a mano. */
 const LECCIONES = ROUTE_MODULES.filter((m) => !m.course).reduce((n, m) => n + m.tasks.length, 0);
@@ -21,12 +21,13 @@ const INCLUYE = [
 /**
  * El último día de prueba (embudo, 19 dic 2026). Sale una vez por día al abrir
  * la app. Quien ya hizo una cuenta ve la oferta; quien no, la ayuda para hacer
- * su primera cuenta antes de que termine. Sin descuentos ni plazos inventados:
- * la fecha es la real y el precio sale del panel.
+ * su primera cuenta antes de que termine. La oferta y su
+ * fecha son las reales: el precio sale del panel y el plazo es el de su prueba.
  */
 export function CierreDePrueba({
   vence,
   precio,
+  precioNormal = null,
   conCalculo,
   onComprar,
   onDuda,
@@ -35,6 +36,8 @@ export function CierreDePrueba({
 }: {
   vence: Date;
   precio: number | null;
+  /** El normal, si le toca la oferta de la prueba. */
+  precioNormal?: number | null;
   conCalculo: boolean;
   onComprar: () => void;
   onDuda: () => void;
@@ -58,7 +61,9 @@ export function CierreDePrueba({
                 </li>
               ))}
             </ul>
-            {precio === null ? null : <div className="cdp-precio">{money(precio)} MXN</div>}
+            {precio === null ? null : (
+              <OfertaPrecio price={precio} listPrice={precioNormal} offerEndsAt={vence.getTime()} />
+            )}
             <p className="cdp-nota">Un solo pago. Acceso de por vida. Sin renovaciones.</p>
             <button type="button" className="hz-boton-negro cdp-boton" onClick={onComprar}>
               Quiero continuar con mi negocio <ArrowRight size={18} strokeWidth={2.8} />

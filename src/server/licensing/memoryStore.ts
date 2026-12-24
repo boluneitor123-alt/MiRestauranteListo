@@ -15,6 +15,7 @@ import type {
 
 const DEFAULT_SETTINGS: AdminSettings = {
   price: LICENSE_DEFAULTS.price,
+  trialPrice: LICENSE_DEFAULTS.trialPrice,
   trialDays: LICENSE_DEFAULTS.trialDays,
   maxDevices: LICENSE_DEFAULTS.maxDevices,
   referralDiscountPct: LICENSE_DEFAULTS.referralDiscountPct,

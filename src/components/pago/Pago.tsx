@@ -5,6 +5,8 @@ import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { GUARANTEE_LINE, GUARANTEE_SHORT, LAUNCH } from '@/content/landing';
 import { AVISO_DE_ESTADO, estadoDeCobro, FUENTE_ELEMENTS, TEMA_ELEMENTS, type EstadoDeCobro, type FichaOxxo } from '@/domain/pago';
+import { plazoDeOferta } from '@/components/OfertaPrecio';
+import { PRECIO_INICIAL, type PrecioVigente } from '@/domain/precio';
 import { money } from '@/domain/format';
 import { getDeviceId } from '@/lib/device';
 import { Arrow, Check, Ico } from '@/components/landing/pieces';
@@ -61,10 +63,18 @@ interface Cobro {
   email: string;
 }
 
+/** Lo que contestó el servidor, con la forma de `PrecioVigente`. */
+const leerPrecio = (d: { price: number; listPrice?: number | null; offerEndsAt?: number | null }): PrecioVigente => ({
+  price: d.price,
+  listPrice: d.listPrice ?? null,
+  offerEndsAt: d.offerEndsAt ?? null,
+});
+
 export function Pago() {
   const [fase, setFase] = useState<Fase>('abriendo');
   const [cobro, setCobro] = useState<Cobro | null>(null);
-  const [precio, setPrecio] = useState(LAUNCH.price);
+  const [vigente, setVigente] = useState<PrecioVigente>(PRECIO_INICIAL);
+  const precio = vigente.price;
   const [aviso, setAviso] = useState('');
   const [estadoFinal, setEstadoFinal] = useState<EstadoDeCobro>('listo');
   const [ficha, setFicha] = useState<FichaOxxo | null>(null);
@@ -91,7 +101,7 @@ export function Pago() {
         );
         return null;
       }
-      setPrecio(datos.price);
+      setVigente(leerPrecio(datos));
       setCobro({
         clientSecret: datos.clientSecret,
         intentId: datos.intentId,
@@ -180,9 +190,11 @@ export function Pago() {
             setAviso('El cobro todavía no está disponible. Escríbenos y lo resolvemos.');
             return;
           }
-          setPrecio(clave.price);
           const stripe = await loadStripe(clave.publishableKey);
           const resultado = await stripe?.retrievePaymentIntent(secretoDeVuelta);
+          // Lo que de verdad se cobró, no el precio de hoy.
+          const cobrado = resultado?.paymentIntent?.amount;
+          if (cobrado) setVigente({ price: cobrado / 100, listPrice: null, offerEndsAt: null });
           const estado = estadoDeCobro(resultado?.paymentIntent?.status);
           if (estado === 'listo' || estado === 'confirmando') {
             setEstadoFinal(estado);
@@ -349,7 +361,7 @@ export function Pago() {
                   <span className="pg-pci">PCI DSS</span>
                 </div>
 
-                <Pedido precio={precio} />
+                <Pedido vigente={vigente} />
 
                 {/* La rejilla vive en `.pg-sellos`: en línea, el corte de 620px no podría ganarle. */}
                 <div className="pg-sellos">
@@ -536,7 +548,8 @@ export function Pago() {
 }
 
 /** El resumen del pedido: qué se lleva y cuánto es. */
-function Pedido({ precio }: { precio: number }) {
+function Pedido({ vigente }: { vigente: PrecioVigente }) {
+  const { price: precio, listPrice, offerEndsAt } = vigente;
   return (
     <div style={{ marginTop: 20, padding: 22, borderRadius: 17, background: 'var(--amber-xl)' }} className="pg-sum">
       <div className="pg-sum-fila">
@@ -564,12 +577,24 @@ function Pedido({ precio }: { precio: number }) {
           <span style={{ display: 'block', fontSize: 14, color: 'var(--ink-2)', marginTop: 2 }}>Acceso de por vida</span>
         </span>
         <span className="pg-sum-precio">
+          {listPrice ? (
+            <s style={{ display: 'block', fontSize: 16, fontWeight: 700, color: 'var(--ink-2)' }}>
+              <span className="ofp-sr">Precio normal: </span>
+              {money(listPrice)}
+            </s>
+          ) : null}
           <span className="pg-precio" style={{ display: 'block', fontFamily: 'var(--disp)', fontSize: 29, fontWeight: 900, letterSpacing: '-.03em' }}>
             {money(precio)}
           </span>
           <span style={{ display: 'block', fontSize: 13, color: 'var(--ink-2)', marginTop: 1 }}>Pago único</span>
         </span>
       </div>
+
+      {listPrice ? (
+        <p style={{ margin: '14px 0 0', fontSize: 14, lineHeight: 1.45, fontWeight: 600, color: 'var(--ink-2)' }}>
+          <b style={{ color: 'var(--ink)' }}>Oferta especial.</b> {plazoDeOferta(offerEndsAt)}
+        </p>
+      ) : null}
 
       <div className="pg-total">
         <span className="pg-total-k">Total a pagar</span>

@@ -8,6 +8,7 @@ import { etiquetaDeAcceso } from '@/domain/access';
 import { nivelDeAcceso } from '@/domain/entitlement';
 import { LICENSE_DEFAULTS } from '@/domain/license';
 import type { Entitlement } from '@/state/store';
+import { OfertaPrecio } from '@/components/OfertaPrecio';
 import { Button, H, Muted } from '@/components/ui';
 
 /** Lo que trae la ruta, contado del contenido (nada escrito a mano). */
@@ -69,7 +70,7 @@ export function Paywall({
       <div className="pw-hero">
         <div className="pw-hero-txt">
           <span className="pw-kicker">Pago único · acceso de por vida</span>
-          <b className="pw-precio">{money(price)} MXN</b>
+          <OfertaPrecio price={price} listPrice={entitlement?.listPrice ?? null} offerEndsAt={entitlement?.offerEndsAt ?? null} />
           <span className="pw-meses">
             o {LICENSE_DEFAULTS.installmentCount} meses de {money(installment)} sin intereses con tarjeta
           </span>

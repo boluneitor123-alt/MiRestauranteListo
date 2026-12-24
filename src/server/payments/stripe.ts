@@ -1,7 +1,7 @@
 /**
  * Cobro con Stripe.
  *
- * Pago único de $2,450 MXN con 3 meses sin intereses, confirmado en nuestra
+ * Pago único (con precio de oferta durante la prueba) con 3 meses sin intereses, confirmado en nuestra
  * propia pantalla con el Payment Element. Nada de esto se decide en el cliente:
  * el precio se lee de los ajustes del panel y la licencia se emite cuando
  * Stripe confirma el pago, no cuando el navegador regresa.

@@ -50,12 +50,13 @@ export async function POST(request: Request) {
 
   const service = await getLicenseService();
   const settings = await service.settings();
+  const precio = await service.precioPara(deviceId);
   const user = await currentUser(request);
   const email = correoReal(user?.email) ?? str(body.email);
 
   try {
     const intent = await createPaymentIntent({
-      price: settings.price,
+      price: precio.price,
       deviceId,
       userId: user?.id,
       email: email && correoValido(email) ? email : undefined,
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
       clientSecret: intent.clientSecret,
       intentId: intent.id,
       publishableKey,
-      price: settings.price,
+      ...precio,
       warrantyDays: settings.warrantyDays,
       // El correo de la sesión llena el campo sin que lo teclee otra vez.
       email: correoReal(user?.email) ?? null,

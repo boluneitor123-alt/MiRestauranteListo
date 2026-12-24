@@ -6,6 +6,7 @@
  * cliente**: la app pregunta y este servicio responde.
  */
 
+import { precioVigente, type PrecioVigente } from '@/domain/precio';
 import {
   ACTIVATION_MESSAGES,
   activarEquipo,
@@ -62,6 +63,13 @@ export class LicenseService {
     this.store = store;
     this.now = now ?? (() => Date.now());
     this.mailer = mailer;
+  }
+
+  /** El precio que le toca hoy a este equipo: el de oferta mientras corre su prueba. No la arranca. */
+  async precioPara(deviceId: string | undefined): Promise<PrecioVigente> {
+    const settings = await this.store.getSettings();
+    const trial = deviceId ? await this.store.getTrial(deviceId) : undefined;
+    return precioVigente(settings, trial?.startedAt, this.now());
   }
 
   settings(): Promise<AdminSettings> {

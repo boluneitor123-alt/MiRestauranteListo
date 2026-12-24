@@ -28,6 +28,7 @@ import {
 import { CORREO as CORREO_CONTACTO, TITULAR as TITULAR_LEGAL } from '@/content/legal';
 import { calculate } from '@/domain/landing';
 import { money } from '@/domain/format';
+import { useOferta } from '@/lib/useOferta';
 import { EVENTOS, marcarIntencion, medir, type EventoMedicion } from '@/content/medicion';
 import { Arrow, Check, Ico, Ilustracion, Kick, Rayita, Uline } from '@/components/landing/pieces';
 
@@ -111,7 +112,9 @@ export default function LandingPage() {
     if (el) window.scrollTo({ top: el.offsetTop - 74, behavior: 'smooth' });
   };
 
-  const precio = money(LAUNCH.price);
+  const { normal, oferta } = useOferta();
+  const precio = money(oferta ?? normal);
+  const antes = oferta ? money(normal) : null;
 
   const campos: Array<[string, string, string, string, string, (v: string) => void]> = [
     ['f-renta', 'Renta al mes', 'Ej. 18000', 'store', rent, setField(setRent)],
@@ -896,8 +899,19 @@ export default function LandingPage() {
                   marginTop: 16,
                 }}
               >
+                {antes ? (
+                  <s style={{ display: 'block', fontSize: '.42em', letterSpacing: '-.02em', color: 'var(--ink-3)', marginBottom: 8 }}>
+                    <span className="ofp-sr">Precio normal: </span>
+                    {antes}
+                  </s>
+                ) : null}
                 {precio}
               </div>
+              {antes ? (
+                <p style={{ marginTop: 12, fontSize: 15, lineHeight: 1.45, fontWeight: 700 }}>
+                  Oferta especial: solo si pagas durante tus {LAUNCH.trialDays} días de prueba gratis. Después cuesta {antes}.
+                </p>
+              ) : null}
               <div
                 style={{
                   fontFamily: 'var(--mono)',
@@ -1056,6 +1070,7 @@ export default function LandingPage() {
                 className="lp-precio"
                 style={{ fontFamily: 'var(--disp)', fontWeight: 900, fontSize: 21, color: 'var(--paper)', letterSpacing: '-.02em' }}
               >
+                {antes ? <s style={{ display: 'block', fontSize: 13, fontWeight: 700, opacity: 0.75, letterSpacing: 0 }}>{antes}</s> : null}
                 {precio}
               </span>
               <span style={{ fontSize: 13, color: 'rgb(255 253 248 / 0.66)' }}>· pago único</span>

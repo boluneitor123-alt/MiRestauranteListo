@@ -10,6 +10,8 @@ import type { License, LicenseStatus } from '@/domain/license';
 
 export interface AdminSettings {
   price: number;
+  /** Precio de quien paga durante su prueba. 0 = sin oferta. */
+  trialPrice: number;
   trialDays: number;
   maxDevices: number;
   referralDiscountPct: number;

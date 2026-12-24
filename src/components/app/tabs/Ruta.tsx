@@ -67,6 +67,7 @@ export function Ruta({
   onOpenTask,
   onOpenPaywall,
   precio = null,
+  precioNormal = null,
   onOpenOverview,
   onOpenTool,
   onOpenNumeros,
@@ -102,6 +103,8 @@ export function Ruta({
   onOpenPaywall: () => void;
   /** Pesos, del panel vía el entitlement. */
   precio?: number | null;
+  /** El normal, si le toca la oferta de la prueba. */
+  precioNormal?: number | null;
   onOpenOverview: () => void;
   /** Abre la herramienta que acompaña a un curso. */
   onOpenTool: (tool: 'delivery' | 'anuncios') => void;
@@ -278,6 +281,7 @@ export function Ruta({
           }
           onOpenPaywall={onOpenPaywall}
           precio={precio}
+          precioNormal={precioNormal}
           onDelete={leccion.customId ? () => { onDeleteTask(leccion.customId as string); onOpenTask(null); } : undefined}
         />
       </div>

@@ -11,12 +11,15 @@ import { money } from '@/domain/format';
 export function InvitacionCurso({
   clientes,
   precio,
+  precioNormal = null,
   onVerCurso,
   onSeguir,
 }: {
   /** Clientes al día para cubrir gastos, si la cuenta fue la de equilibrio. */
   clientes?: number | null;
   precio: number | null;
+  /** El normal, si le toca la oferta de la prueba. */
+  precioNormal?: number | null;
   onVerCurso: () => void;
   onSeguir: () => void;
 }) {
@@ -36,7 +39,14 @@ export function InvitacionCurso({
         de abrir. Las etapas Construye y Abre te guían paso a paso.
       </div>
       <button type="button" className="hz-boton-negro inv-boton" onClick={onVerCurso}>
-        {precio ? `Ver el curso por ${money(precio)} MXN` : 'Ver el curso completo'} <ArrowRight size={18} strokeWidth={2.8} />
+        {precio ? (
+          <span>
+            Ver el curso por {precioNormal ? <s className="ofp-tachado">{money(precioNormal)}</s> : null} {money(precio)} MXN
+          </span>
+        ) : (
+          'Ver el curso completo'
+        )}{' '}
+        <ArrowRight size={18} strokeWidth={2.8} />
       </button>
       <button type="button" className="cdp-secundario" onClick={onSeguir}>
         Seguir con mi prueba

@@ -8,6 +8,7 @@ import { avanceDelPlan } from '@/domain/avancePlan';
 import { breakeven, fixedExpensesTotal } from '@/domain/finance';
 import { alcanceDeModulo, avisoDePrueba, fechaDeVencimiento, type AccessLevel, type CierreDePrueba } from '@/domain/access';
 import { projectProgress } from '@/domain/progress';
+import { money } from '@/domain/format';
 import type { Target } from '@/domain/diagnosis';
 import type { ProjectState } from '@/domain/projectState';
 import { Chrome } from '../inicio/Chrome';
@@ -25,6 +26,7 @@ export function Inicio({
   level,
   trial,
   cierre = null,
+  oferta = null,
   hasAlerts,
   onGo,
   onOpenPlan,
@@ -34,9 +36,11 @@ export function Inicio({
 }: {
   state: ProjectState;
   level: AccessLevel;
-  trial: { daysLeft: number; expired: boolean } | null;
+  trial: { daysLeft: number; expired: boolean; expiresAt: number } | null;
   /** Penúltimo o último día de prueba: aviso con la fecha y hora reales. */
   cierre?: CierreDePrueba | null;
+  /** El precio de quien paga durante su prueba, y el normal para tacharlo. */
+  oferta?: { price: number; listPrice: number } | null;
   hasAlerts: boolean;
   onGo: (target: Target) => void;
   onOpenPlan: () => void;
@@ -81,6 +85,11 @@ export function Inicio({
         {aviso ? (
           <button type="button" className="ini-prueba" data-vencida={aviso.vencida ? 'si' : undefined} onClick={onOpenPaywall}>
             {aviso.vencida ? 'Prueba terminada' : trial ? `Prueba · ${trial.daysLeft} ${trial.daysLeft === 1 ? 'día' : 'días'}` : 'Prueba'}
+            {oferta && !aviso.vencida ? (
+              <span className="ini-oferta">
+                Oferta <s className="ofp-tachado">{money(oferta.listPrice)}</s> <b>{money(oferta.price)}</b>
+              </span>
+            ) : null}
           </button>
         ) : null}
       </div>
@@ -89,6 +98,7 @@ export function Inicio({
         <button type="button" className="ini-cierre" onClick={onOpenPaywall}>
           <b>{cierre.fase === 'ultimo' ? 'Hoy es tu último día de prueba.' : 'Tu prueba está por terminar.'}</b> Termina{' '}
           {fechaDeVencimiento(cierre.vence)}. No hay cobro automático.
+          {oferta ? ` Después, el curso sube a ${money(oferta.listPrice)}.` : null}
         </button>
       ) : null}
 

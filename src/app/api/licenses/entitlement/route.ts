@@ -1,5 +1,6 @@
 import { getLicenseService } from '@/server/licensing';
 import { currentUser } from '@/server/auth';
+import { precioVigente } from '@/domain/precio';
 import { badRequest, json, readJson, str } from '@/server/http';
 
 export const runtime = 'nodejs';
@@ -33,7 +34,8 @@ export async function POST(request: Request) {
   return json({
     ok: true,
     ...entitlement,
-    price: settings.price,
+    // Lo que pagaría hoy: el de oferta sólo mientras corre su prueba.
+    ...precioVigente(settings, entitlement.trial.startedAt, Date.now()),
     warrantyDays: settings.warrantyDays,
     trialDays: settings.trialDays,
   });

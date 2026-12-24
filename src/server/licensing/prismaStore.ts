@@ -55,6 +55,7 @@ export class PrismaLicenseStore implements LicenseStore {
       create: {
         id: 'default',
         price: LICENSE_DEFAULTS.price,
+        trialPrice: LICENSE_DEFAULTS.trialPrice,
         trialDays: LICENSE_DEFAULTS.trialDays,
         maxDevices: LICENSE_DEFAULTS.maxDevices,
         referralDiscountPct: LICENSE_DEFAULTS.referralDiscountPct,
@@ -64,6 +65,7 @@ export class PrismaLicenseStore implements LicenseStore {
     });
     return {
       price: row.price,
+      trialPrice: row.trialPrice,
       trialDays: row.trialDays,
       maxDevices: row.maxDevices,
       referralDiscountPct: row.referralDiscountPct,
@@ -77,6 +79,7 @@ export class PrismaLicenseStore implements LicenseStore {
     const row = await this.db.adminSetting.update({ where: { id: 'default' }, data: patch });
     return {
       price: row.price,
+      trialPrice: row.trialPrice,
       trialDays: row.trialDays,
       maxDevices: row.maxDevices,
       referralDiscountPct: row.referralDiscountPct,

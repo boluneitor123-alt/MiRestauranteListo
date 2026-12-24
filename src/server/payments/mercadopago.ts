@@ -61,6 +61,8 @@ export interface PreferenciaInput {
   deviceId: string;
   userId?: string;
   origen: string;
+  /** Cuándo se acaba la oferta: después de esto la liga ya no cobra ese precio. */
+  venceEn?: number;
   /** Atribución de Meta: regresa intacta en el pago. */
   metadata?: Record<string, string>;
 }
@@ -79,6 +81,7 @@ export async function crearPreferencia(input: PreferenciaInput): Promise<{ id: s
         failure: `${input.origen}/pago?mp=fallo`,
       },
       metadata: input.metadata,
+      ...(input.venceEn ? { expires: true, expiration_date_to: new Date(input.venceEn).toISOString() } : {}),
       auto_return: 'approved',
       notification_url: `${input.origen}/api/webhooks/mercadopago`,
       statement_descriptor: 'MIRESTAURANTELISTO',

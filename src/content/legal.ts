@@ -15,7 +15,7 @@ export const CORREO = 'hola@mirestaurantelisto.com';
  * Fecha de la versión publicada. Va escrita a mano y no se calcula: un
  * documento legal dice cuándo se actualizó, no "hoy".
  */
-export const ACTUALIZADO = '21 de diciembre de 2026';
+export const ACTUALIZADO = '24 de diciembre de 2026';
 
 const PRECIO = `${money(LICENSE_DEFAULTS.price)} MXN`;
 const PRUEBA = LICENSE_DEFAULTS.trialDays;
@@ -94,6 +94,7 @@ const TERMINOS: LegalSection[] = [
     title: 'Pago único y acceso',
     body: [
       `MiRestauranteListo se vende por un pago único de ${PRECIO}. No hay suscripción, no hay cargos recurrentes y no renovamos nada automáticamente.`,
+      'Podemos ofrecer un precio menor a quien paga durante su prueba gratuita. Ese precio aplica solo si pagas antes de que termine tu prueba; después se cobra el precio normal. El precio que vale es el que ves en la pantalla de pago antes de confirmar.',
       '"Acceso de por vida" significa: mientras el servicio siga operando, y sin límite de tiempo por tu parte. No significa que exista una obligación perpetua de operar el servicio. Si algún día decidiéramos cerrarlo, te avisaríamos con al menos 90 días de anticipación y te daríamos forma de exportar tu proyecto.',
       'Los pagos se procesan a través de Stripe. Nosotros no almacenamos tu número de tarjeta.',
     ],

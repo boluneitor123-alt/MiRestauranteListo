@@ -723,3 +723,16 @@ describe('acceso por cuenta, sin códigos ni tope de equipos', () => {
     expect((await service.entitlement({ deviceId: 'a', email: 'ana@correo.com' })).level).toBe('prueba');
   });
 });
+
+describe('el precio de cada quien', () => {
+  it('cobra la oferta durante la prueba y el normal al vencer, y no arranca la prueba al preguntar', async () => {
+    const { service, store, advance } = setup();
+    const { price, trialPrice, trialDays } = await service.settings();
+    expect((await service.precioPara('eq')).price).toBe(trialPrice);
+    expect(await store.getTrial('eq')).toBeUndefined();
+    await service.entitlement({ deviceId: 'eq' });
+    expect(await service.precioPara('eq')).toEqual({ price: trialPrice, listPrice: price, offerEndsAt: START + trialDays * DAY_MS });
+    advance(trialDays * DAY_MS);
+    expect(await service.precioPara('eq')).toEqual({ price, listPrice: null, offerEndsAt: null });
+  });
+});

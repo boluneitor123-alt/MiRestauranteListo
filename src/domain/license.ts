@@ -54,6 +54,8 @@ export interface License {
 /** Valores por defecto de los ajustes del panel del dueño. */
 export const LICENSE_DEFAULTS = {
   price: 2450,
+  /** Lo que paga quien compra durante su prueba (0 = sin oferta). */
+  trialPrice: 1450,
   installments: 817,
   installmentCount: 3,
   trialDays: 7,

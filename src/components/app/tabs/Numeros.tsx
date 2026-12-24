@@ -80,6 +80,7 @@ export function Numeros({
   onIrACosteador,
   hasAlerts,
   precio = null,
+  precioNormal = null,
 }: {
   state: ProjectState;
   view: NumbersView;
@@ -99,6 +100,8 @@ export function Numeros({
   hasAlerts: boolean;
   /** Pesos, del panel vía el entitlement. */
   precio?: number | null;
+  /** El normal, si le toca la oferta de la prueba. */
+  precioNormal?: number | null;
 }) {
   /** Cuántos valores de ese grupo siguen siendo estimación. */
   const estimadosDe = (grupo: string) => state.estimados.filter((r) => r.startsWith(`${grupo}:`)).length;
@@ -110,7 +113,7 @@ export function Numeros({
   const invitar = (clientes?: number | null) =>
     enPrueba ? (
       <div style={{ padding: '0 20px 24px' }}>
-        <InvitacionCurso clientes={clientes} precio={precio} onVerCurso={onOpenPaywall} onSeguir={volver} />
+        <InvitacionCurso clientes={clientes} precio={precio} precioNormal={precioNormal} onVerCurso={onOpenPaywall} onSeguir={volver} />
       </div>
     ) : null;
 

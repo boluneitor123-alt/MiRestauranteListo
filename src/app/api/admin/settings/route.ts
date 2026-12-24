@@ -19,6 +19,7 @@ export async function PATCH(request: Request) {
 
   const patch = {
     ...(num(body.price) !== undefined ? { price: Math.max(0, num(body.price) as number) } : {}),
+    ...(num(body.trialPrice) !== undefined ? { trialPrice: Math.max(0, num(body.trialPrice) as number) } : {}),
     ...(num(body.trialDays) !== undefined ? { trialDays: Math.max(1, num(body.trialDays) as number) } : {}),
     ...(num(body.maxDevices) !== undefined ? { maxDevices: Math.max(1, num(body.maxDevices) as number) } : {}),
     ...(num(body.referralDiscountPct) !== undefined

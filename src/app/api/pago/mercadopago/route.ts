@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const deviceId = str(body.deviceId);
   if (!deviceId) return badRequest('Falta el identificador del equipo.');
 
-  const settings = await (await getLicenseService()).settings();
+  const precio = await (await getLicenseService()).precioPara(deviceId);
   const user = await currentUser(request);
   const email = correoReal(user?.email) ?? str(body.email);
   const origen = process.env.APP_URL?.replace(/\/$/, '') || new URL(request.url).origin;
@@ -40,7 +40,8 @@ export async function POST(request: Request) {
 
   try {
     const pref = await crearPreferencia({
-      price: settings.price,
+      price: precio.price,
+      venceEn: precio.offerEndsAt ?? undefined,
       titulo: 'Curso MiRestauranteListo · Acceso de por vida',
       email: email && correoValido(email) ? email : undefined,
       deviceId,
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
       origen,
       metadata,
     });
-    return json({ ok: true, url: pref.url, price: settings.price });
+    return json({ ok: true, url: pref.url, ...precio });
   } catch (error) {
     console.error('[pago] no se pudo abrir Mercado Pago', error);
     return json({ ok: false, error: 'cobro-fallido', message: 'No pudimos abrir Mercado Pago. Inténtalo otra vez.' }, 502);

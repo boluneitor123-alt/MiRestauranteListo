@@ -8,6 +8,7 @@ const NOW = new Date(2026, 5, 15, 12, 0, 0).getTime(); // lunes 15 de junio de 2
 
 const settings: AdminSettings = {
   price: LICENSE_DEFAULTS.price,
+  trialPrice: LICENSE_DEFAULTS.trialPrice,
   trialDays: 7,
   maxDevices: 3,
   referralDiscountPct: 20,
