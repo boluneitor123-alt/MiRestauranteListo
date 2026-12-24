@@ -94,6 +94,8 @@ export function describir(name: string, props: Record<string, unknown>, path?: s
       return { que: props.boton ? `Tocó «${String(props.boton)}»` : 'Tocó donde no hay botón', clic: true };
     case EVENTOS.tiempoEnPantalla:
       return null; // No es un paso: se le suma a su pantalla.
+    case EVENTOS.visitaReal:
+      return null; // Sólo separa personas de robots.
     case EVENTOS.registroEnviado:
       return { que: 'Tocó el botón de registro' };
     case EVENTOS.marketingAutorizado:

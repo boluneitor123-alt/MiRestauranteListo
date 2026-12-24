@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock, MessageCircle, Users } from 'lucide-react';
+import { SEGUNDOS_DE_VISITA_REAL } from '@/domain/visitaReal';
 import type { Embudo, FilaActivacion, FilaActividad, Resumen } from '@/server/admin/embudoCurso';
 import type { ConversacionMonitor, VentasWhatsapp } from '@/server/admin/ventasWhatsapp';
 import { Camino, Dias, Embudo as Barras, PageHeader, Section, Stat } from './mesa';
@@ -419,7 +420,13 @@ export function EmbudoCurso({ llamar, titulo, subtitulo }: Encabezado) {
         </div>
       } />
       {error ? <div className="alerta" style={{ color: '#9a2706', fontWeight: 600 }}>{error}</div> : null}
-      <Section title={TITULO_PERIODO[periodo]}>{embudo ? <Barras pasos={embudo.pasos.map((p) => ({ label: p.label, n: p.n }))} pct /> : <Cargando />}</Section>
+      <Section title={TITULO_PERIODO[periodo]}>{embudo ? <Barras pasos={embudo.pasos.map((p) => ({ label: p.label, n: p.n }))} pct /> : <Cargando />}
+        {embudo?.robots ? (
+          <p className="muted" style={{ margin: '12px 0 0', fontSize: 12.5 }}>
+            Aparte, {embudo.robots} posibles robots: abrieron la página y no tocaron, no deslizaron ni se quedaron {SEGUNDOS_DE_VISITA_REAL} segundos. Facebook manda los suyos cada vez que alguien pega un enlace.
+          </p>
+        ) : null}
+      </Section>
       <Section title="De dónde llegan" subtitle="utm_source del anuncio; «meta» si traía fbclid.">
         {embudo && !embudo.fuentes.length ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>Sin datos.</p> : null}
         <ul className="rows">
@@ -428,6 +435,7 @@ export function EmbudoCurso({ llamar, titulo, subtitulo }: Encabezado) {
               <span className="trunc">{f.fuente}</span>
               <span style={{ flex: 'none' }}>
                 {f.visitas} visitas · {f.registros} cuentas · {f.compras} compras
+                {f.robots ? <span className="muted"> · {f.robots} posibles robots</span> : null}
               </span>
             </li>
           ))}

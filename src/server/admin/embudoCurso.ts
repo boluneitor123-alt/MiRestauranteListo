@@ -2,6 +2,7 @@ import { nombresDeAlumnos, NOMBRE_GENERICO } from './nombresAlumno';
 import { INICIO_DATOS, desdeInicio } from '@/domain/inicioDatos';
 import { getPrisma } from '@/server/licensing/prismaStore';
 import { EVENTOS } from '@/content/medicion';
+import { equiposReales } from '@/domain/visitaReal';
 import { ROUTE_MODULES } from '@/content/route';
 import { minutosDeLeccion } from '@/content/leccionesMeta';
 import { telefonoDeCorreo } from '@/server/auth/whatsapp';
@@ -24,7 +25,10 @@ export interface PasoEmbudo {
 
 export interface Embudo {
   pasos: PasoEmbudo[];
-  fuentes: Array<{ fuente: string; visitas: number; registros: number; compras: number }>;
+  /** `robots`: abrieron la página y no hicieron nada más. */
+  fuentes: Array<{ fuente: string; visitas: number; robots: number; registros: number; compras: number }>;
+  /** Los mismos, de todo el sitio. No entran en `pasos`. */
+  robots: number;
 }
 
 /**
@@ -54,6 +58,10 @@ export async function leerEmbudo(desdeMs: number, hastaMs: number): Promise<Embu
   const de = (nombre: string, filtro?: (e: (typeof ev)[number]) => boolean) =>
     ev.filter((e) => e.name === nombre && (!filtro || filtro(e)));
 
+  const reales = equiposReales(ev);
+  const esReal = (e: { deviceId: string | null }) => !!e.deviceId && reales.has(e.deviceId);
+  const visitas = de(EVENTOS.pageView, (e) => !e.path?.startsWith('/app') && !e.path?.startsWith('/admin'));
+
   // Cuentas que llegaron a 5 lecciones en la ventana (el evento trae cuántas lleva).
   const cinco = new Set(
     de(EVENTOS.leccionTerminada, (e) => Number((e.props as Record<string, unknown>)?.hechas ?? 0) >= 5).map((e) => e.userId),
@@ -66,8 +74,8 @@ export async function leerEmbudo(desdeMs: number, hastaMs: number): Promise<Embu
   });
 
   const pasos: PasoEmbudo[] = [
-    { id: 'visita', label: 'Visitaron el sitio', n: distintos(de(EVENTOS.pageView, (e) => !e.path?.startsWith('/app') && !e.path?.startsWith('/admin')), 'equipo') },
-    { id: 'registro', label: 'Abrieron el registro', n: distintos(de(EVENTOS.registroIniciado), 'equipo') },
+    { id: 'visita', label: 'Visitaron el sitio', n: distintos(visitas.filter(esReal), 'equipo') },
+    { id: 'registro', label: 'Abrieron el registro', n: distintos(de(EVENTOS.registroIniciado, esReal), 'equipo') },
     { id: 'cuenta', label: 'Crearon su cuenta', n: distintos(de(EVENTOS.completeRegistration), 'cuenta') },
     { id: 'app', label: 'Entraron a la app', n: distintos(de(EVENTOS.appAbierta), 'cuenta') },
     { id: 'recorrido', label: 'Terminaron el recorrido', n: distintos(de(EVENTOS.recorridoTerminado, recorridoCompleto), 'cuenta') },
@@ -76,17 +84,17 @@ export async function leerEmbudo(desdeMs: number, hastaMs: number): Promise<Embu
     { id: 'leccion', label: 'Terminaron su 1.ª lección', n: distintos(de(EVENTOS.leccionTerminada), 'cuenta') },
     { id: 'cinco', label: 'Llegaron a 5 lecciones', n: cinco.size },
     { id: 'pagovisto', label: 'Vieron el pago único', n: distintos(de(EVENTOS.pagoUnicoVisto), 'cuenta') },
-    { id: 'checkout', label: 'Abrieron la página de pago', n: distintos(de(EVENTOS.initiateCheckout), 'equipo') },
+    { id: 'checkout', label: 'Abrieron la página de pago', n: distintos(de(EVENTOS.initiateCheckout, esReal), 'equipo') },
     { id: 'oxxo', label: 'Generaron ficha OXXO', n: distintos(de(EVENTOS.fichaOxxoGenerada), 'equipo') },
     { id: 'compra', label: 'Compraron', n: compras.length },
   ];
 
-  const porFuente = new Map<string, { visitas: Set<string>; registros: Set<string> }>();
+  const porFuente = new Map<string, { visitas: Set<string>; robots: Set<string>; registros: Set<string> }>();
   for (const e of ev) {
     const f = e.source || 'directo';
-    if (!porFuente.has(f)) porFuente.set(f, { visitas: new Set(), registros: new Set() });
+    if (!porFuente.has(f)) porFuente.set(f, { visitas: new Set(), robots: new Set(), registros: new Set() });
     const g = porFuente.get(f)!;
-    if (e.name === EVENTOS.pageView && e.deviceId) g.visitas.add(e.deviceId);
+    if (e.name === EVENTOS.pageView && e.deviceId) (esReal(e) ? g.visitas : g.robots).add(e.deviceId);
     if (e.name === EVENTOS.completeRegistration && (e.userId || e.deviceId)) g.registros.add((e.userId || e.deviceId)!);
   }
   // Compras por fuente: la fuente del equipo con que pagó.
@@ -98,11 +106,11 @@ export async function leerEmbudo(desdeMs: number, hastaMs: number): Promise<Embu
     comprasPorFuente.set(f, (comprasPorFuente.get(f) ?? 0) + 1);
   }
   const fuentes = [...porFuente.entries()]
-    .map(([fuente, g]) => ({ fuente, visitas: g.visitas.size, registros: g.registros.size, compras: comprasPorFuente.get(fuente) ?? 0 }))
-    .sort((a, b) => b.visitas - a.visitas)
+    .map(([fuente, g]) => ({ fuente, visitas: g.visitas.size, robots: g.robots.size, registros: g.registros.size, compras: comprasPorFuente.get(fuente) ?? 0 }))
+    .sort((a, b) => b.visitas - a.visitas || b.robots - a.robots)
     .slice(0, 12);
 
-  return { pasos, fuentes };
+  return { pasos, fuentes, robots: distintos(visitas.filter((e) => !esReal(e)), 'equipo') };
 }
 
 export interface FilaActivacion {
@@ -272,7 +280,7 @@ export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
     where: {
       createdAt: { gte: new Date(INICIO_DATOS) },
       // Los toques y tiempos van en el perfil de cada quien: aquí taparían lo demás.
-      name: { notIn: [EVENTOS.clic, EVENTOS.tiempoEnPantalla] },
+      name: { notIn: [EVENTOS.clic, EVENTOS.tiempoEnPantalla, EVENTOS.visitaReal] },
       AND: [await sinAdmins()],
       OR: [{ name: { not: EVENTOS.pageView } }, { name: EVENTOS.pageView, path: { startsWith: '/empieza' } }],
     },
@@ -281,13 +289,21 @@ export async function leerActividad(limite = 200): Promise<FilaActividad[]> {
   });
   const ids = [...new Set(ev.map((e) => e.userId).filter(Boolean))] as string[];
   const usuarios = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, email: true } });
+  // Con todo lo que ha hecho cada equipo se sabe si es una persona.
+  const equipos = [...new Set(ev.map((e) => e.deviceId).filter(Boolean))] as string[];
+  const reales = equiposReales(
+    await prisma.appEvent.findMany({
+      where: { deviceId: { in: equipos }, createdAt: { gte: new Date(INICIO_DATOS) } },
+      select: { name: true, deviceId: true, userId: true, props: true },
+    }),
+  );
   const nombre = await nombresDeAlumnos();
   const quien = new Map(usuarios.map((u) => [u.id, nombre(u)]));
   return ev.map((e) => {
     const p = (e.props ?? {}) as Record<string, unknown>;
-    const detalle = Object.entries(p)
-      .map(([k, v]) => `${k}: ${String(v)}`)
-      .join(' · ');
+    // Al que acaba de llegar se le da un rato antes de sospechar.
+    const robot = !e.userId && !reales.has(e.deviceId ?? '') && Date.now() - e.createdAt.getTime() > 60_000;
+    const detalle = [...Object.entries(p).map(([k, v]) => `${k}: ${String(v)}`), ...(robot ? ['posible robot'] : [])].join(' · ');
     return {
       cuando: e.createdAt.toISOString(),
       userId: e.userId && quien.has(e.userId) ? e.userId : null,
@@ -338,12 +354,16 @@ export async function leerResumen(desdeMs: number, hastaMs: number): Promise<Res
   const hechas = (e: E) => Number((e.props as Record<string, unknown> | null)?.hechas ?? 0);
   const como = (e: E) => (e.props as Record<string, unknown> | null)?.como;
 
+  const reales = equiposReales(ev);
+  const esReal = (e: E) => !!e.userId || reales.has(e.deviceId ?? '');
+
   const filas: FilaResumen[] = [
-    fila('visitas', 'Visitas al sitio', (e) => e.name === EVENTOS.pageView && fuera(e)),
-    fila('empieza', 'Llegaron a la página de registro (/empieza)', (e) => e.name === EVENTOS.pageView && !!e.path?.startsWith('/empieza')),
+    fila('visitas', 'Visitas al sitio', (e) => e.name === EVENTOS.pageView && fuera(e) && esReal(e)),
+    fila('robots', 'Posibles robots (abrieron y no hicieron nada)', (e) => e.name === EVENTOS.pageView && fuera(e) && !esReal(e)),
+    fila('empieza', 'Llegaron a la página de registro (/empieza)', (e) => e.name === EVENTOS.pageView && !!e.path?.startsWith('/empieza') && esReal(e)),
     fila('verApp', 'Tocaron «Ver la app» o el botón de abajo', (e) => e.name === EVENTOS.verApp && !!e.path?.startsWith('/empieza')),
     fila('sonido', 'Activaron el sonido del video', (e) => e.name === EVENTOS.videoReproducido && !!e.path?.startsWith('/empieza')),
-    fila('escribio', 'Empezaron a llenar el formulario (/empieza)', (e) => (e.name === EVENTOS.leadIntent || e.name === EVENTOS.registroIniciado) && !!e.path?.startsWith('/empieza')),
+    fila('escribio', 'Empezaron a llenar el formulario (/empieza)', (e) => (e.name === EVENTOS.leadIntent || e.name === EVENTOS.registroIniciado) && esReal(e) && !!e.path?.startsWith('/empieza')),
     fila('marco', 'Marcaron la casilla de promociones', es(EVENTOS.permisoMarcado)),
     fila('registroIniciado', 'Tocaron el botón de registro (/empieza)', es(EVENTOS.registroEnviado)),
     fila('registro', 'Crearon su cuenta', es(EVENTOS.completeRegistration)),
@@ -368,7 +388,7 @@ export async function leerResumen(desdeMs: number, hastaMs: number): Promise<Res
     fila('ofertaSi', 'Tocaron «Quiero mi curso completo» en la oferta', (e) => e.name === EVENTOS.ofertaRespuesta && como(e) === 'comprar'),
     fila('ofertaNo', 'Cerraron la oferta y siguieron', (e) => e.name === EVENTOS.ofertaRespuesta && como(e) !== 'comprar'),
     fila('pagoVisto', 'Vieron el pago único', es(EVENTOS.pagoUnicoVisto)),
-    fila('checkout', 'Abrieron la página de pago', es(EVENTOS.initiateCheckout)),
+    fila('checkout', 'Abrieron la página de pago', (e) => e.name === EVENTOS.initiateCheckout && esReal(e)),
     fila('metodo', 'Eligieron método de pago', es(EVENTOS.metodoDePagoElegido)),
     fila('oxxo', 'Generaron ficha OXXO', es(EVENTOS.fichaOxxoGenerada)),
   ];

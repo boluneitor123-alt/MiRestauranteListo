@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { EVENTOS, espejo } from '@/content/medicion';
+import { SEGUNDOS_DE_VISITA_REAL } from '@/domain/visitaReal';
 
 /**
  * Qué toca y cuánto se queda en cada pantalla, para el perfil del alumno en el
@@ -83,6 +84,32 @@ export function SeguimientoUso() {
       document.removeEventListener('visibilitychange', alCambiarVista);
       window.removeEventListener('pagehide', cerrarTramo);
     };
+  }, []);
+
+  /*
+    Una vez por carga y sólo fuera de la app: la primera señal de que hay una
+    persona. Sin ella, el panel la cuenta como posible robot.
+  */
+  useEffect(() => {
+    if (/^\/(admin|print|app)/.test(window.location.pathname)) return;
+    const senales = ['pointerdown', 'touchstart', 'wheel', 'keydown'] as const;
+    let vistos = 0;
+    const quitar = () => {
+      senales.forEach((s) => document.removeEventListener(s, alMoverse, true));
+      clearInterval(reloj);
+    };
+    const avisar = (como: string) => {
+      quitar();
+      espejo(EVENTOS.visitaReal, { como });
+    };
+    function alMoverse(e: Event) {
+      if (e.isTrusted) avisar('movimiento');
+    }
+    const reloj = setInterval(() => {
+      if (visible() && ++vistos >= SEGUNDOS_DE_VISITA_REAL) avisar('tiempo');
+    }, 1000);
+    senales.forEach((s) => document.addEventListener(s, alMoverse, { capture: true, passive: true }));
+    return quitar;
   }, []);
 
   return null;
