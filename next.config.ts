@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     qué grupo trae registros. Lo que agregue Facebook (fbclid) se conserva.
   */
   async redirects() {
-    return ['proveedores', 'cafeterias', 'tacos', 'segundamano', 'restaurantes'].map((g) => ({
+    return ['proveedores', 'cafeterias', 'tacos', 'segundamano', 'restaurantes', 'hamburguesas', 'foodtrucks', 'pizzerias', 'panaderias'].map((g) => ({
       source: `/${g}`,
       destination: `/empieza?utm_source=grupo-${g}`,
       permanent: false,
