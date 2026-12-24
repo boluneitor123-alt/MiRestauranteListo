@@ -7,6 +7,18 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   /*
+    Enlaces cortos para publicar en grupos de Facebook: curso.mirestaurantelisto.com/proveedores.
+    Cada uno llega a /empieza con su propia fuente, para ver en el embudo («De dónde llegan»)
+    qué grupo trae registros. Lo que agregue Facebook (fbclid) se conserva.
+  */
+  async redirects() {
+    return ['proveedores', 'cafeterias', 'tacos', 'segundamano', 'restaurantes'].map((g) => ({
+      source: `/${g}`,
+      destination: `/empieza?utm_source=grupo-${g}`,
+      permanent: false,
+    }));
+  },
+  /*
     La versión que se compiló: el front la compara con /api/version para
     saber cuándo hay una nueva publicada y recargarse solo (Actualizador).
   */
